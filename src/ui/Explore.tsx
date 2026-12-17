@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Choice, Destination, Plan, Region } from '../types';
+import type { Store } from '../store';
+import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf } from '../data';
+import { leadImage } from '../services/media';
+import { rankDeck, seasonFitInWindow } from '../engine/discover';
+import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
+import { MODE_HE } from '../engine/transport';
+import { hours, money, monthsList } from '../engine/geo';
+import { Discover } from './Discover';
+import { Duo } from './DuoIcons';
+import { Burst, Daisy, Sprig, Tulip, Wobbly } from './Bloom';
+import { Hills } from './Art';
+
+const CI = { budget: 0, mid: 1, comfort: 2 } as const;
+const SEASON_HE = { best: 'בעונה', ok: 'עונה סבירה', bad: 'לא בעונה' } as const;
+
+function Photo({ d, className = '' }: { d: Destination; className?: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { let on = true; leadImage(d).then((m) => on && setUrl(m?.thumb ?? null)); return () => { on = false; }; }, [d]);
+  return url ? <img className={`ph ${className}`} src={url} alt="" loading="lazy" /> : <div className={`ph ph-empty ${className}`}><Hills seed={d.lat + d.lng} trail={false} /></div>;
+}
+
+export function Explore({ store, plan, country, setCountry, onOpen, goRoute }: {
+  store: Store; plan: Plan | null; country: string | null; setCountry: (c: string | null) => void; onOpen: (id: string) => void; goRoute: () => void;
+}) {
+  if (country && DEST[country]) return <CountryPage key={country} store={store} plan={plan} c={DEST[country]} back={() => setCountry(null)} onOpen={onOpen} goRoute={goRoute} />;
+  return <Countries store={store} pick={setCountry} />;
+}
+
+// ---------------------------------------------------------------- step 1: countries
+
+function Countries({ store, pick }: { store: Store; pick: (id: string) => void }) {
+  const { s } = store;
+  const [region, setRegion] = useState<Region | 'all'>('all');
+  const list = useMemo(() => rankDeck(s, COUNTRIES).filter((c) => region === 'all' || c.region === region), [s, region]);
+  return (
+    <section className="countries">
+      <div className="pills" role="radiogroup" aria-label="אזור">
+        {([['all', 'הכל'], ...Object.entries(REGION_HE)] as [Region | 'all', string][]).map(([k, t]) => (
+          <button key={k} role="radio" aria-checked={region === k} className={region === k ? 'on' : ''} onClick={() => setRegion(k)}>{t}</button>
+        ))}
+      </div>
+      <ul className="c-grid">
+        {list.map((c, i) => {
+          const kids = childrenOf(c.id);
+          const marked = kids.filter((d) => s.choices[d.id] === 'like' || s.choices[d.id] === 'must').length;
+          const season = seasonFitInWindow(c, s);
+          return (
+            <li key={c.id} style={{ ['--tilt' as string]: `${[-1.2, 0.8, -0.5, 1.1][i % 4]}deg` }}>
+              <button className="c-card" onClick={() => pick(c.id)} aria-label={`${c.he}: ${kids.length} מקומות`}>
+                <Photo d={c} />
+                {marked > 0 && <span className="c-badge"><Daisy size={20} /> {marked} סימנת</span>}
+                <span className="c-body">
+                  <Wobbly text={c.he} className="c-name" />
+                  <small className="c-en">{c.en}</small>
+                  <span className="c-facts">
+                    <span className={`dot se-${season}`}>{SEASON_HE[season]}</span>
+                    <span>{money(c.cost[CI[s.profile.comfort]])} ליום</span>
+                    <span>{kids.length} מקומות</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- step 2: inside a country
+
+function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; plan: Plan | null; c: Destination; back: () => void; onOpen: (id: string) => void; goRoute: () => void }) {
+  const { s, choose, clearChoice } = store;
+  const [mode, setMode] = useState<'list' | 'swipe'>('list');
+  const [fire, setFire] = useState(0);
+  const places = useMemo(() => rankDeck(s, childrenOf(c.id)), [s.profile, c.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const top3 = new Set(places.filter((d) => !s.choices[d.id]).slice(0, 3).map((d) => d.id));
+  const classics = new Set(c.core ?? []);
+  const flow = useMemo(() => flowCheck(s, c.id), [s.choices, s.profile, s.activities, c.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const season = seasonFitInWindow(c, s);
+  const mark = (id: string, ch: Choice) => {
+    if (s.choices[id] === ch) clearChoice(id);
+    else { choose(id, ch); if (ch === 'like' || ch === 'must') setFire((f) => f + 1); }
+  };
+
+  return (
+    <section className="country-page">
+      <button className="back" onClick={back}>→ כל המדינות</button>
+      <header className="cp-hero">
+        <Photo d={c} className="cp-ph" />
+        <div className="cp-title">
+          <Wobbly as="h2" text={c.he} />
+          <p>{c.en}{c.languages ? ` · ${c.languages}` : ''}</p>
+        </div>
+        <Tulip size={58} className="cp-f1" />
+        <Daisy size={44} className="cp-f2" petal="var(--fl-c)" />
+      </header>
+      <p className="cp-blurb">{c.blurb}</p>
+      <dl className="cp-facts">
+        <div><dt>עונה מומלצת</dt><dd>{monthsList(c.best)}<small className={`se-${season}`}> · בתאריכים שלך: {SEASON_HE[season]}</small></dd></div>
+        <div><dt>עלות ליום</dt><dd>{money(c.cost[CI[s.profile.comfort]])}<small> ({{ budget: 'חסכוני', mid: 'בינוני', comfort: 'נוח' }[s.profile.comfort]})</small></dd></div>
+        <div><dt>זמן טיפוסי</dt><dd>{c.stay.ideal} ימים<small> ({c.stay.min}–{c.stay.max})</small></dd></div>
+        {c.visaIL && <details className="wide visa"><summary>כניסה לישראלים (ויזה)</summary><p>{c.visaIL}</p></details>}
+      </dl>
+
+      <div className="seg" role="tablist" aria-label="תצוגה">
+        <button role="tab" aria-selected={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}>רשימת מקומות</button>
+        <button role="tab" aria-selected={mode === 'swipe'} className={mode === 'swipe' ? 'on' : ''} onClick={() => setMode('swipe')}>החלקה</button>
+      </div>
+
+      {mode === 'list' ? (
+        <ul className="places">
+          {places.map((d) => {
+            const ch = s.choices[d.id];
+            const se = seasonFitInWindow(d, s);
+            return (
+              <li key={d.id} className={`place ${ch ? 'p-' + ch : ''}`}>
+                <button className="p-main" onClick={() => onOpen(d.id)}>
+                  <Photo d={d} />
+                  <span className="p-txt">
+                    <span className="p-tags">
+                      <span className="p-kind"><Duo name={d.kind} size={16} />{KIND_HE[d.kind]}</span>
+                      {classics.has(d.id) && <span className="tag classic">קלאסיקה</span>}
+                      {top3.has(d.id) && <span className="tag rec">מומלץ לך</span>}
+                    </span>
+                    <b>{d.he}</b>
+                    <small>{d.stay.ideal} ימים · {money(d.cost[CI[s.profile.comfort]])} ליום · <span className={`se-${se}`}>{SEASON_HE[se]}</span></small>
+                    <span className="p-pro">＋ {d.pros[0]}</span>
+                    <span className="p-con">－ {d.cons[0]}</span>
+                  </span>
+                </button>
+                <div className="p-acts">
+                  <button className={`heart${ch === 'like' || ch === 'must' ? ' on' : ''}`} onClick={() => mark(d.id, ch === 'must' ? 'must' : 'like')} aria-pressed={ch === 'like' || ch === 'must'} aria-label={`רוצה ל${d.he}`}>
+                    {ch === 'must' ? '★' : '♥'}
+                  </button>
+                  <button className={`mby${ch === 'maybe' ? ' on' : ''}`} onClick={() => mark(d.id, 'maybe')} aria-pressed={ch === 'maybe'} aria-label={`אולי ${d.he}`}>אולי</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <Discover store={store} plan={plan} onOpen={onOpen} country={c.id} />
+      )}
+      <Burst fire={fire} />
+
+      <FlowPanel f={flow} store={store} onOpen={onOpen} goRoute={goRoute} country={c} />
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- step 3: does it flow?
+
+function FlowPanel({ f, store, onOpen, goRoute, country }: { f: FlowCheck | null; store: Store; onOpen: (id: string) => void; goRoute: () => void; country: Destination }) {
+  const { choose } = store;
+  if (!f) {
+    return (
+      <section className="flowcheck empty" id="flowcheck">
+        <Sprig size={48} />
+        <h3>המסלול שלך ב{country.he}</h3>
+        <p>סמני ♥ על מקומות שבא לך, ואראה לך מיד את הסדר המומלץ, כמה ימים בכל מקום, איך עוברים ביניהם וכמה זה עולה.</p>
+      </section>
+    );
+  }
+  return (
+    <section className={`flowcheck v-${f.verdict}`} id="flowcheck" aria-label={`המסלול המומלץ ב${country.he}`}>
+      <header>
+        <h3>המסלול המומלץ ב{country.he}</h3>
+        <span className="verdict">{f.verdictText}</span>
+      </header>
+      <ul className="fc-stats">
+        <li><b>{f.stops.length}</b><small>יעדים</small></li>
+        <li><b>{f.days}</b><small>ימים</small></li>
+        <li><b>{hours(f.transitHours)}</b><small>בדרכים</small></li>
+        <li><b>{money(f.transitCost + f.stayCost)}</b><small>בערך, לאדם</small></li>
+      </ul>
+      <ul className="fc-why">{f.why.map((w) => <li key={w}>{w}</li>)}</ul>
+
+      <ol className="fc-path">
+        {f.stops.map((st, i) => {
+          const leg = f.legs[i];
+          const d = DEST[st.id];
+          return (
+            <li key={st.id}>
+              <div className="fc-stop">
+                <span className="fc-dot"><Daisy size={30} petal={i % 2 ? 'var(--fl-c)' : 'var(--fl-a)'} /></span>
+                <button className="fc-name" onClick={() => onOpen(st.id)}><b>{d.he}</b><small>{KIND_HE[d.kind]}</small></button>
+                <span className="fc-days">{st.days} ימים</span>
+                <details className="fc-more">
+                  <summary>למה {st.days} ימים?</summary>
+                  <p>{st.why}</p>
+                  <p className="muted">שהייה: בערך {money(st.cost)} · {SEASON_HE[st.season]}</p>
+                </details>
+              </div>
+              {leg && (
+                <div className={`fc-leg m-${leg.opt.mode}`}>
+                  <Duo name={leg.opt.mode} size={22} />
+                  <span><b>{MODE_HE[leg.opt.mode]}</b> · {hours(leg.opt.hours)} · {money(leg.opt.price)}</span>
+                  {leg.opt.operators[0] && <small>{leg.opt.operators.slice(0, 2).join(', ')}</small>}
+                  {leg.alts.length > 0 && <small className="alts">או: {leg.alts.slice(0, 2).map((a) => `${MODE_HE[a.mode]} ${hours(a.hours)} ${money(a.price)}`).join(' · ')}</small>}
+                  <a href={leg.opt.bookUrl} target="_blank" rel="noreferrer">מחירים והזמנה ↗</a>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {f.tips.length > 0 && (
+        <div className="fc-tips">
+          <h4>המלצות לשיפור</h4>
+          <ul>
+            {f.tips.map((t: Tip, i) => (
+              <li key={i} className={`tip t-${t.kind}`}>
+                <span className="t-ic">{{ cheaper: '💸', faster: '⚡', drop: '✂️', add: '🌼', maybe: '🤔', days: '📅', season: '🌧️' }[t.kind]}</span>
+                <span className="t-txt"><b>{t.text}</b>{t.delta && <small>{t.delta}</small>}</span>
+                {t.id && t.act && (
+                  <button onClick={() => choose(t.id!, t.act!)}>{t.act === 'like' ? 'להוסיף' : 'להעביר ל"אולי"'}</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="fc-note">זמנים ומחירים הם הערכה לפי מרחק וממוצעים באזור. המחיר העדכני מופיע בקישור של כל מעבר.</p>
+      <button className="bloom-btn small" onClick={goRoute}>לתכנון כל הטיול, עם כל המדינות ←</button>
+    </section>
+  );
+}

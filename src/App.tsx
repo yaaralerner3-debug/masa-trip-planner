@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Plan } from './types';
+import { useAppState } from './store';
+import { Discover } from './ui/Discover';
+import { DetailSheet } from './ui/DetailSheet';
+import { RoutePlanner } from './ui/RoutePlanner';
+import { Picks } from './ui/Picks';
+import { ProfileForm } from './ui/Profile';
+import { Clips } from './ui/Clips';
+import { Chat } from './ui/Chat';
+import { Duo, type DuoName } from './ui/DuoIcons';
+import { CinemaHero, HeroArt, Logo, NatureHero } from './ui/Art';
+import { useSkin, SKINS, SKIN_HE } from './ui/skin';
+import { DEST } from './data';
+import { Explore } from './ui/Explore';
+import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
+import { leadImage } from './services/media';
+
+type Tab = 'explore' | 'discover' | 'picks' | 'route' | 'clips' | 'profile';
+const TABS: [Tab, string, string, DuoName][] = [
+  ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
+  ['route', 'המסלול', 'מסלול', 'route'],
+  ['picks', 'הבחירות והמפה', 'מפה', 'map'],
+  ['clips', 'סרטוני השראה', 'סרטונים', 'clips'],
+  ['profile', 'הטיול שלי', 'הטיול', 'backpack'],
+];
+const FEATURES = [
+  { icon: 'compass', title: 'גילוי בהחלקה', text: 'כרטיס לכל מדינה, עיר, אי, טרק ואטרקציה. ימינה = אהבתי, שמאלה = לא, למעלה = אולי.' },
+  { icon: 'trek', title: 'טרקים ואטרקציות', text: 'תמונות אמיתיות, סרטונים, יתרונות וחסרונות, עונה, עלויות וכמה ימים באמת צריך.' },
+  { icon: 'map', title: 'מפה חיה', text: 'כל הבחירות על מפה אמיתית. ה"אולי" בכתום, עם הזמן והעלות להוסיף אותם.' },
+  { icon: 'route', title: 'מסלול חכם', text: 'מנוע שבונה 3+ חלופות לפי עונה, תקציב ותחבורה — ומסביר כל החלטה.' },
+  { icon: 'clips', title: 'סרטוני השראה', text: 'מדביקים קישור מאינסטגרם, והסרטון מסומן על המפה במקום שלו.' },
+  { icon: 'people', title: 'ביחד עם החבר', text: 'ביקורות ותמונות משלכם, ושיתוף הבחירות בין שני הטלפונים.' },
+  { icon: 'bot', title: 'עוזר AI', text: 'שואלים כל שאלה על הטיול, והעוזר עונה לפי הנתונים והמסלול שלכם.' },
+] as const;
+const SUB: Record<Tab, string> = {
+  explore: 'בוחרים מדינה, מסמנים מקומות, ומקבלים מסלול זורם',
+  discover: 'החליקו ימינה למה שמדליק, שמאלה למה שלא',
+  picks: 'כל מה שבחרתם — על המפה',
+  route: 'המנוע בונה ומשווה את המסלולים בשבילכם',
+  clips: 'סרטונים מהרשת, מסומנים על המפה',
+  profile: 'תאריכים, תקציב, סגנון — ושיתוף עם החבר',
+};
+
+export function App() {
+  const store = useAppState();
+  const [skin, setSkin] = useSkin();
+  const [heroPhoto, setHeroPhoto] = useState<string | null>(null);
+  const { s } = store;
+  const fromHash = (): [Tab, string | null] => {
+    const [t, c] = location.hash.slice(1).split('/');
+    return [(['explore', 'discover', 'picks', 'route', 'clips', 'profile'].includes(t) ? t : 'explore') as Tab, c && DEST[c] ? c : null];
+  };
+  const [tab, setTab] = useState<Tab>(() => fromHash()[0]);
+  const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
+  const [detail, setDetail] = useState<string | null>(null);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [busy, setBusy] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const w = new Worker(new URL('./engine/worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<{ seq: number; plans: Plan[] }>) => {
+      if (e.data.seq === seq.current) { setPlans(e.data.plans); setBusy(false); }
+    };
+    worker.current = w;
+    return () => w.terminate();
+  }, []);
+
+  // Recalculate whenever anything that affects the route changes (debounced, off the main thread).
+  const key = JSON.stringify([s.profile, s.choices, s.activities, s.locks, s.legLocks]);
+  useEffect(() => {
+    setBusy(true);
+    const t = setTimeout(() => { seq.current++; worker.current?.postMessage({ seq: seq.current, state: s }); }, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  useEffect(() => { history.replaceState(null, '', '#' + tab + (tab === 'explore' && country ? '/' + country : '')); }, [tab, country]);
+  useEffect(() => { window.scrollTo(0, 0); }, [tab, country, s.profile.onboarded]);
+  useEffect(() => { const h = () => { const [t, c] = fromHash(); setTab(t); setCountry(c); }; window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (s.profile.onboarded || skin !== 'cinema') return;
+    let on = true; leadImage(DEST['torres-del-paine']).then((m) => on && m && setHeroPhoto(m.url)); return () => { on = false; };
+  }, [s.profile.onboarded, skin]);
+
+  const plan = plans[Math.min(s.selectedPlan, plans.length - 1)] ?? null;
+
+  if (!s.profile.onboarded) {
+    return (
+      <div className="app onboarding">
+        {skin === 'bloom' ? (
+          <BloomHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
+        ) : skin === 'nature' ? (
+          <NatureHero features={[...FEATURES]} iconFor={(n) => <Duo name={n as DuoName} size={34} />} onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
+        ) : skin === 'cinema' ? (
+          <CinemaHero photo={heroPhoto}>
+            <Logo />
+            <h1>גלו את פלאי<br />הטיול הגדול</h1>
+            <p className="spaced">South America · Asia</p>
+            <p>מחליקים על יעדים, קוראים מה באמת מחכה שם, ומנוע חכם בונה לכם את המסלול — מאפס.</p>
+            <a className="ghost-btn" href="#start" onClick={(e) => { e.preventDefault(); document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' }); }}>מתחילים</a>
+          </CinemaHero>
+        ) : (
+          <header className="hero">
+            <div className="hero-text">
+              <Logo />
+              <h1>הטיול הגדול שלכם,<br /><span className="grad-text">מתחיל בהחלקה.</span></h1>
+              <p>מגלים יעדים כמו בטינדר, קוראים מה באמת מחכה שם, ומנוע חכם בונה לכם את המסלול הטוב ביותר — מאפס.</p>
+            </div>
+            <HeroArt />
+          </header>
+        )}
+        <main className="wrap" id="start"><ProfileForm store={store} onDone={() => setTab('explore')} /></main>
+      </div>
+    );
+  }
+
+  const hello = s.me?.name ? `היי ${s.me.name}` : 'היי';
+  const cur = TABS.find((t) => t[0] === tab) ?? (['discover', 'החלקה על כל היעדים', 'החלקה', 'compass'] as [Tab, string, string, DuoName]);
+  return (
+    <div className="app">
+      <header className="topbar">
+        {skin === 'bloom' ? <span className="bloom-logo" aria-label="מסע"><Daisy size={30} /><Wobbly text="מסע" /></span> : <Logo small />}
+        <nav className="tabs" role="tablist">
+          {TABS.map(([k, t, , ic]) => (
+            <button key={k} role="tab" aria-selected={tab === k || (k === 'explore' && tab === 'discover')} className={tab === k || (k === 'explore' && tab === 'discover') ? 'on' : ''} onClick={() => { setTab(k); if (k === 'explore') setCountry(null); }}>
+              <Duo name={ic} size={22} />{t}{k === 'route' && plan?.stops.length ? <span className="count">{plan.stops.length}</span> : null}
+            </button>
+          ))}
+        </nav>
+        {(() => { const next = SKINS[(SKINS.indexOf(skin) + 1) % SKINS.length]; return (
+          <button className="skin-btn" onClick={() => setSkin(next)} aria-label={`מעבר לעיצוב ${SKIN_HE[next]}`} title={`מעבר לעיצוב ${SKIN_HE[next]}`}>
+            {skin === 'bloom' ? '🌼' : skin === 'nature' ? '🌿' : skin === 'cinema' ? '☾' : '☀'}
+          </button>); })()}
+      </header>
+      {!(tab === 'explore' && country) && <div className={`greet wrap g-${tab}`}>
+        <div>
+          <p className="hello">{hello} 👋 <span className="sec-n">{String(TABS.indexOf(cur) + 1).padStart(2, '0')}<small>/0{TABS.length}</small></span></p>
+          {skin === 'bloom' ? <h2><Wobbly text={cur[1]} /></h2> : <h2><Duo name={cur[3]} size={30} /> {cur[1]}</h2>}
+          <p className="muted">{SUB[tab]}</p>
+        </div>
+        {plan && plan.stops.length > 0 && (
+          <button className="mini-stat" onClick={() => setTab('route')}>
+            <Duo name="calendar" size={28} />
+            <span><b>{plan.stops.length} עצירות</b><small>{plan.totalDays} ימים · ${Math.round(plan.cost.total).toLocaleString('en-US')}</small></span>
+          </button>
+        )}
+      </div>}
+      {skin === 'bloom' && <div className="garden" aria-hidden><Tulip size={70} className="g1" /><Daisy size={44} className="g2" /><Tulip size={52} className="g3" color="var(--fl-d)" /><Daisy size={30} className="g4" petal="var(--fl-c)" /></div>}
+      <main className="wrap main">
+        {(tab === 'explore' || tab === 'discover') && !country && (
+          <div className="seg top-seg" role="tablist" aria-label="איך לגלות">
+            <button role="tab" aria-selected={tab === 'explore'} className={tab === 'explore' ? 'on' : ''} onClick={() => setTab('explore')}>לפי מדינה</button>
+            <button role="tab" aria-selected={tab === 'discover'} className={tab === 'discover' ? 'on' : ''} onClick={() => setTab('discover')}>החלקה על הכל</button>
+          </div>
+        )}
+        {tab === 'explore' && <Explore store={store} plan={plan} country={country} setCountry={setCountry} onOpen={setDetail} goRoute={() => setTab('route')} />}
+        {tab === 'discover' && <Discover store={store} plan={plan} onOpen={setDetail} />}
+        {tab === 'picks' && <Picks store={store} plan={plan} onOpen={setDetail} />}
+        {tab === 'route' && <RoutePlanner store={store} plans={plans} busy={busy} onOpen={setDetail} />}
+        {tab === 'clips' && <Clips store={store} plan={plan} onOpen={setDetail} />}
+        {tab === 'profile' && <ProfileForm store={store} />}
+      </main>
+      <nav className="bottom-nav" aria-label="ניווט">
+        {TABS.map(([k, , short, ic]) => (
+          <button key={k} className={tab === k || (k === 'explore' && tab === 'discover') ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); if (k === 'explore') setCountry(null); }}>
+            <Duo name={ic} size={26} /><span>{short}</span>
+            {k === 'route' && plan?.stops.length ? <i className="dot-count">{plan.stops.length}</i> : null}
+          </button>
+        ))}
+      </nav>
+      <Chat store={store} plans={plans} onOpen={setDetail} />
+      {detail && <DetailSheet id={detail} store={store} onClose={() => setDetail(null)} onOpen={setDetail} />}
+    </div>
+  );
+}

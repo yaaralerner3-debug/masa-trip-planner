@@ -1,0 +1,87 @@
+import { describe, it, expect } from 'vitest';
+import { validateData, DEST, PLACES } from '../src/data';
+import { buildPlans, stayDays } from '../src/engine/optimizer';
+import { EMPTY, DEFAULT_PROFILE } from '../src/store';
+import type { AppState } from '../src/types';
+import { diffDays } from '../src/engine/geo';
+
+const st = (over: Partial<AppState> = {}): AppState => ({ ...EMPTY, profile: { ...DEFAULT_PROFILE, onboarded: true }, ...over });
+
+describe('data', () => {
+  it('is internally consistent', () => { expect(validateData()).toEqual([]); });
+  it('every place has sane fields', () => {
+    for (const d of PLACES) {
+      expect(d.activities.length, d.id).toBeGreaterThan(0);
+      expect(Math.abs(d.lat) <= 90 && Math.abs(d.lng) <= 180, d.id).toBe(true);
+      expect(d.cost[0] <= d.cost[1] && d.cost[1] <= d.cost[2], d.id).toBe(true);
+    }
+  });
+});
+
+describe('stay days follow chosen activities', () => {
+  it('more activities → more days, within min/max', () => {
+    const d = DEST['cusco'];
+    const few = stayDays(d, [d.activities[0].id], DEFAULT_PROFILE).days;
+    const many = stayDays(d, d.activities.map((a) => a.id), DEFAULT_PROFILE).days;
+    expect(many).toBeGreaterThanOrEqual(few);
+    expect(many).toBeLessThanOrEqual(d.stay.max);
+    expect(few).toBeGreaterThanOrEqual(d.stay.min);
+  });
+});
+
+describe('optimizer', () => {
+  const choices = { 'cusco': 'like', 'machu-picchu': 'must', 'la-paz': 'like', 'uyuni': 'like', 'lima': 'like', 'rainbow-mountain': 'maybe', 'torres-del-paine': 'like', 'bangkok': 'like' } as const;
+  const plans = buildPlans(st({ choices: { ...choices } }));
+  it('returns at least 3 alternatives', () => { expect(plans.length).toBeGreaterThanOrEqual(3); });
+  it('every liked place is either scheduled or explained', () => {
+    for (const p of plans) {
+      for (const id of Object.keys(choices).filter((k) => choices[k as keyof typeof choices] !== 'maybe')) {
+        const inRoute = p.stops.some((s) => s.id === id || s.dayTrips.includes(id));
+        const ex = p.excluded.find((x) => x.id === id);
+        expect(inRoute || (ex && ex.reasons.length && ex.needs.length), `${p.key}:${id}`).toBeTruthy();
+      }
+      expect(p.stops.some((s) => s.id === 'machu-picchu'), 'must').toBe(true);
+      expect(p.legs.length).toBe(p.stops.length + 1);
+      expect(p.maybes.find((m) => m.id === 'rainbow-mountain')?.addDays).toBeGreaterThan(0);
+      for (const s of p.stops) { expect(s.whyDates.length).toBeGreaterThan(10); expect(s.whyDays.length).toBeGreaterThan(10); }
+    }
+  });
+  it('keeps country blocks contiguous in the balanced plan', () => {
+    const cs = plans[0].stops.map((s) => DEST[s.id].country);
+    const switches = cs.filter((c, i) => i && c !== cs[i - 1]).length;
+    expect(switches).toBeLessThanOrEqual(new Set(cs).size + 1);
+  });
+  it('respects a locked start date', () => {
+    const p = buildPlans(st({ choices: { ...choices }, locks: { 'uyuni': { start: '2027-03-20', days: 3 } } }))[0];
+    const u = p.stops.find((s) => s.id === 'uyuni')!;
+    expect(Math.abs(diffDays(u.arrive, '2027-03-20'))).toBeLessThanOrEqual(1);
+    expect(u.days).toBe(3);
+  });
+  it('drops places when the trip is too short and explains', () => {
+    const p = buildPlans(st({ choices: { ...choices }, profile: { ...DEFAULT_PROFILE, tripDays: 20, onboarded: true } }))[0];
+    expect(p.excluded.length).toBeGreaterThan(0);
+    expect(p.totalDays).toBeLessThanOrEqual(26);
+  });
+  it('a liked country brings its core destinations', () => {
+    const p = buildPlans(st({ choices: { peru: 'like' } }))[0];
+    expect(p.stops.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+import { flowCheck } from '../src/engine/flow';
+import { EMPTY } from '../src/store';
+describe('country flow check', () => {
+  it('orders marked Vietnam places, gives days, legs and a verdict', () => {
+    const s = { ...EMPTY, profile: { ...EMPTY.profile, startDate: '2027-02-01', tripDays: 40, onboarded: true },
+      choices: { hanoi: 'like', 'ha-giang-loop': 'must', 'ninh-binh': 'like', 'hoi-an': 'like', 'da-lat': 'like' } } as const;
+    const f = flowCheck(s as never, 'vietnam')!;
+    expect(f.stops.length).toBe(5);
+    expect(f.legs.length).toBe(4);
+    expect(f.stops.every((x) => x.days >= 1)).toBe(true);
+    expect(['smooth', 'ok', 'bumpy']).toContain(f.verdict);
+    // geographic order: Hanoi area stops are adjacent, not split by the south
+    const idx = (id: string) => f.stops.findIndex((x) => x.id === id);
+    expect(Math.abs(idx('hanoi') - idx('ninh-binh'))).toBe(1);
+    expect(flowCheck({ ...s, choices: {} } as never, 'vietnam')).toBeNull();
+  });
+});
