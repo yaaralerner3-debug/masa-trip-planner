@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Choice, Destination, Rating } from '../types';
 import type { Store } from '../store';
-import { DEST, KIND_HE, INTEREST_HE, childrenOf, dayCost } from '../data';
+import { DEST, KIND_HE, INTEREST_HE, childrenOf, personDayCost } from '../data';
 import { articleImages, experienceImages, videos, youtubeSearch, type Media } from '../services/media';
 import { heWikivoyage, reviewLinks, wikivoyage, type SourceBlock } from '../services/sources';
 import { defaultActs, selectedActs, stayDays } from '../engine/optimizer';
@@ -235,7 +235,7 @@ function DaysSection({ d, store }: { d: Destination; store: Store }) {
   const calc = stayDays(d, acts, s.profile);
   const toggle = (id: string) => setActivities(d.id, acts.includes(id) ? acts.filter((a) => a !== id) : [...acts, id]);
   const lock = s.locks[d.id];
-  const dc = dayCost(d, s.profile.comfort);
+  const dc = personDayCost(d, s.profile);
   const actCost = d.activities.filter((a) => acts.includes(a.id)).reduce((t, a) => t + a.cost, 0);
   return (
     <section id="sec-days">

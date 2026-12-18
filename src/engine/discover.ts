@@ -1,5 +1,5 @@
 import type { AppState, Destination } from '../types';
-import { ALL, DEST, dayCost } from '../data';
+import { ALL, DEST, personDayCost } from '../data';
 import { addDays, parseDate } from './geo';
 
 /** Months covered by the user's trip window. */
@@ -35,7 +35,7 @@ export function rankDeck(s: AppState, pool: Destination[] = ALL): Destination[] 
     let sc = d.interests.filter((i) => p.interests.includes(i)).length * 1.2;
     const se = seasonFitInWindow(d, s);
     sc += se === 'best' ? 1.5 : se === 'ok' ? 0.4 : -2;
-    if (!p.noBudget && dayCost(d, p.comfort) > dailyBudget * 1.3) sc -= 1;
+    if (!p.noBudget && personDayCost(d, p) > dailyBudget * 1.3) sc -= 1;
     if (likedCountries.has(d.country)) sc += 2.5;
     if (nopeCountries.has(d.country)) sc -= 6;
     if (d.kind === 'country') sc += 4;

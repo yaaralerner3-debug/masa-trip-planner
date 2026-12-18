@@ -83,6 +83,7 @@ export function reviewLinks(d: Destination) {
       { name: 'Agoda – הוסטלים ומלונות', url: `https://www.agoda.com/search?textToSearch=${encodeURIComponent(d.en)}` },
     ],
     israeli: [
+      { name: 'מזרחניק – חיפוש באתר', url: g(`site:mizrahnik.co.il ${d.he}`) },
       { name: 'למטייל – פורומים וכתבות', url: g(`site:lametayel.co.il ${d.he}`) },
       { name: 'ויקימסע בעברית', url: `https://he.wikivoyage.org/w/index.php?search=${encodeURIComponent(d.he)}` },
       { name: 'יוטיוב – סרטוני מטיילים ישראלים', url: `https://www.youtube.com/results?search_query=${encodeURIComponent(d.he + ' טיול')}` },

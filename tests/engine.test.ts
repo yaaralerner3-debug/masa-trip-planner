@@ -100,3 +100,12 @@ describe('island transport', () => {
     expect(opts.some((o) => o.mode === 'bus')).toBe(false);
   });
 });
+
+describe('cost consistency', () => {
+  it('flow check uses the same per-person day cost the cards show', async () => {
+    const { personDayCost } = await import('../src/data');
+    const s: AppState = { ...EMPTY, profile: { ...DEFAULT_PROFILE, party: 'couple', comfort: 'mix' }, choices: { vietnam: 'like', hanoi: 'like', 'hoi-an': 'like' } };
+    const fc = flowCheck(s, 'vietnam')!;
+    for (const st of fc.stops) expect(st.cost).toBe(personDayCost(DEST[st.id], s.profile) * st.days);
+  });
+});

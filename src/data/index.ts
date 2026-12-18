@@ -1,4 +1,4 @@
-import type { Destination, Kind, Interest, Region } from '../types';
+import type { Destination, Kind, Interest, Region, Party } from '../types';
 import { southAmerica } from './southAmerica';
 import { seAsia } from './seAsia';
 import { southAsia } from './southAsia';
@@ -38,12 +38,19 @@ export function dayCost(d: Destination, c: Comfort): number {
   if (c === 'mix') return Math.round((d.cost[0] * 0.6 + d.cost[1] * 0.4));
   return d.cost[{ budget: 0, mid: 1, comfort: 2 }[c]];
 }
+/** Sharing rooms/taxis lowers the per-person cost. One table used by every screen and the optimizer. */
+export const PARTY_SHARE: Record<Party, number> = { solo: 1, couple: 0.8, friends: 0.85, family: 0.75, 'friends-solo': 0.92, other: 0.9 };
+/** THE per-person daily cost shown everywhere (cards, country page, details, flow, route). */
+export function personDayCost(d: Destination, p: { comfort: Comfort; party: Party }, comfort: Comfort = p.comfort): number {
+  return Math.round(dayCost(d, comfort) * PARTY_SHARE[p.party]);
+}
 export const COMFORT_HE: Record<Comfort, string> = { budget: 'תרמילאי', mix: 'שילוב', mid: 'בינוני', comfort: 'נוח' };
 
 export const REGION_HE: Record<Region, string> = {
   sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוסטרליה וניו זילנד', eu: 'אירופה (טרקים)', sa: 'דרום אמריקה',
 };
-export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'ca', 'oc', 'eu'];
+// Europe and South America stay in the data but are hidden from discovery by default (can be enabled in the profile).
+export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'ca', 'oc'];
 
 // Stable, valid-data sanity check used by tests and dev builds.
 export function validateData(): string[] {

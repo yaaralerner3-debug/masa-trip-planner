@@ -1,14 +1,13 @@
 import type {
-  AppState, Destination, Plan, Stop, Leg, Excluded, MaybeCost, Comfort, Pace, Profile, Choice, LegOption, Party,
+  AppState, Destination, Plan, Stop, Leg, Excluded, MaybeCost, Comfort, Pace, Profile, Choice, LegOption,
 } from '../types';
-import { DEST, childrenOf, INTEREST_HE, dayCost } from '../data';
+import { DEST, childrenOf, INTEREST_HE, personDayCost } from '../data';
 import { addDays, diffDays, haversine, heDate, monthsList, money, parseDate } from './geo';
 import { destPoint, homePoint, legOptions, pickOption, VOT, GATEWAY, type Point } from './transport';
 
 // ------------------------------------------------------------------ helpers
 
 const COMFORT_IDX: Record<Comfort, 0 | 1 | 2> = { budget: 0, mix: 0, mid: 1, comfort: 2 };
-const PARTY_SHARE: Record<Party, number> = { solo: 1, couple: 0.8, friends: 0.85, family: 0.75, 'friends-solo': 0.92, other: 0.9 };
 const PACE_F: Record<Pace, number> = { slow: 1.3, normal: 1, fast: 0.82 };
 
 export function defaultActs(d: Destination, p: Profile): string[] {
@@ -90,7 +89,6 @@ export function variants(p: Profile): Variant[] {
 
 function buildCands(s: AppState, v: Variant): { cands: Cand[]; pre: Excluded[] } {
   const p = s.profile;
-  const share = PARTY_SHARE[p.party];
   const map = new Map<string, Cand>();
   const pre: Excluded[] = [];
   const pos = (c?: Choice) => c === 'like' || c === 'must';
@@ -105,7 +103,7 @@ function buildCands(s: AppState, v: Variant): { cands: Cand[]; pre: Excluded[] }
     const whys = [why];
     if (overlap.length) whys.push(`מתאים לתחומי העניין שלך: ${overlap.join(', ')}`);
     return {
-      id: d.id, d, priority, days, minDays: lock?.days ?? d.stay.min, dailyCost: dayCost(d, v.stayComfort) * share, actCost,
+      id: d.id, d, priority, days, minDays: lock?.days ?? d.stay.min, dailyCost: personDayCost(d, p, v.stayComfort), actCost,
       dayTrips: [], why: whys, whyDays: lock?.days ? `מספר הימים נעול על ידך (${lock.days}). ${sd.explain}` : sd.explain,
       lockStart: lock?.start, lockDays: lock?.days,
     };
@@ -541,7 +539,7 @@ function buildSingle(d: Destination, s: AppState, v: Variant): Cand {
   const acts = selectedActs(d, s);
   const sd = stayDays(d, acts, p, v.pace);
   return {
-    id: d.id, d, priority: 'like', days: sd.days, minDays: d.stay.min, dailyCost: dayCost(d, v.stayComfort) * PARTY_SHARE[p.party],
+    id: d.id, d, priority: 'like', days: sd.days, minDays: d.stay.min, dailyCost: personDayCost(d, p, v.stayComfort),
     actCost: d.activities.filter((a) => acts.includes(a.id)).reduce((t, a) => t + a.cost, 0), dayTrips: [], why: [], whyDays: sd.explain,
   };
 }

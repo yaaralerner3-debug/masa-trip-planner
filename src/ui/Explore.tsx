@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Choice, Destination, Plan, Region } from '../types';
 import type { Store } from '../store';
-import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, dayCost, COMFORT_HE, DEFAULT_REGIONS } from '../data';
+import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, personDayCost, COMFORT_HE, DEFAULT_REGIONS } from '../data';
 import { leadImage } from '../services/media';
 import { rankDeck, seasonFitInWindow } from '../engine/discover';
 import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
@@ -56,7 +56,7 @@ function Countries({ store, pick }: { store: Store; pick: (id: string) => void }
                   <small className="c-en">{c.en}</small>
                   <span className="c-facts">
                     <span className={`dot se-${season}`}>{SEASON_HE[season]}</span>
-                    <span>{money(dayCost(c, s.profile.comfort))} ליום</span>
+                    <span>{money(personDayCost(c, s.profile))} ליום</span>
                     <span>{kids.length} מקומות</span>
                   </span>
                 </span>
@@ -100,7 +100,7 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
       <p className="cp-blurb">{c.blurb}</p>
       <dl className="cp-facts">
         <div><dt>עונה מומלצת</dt><dd>{monthsList(c.best)}<small className={`se-${season}`}> · בתאריכים שלך: {SEASON_HE[season]}</small></dd></div>
-        <div><dt>עלות ליום</dt><dd>{money(dayCost(c, s.profile.comfort))}<small> ({COMFORT_HE[s.profile.comfort]})</small></dd></div>
+        <div><dt>עלות ליום</dt><dd>{money(personDayCost(c, s.profile))}<small> ({COMFORT_HE[s.profile.comfort]})</small></dd></div>
         <div><dt>זמן טיפוסי</dt><dd>{c.stay.ideal} ימים<small> ({c.stay.min}–{c.stay.max})</small></dd></div>
         {c.visaIL && <details className="wide visa"><summary>כניסה לישראלים (ויזה)</summary><p>{c.visaIL}</p></details>}
       </dl>
@@ -126,7 +126,7 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
                       {top3.has(d.id) && <span className="tag rec">מומלץ לך</span>}
                     </span>
                     <b>{d.he}</b>
-                    <small>{d.stay.ideal} ימים · {money(dayCost(d, s.profile.comfort))} ליום · <span className={`se-${se}`}>{SEASON_HE[se]}</span></small>
+                    <small>{d.stay.ideal} ימים · {money(personDayCost(d, s.profile))} ליום · <span className={`se-${se}`}>{SEASON_HE[se]}</span></small>
                     <span className="p-pro">＋ {d.pros[0]}</span>
                     <span className="p-con">－ {d.cons[0]}</span>
                   </span>

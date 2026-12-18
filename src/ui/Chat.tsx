@@ -43,7 +43,7 @@ function KeySetup({ onSaved, hasKey }: { onSaved: () => void; hasKey: boolean })
     <div className="ai-setup">
       <div className="ai-setup-art"><Duo name="bot" size={56} /></div>
       <h3>מחברים את העוזר</h3>
-      <p>העוזר רץ על Claude ישירות מהדפדפן שלכם, עם מפתח API משלכם. המפתח נשמר <b>רק במכשיר הזה</b> — הוא לא נכנס לקובץ השיתוף ולא לגיבוי.</p>
+      <p>העוזר רץ על Claude ישירות מהדפדפן שלכם, עם מפתח API משלכם. המפתח נשמר <b>רק עד שסוגרים את האפליקציה</b> — לא בזיכרון הקבוע של הטלפון, לא בקובץ השיתוף ולא בגיבוי. הדרך המאובטחת יותר (שרת קטן שמחזיק את המפתח) מתוארת ב־INTEGRATIONS.md.</p>
       <ol className="fine">
         <li>נכנסים ל-<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">Claude Console</a> ויוצרים מפתח.</li>
         <li>מדביקים כאן. השימוש מחויב בחשבון שלכם לפי צריכה.</li>

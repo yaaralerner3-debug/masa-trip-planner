@@ -5,8 +5,12 @@ import { money } from '../engine/geo';
 import { flowCheck } from '../engine/flow';
 
 /**
- * AI travel assistant ("מסעי") — Claude via the official SDK, straight from the browser with a key the
- * user pastes in. The key lives only in this device's localStorage (never in share bundles / backups).
+ * AI travel assistant ("מסעי") — Claude via the official SDK.
+ * Two modes:
+ *  1. Proxy (recommended): VITE_AI_PROXY points at a small server (see server/ai-proxy-worker.js) that holds
+ *     the API key as a server-side secret. The browser never sees a key.
+ *  2. Personal key: the user pastes a key that is kept ONLY for the current session (sessionStorage) — it is
+ *     never written to localStorage, the repo, share bundles or backups, and is gone when the app is closed.
  */
 
 type Beta = Anthropic.Beta.Messages.BetaMessageParam;
@@ -15,8 +19,11 @@ type BetaTool = Anthropic.Beta.Messages.BetaTool;
 export const MODEL = 'claude-opus-5-5';
 const KEY_STORE = 'trip-planner-ai-key';
 
-export const getKey = () => { try { return localStorage.getItem(KEY_STORE) ?? ''; } catch { return ''; } };
-export const setKey = (k: string) => { try { if (k) localStorage.setItem(KEY_STORE, k.trim()); else localStorage.removeItem(KEY_STORE); } catch { /* private mode */ } };
+export const PROXY_URL: string = (import.meta.env.VITE_AI_PROXY as string | undefined) ?? '';
+// One-time cleanup: older versions kept the key in localStorage.
+try { localStorage.removeItem(KEY_STORE); } catch { /* private mode */ }
+export const getKey = () => { if (PROXY_URL) return 'proxy'; try { return sessionStorage.getItem(KEY_STORE) ?? ''; } catch { return ''; } };
+export const setKey = (k: string) => { try { if (k) sessionStorage.setItem(KEY_STORE, k.trim()); else sessionStorage.removeItem(KEY_STORE); } catch { /* private mode */ } };
 
 export interface ToolCtx {
   state: () => AppState;
@@ -35,7 +42,7 @@ const CHOICE_HE: Record<Choice, string> = { like: 'אהבתי', nope: 'לא בש
 const TOOLS: BetaTool[] = [
   {
     name: 'search_destinations',
-    description: 'Search the app\'s destination catalog (countries, cities, villages, islands, reserves, beaches, treks, attractions in South America, South-East Asia, India & Nepal). Returns ids, names, a blurb, best months, daily cost and the user\'s current choice. Use before referring to any destination id.',
+    description: 'Search the app\'s destination catalog (countries, cities, villages, islands, reserves, beaches, treks, attractions in South-East, South, East and Central Asia, Oceania, Europe (treks) and South America). Returns ids, names, a blurb, best months, daily cost and the user\'s current choice. Use before referring to any destination id.',
     input_schema: {
       type: 'object',
       properties: {
@@ -271,7 +278,10 @@ export async function runTurn(history: Beta[], ctx: ToolCtx, h: TurnHandlers, si
   const key = getKey();
   if (!key) throw new AssistantError('צריך להגדיר מפתח API קודם.');
   const { default: AnthropicSDK } = await import('@anthropic-ai/sdk');
-  const client = new AnthropicSDK({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2 });
+  const client = PROXY_URL
+    // The proxy injects the real key server-side; the placeholder never leaves as a usable credential.
+    ? new AnthropicSDK({ apiKey: 'proxy', baseURL: PROXY_URL, dangerouslyAllowBrowser: true, maxRetries: 2 })
+    : new AnthropicSDK({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2 });
 
   for (let round = 0; round < 8; round++) {
     const system = [

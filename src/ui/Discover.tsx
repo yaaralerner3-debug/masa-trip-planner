@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Choice, Destination, Kind, Plan, Region } from '../types';
 import type { Store } from '../store';
-import { ALL, DEST, KIND_HE, REGION_HE, dayCost, DEFAULT_REGIONS } from '../data';
+import { ALL, DEST, KIND_HE, REGION_HE, personDayCost, DEFAULT_REGIONS } from '../data';
 import { rankDeck, seasonFitInWindow, windowMonths } from '../engine/discover';
 import { articleImages, experienceImages, leadImage, type Media } from '../services/media';
 import { useClimate, feel } from '../services/weather';
@@ -231,7 +231,7 @@ function SwipeCard({ d, store, plan, isTop, depth, onChoose, onOpen }: {
           {mc && <div className="weather"><Duo name="sun" size={26} /><dt>מזג אוויר ב{monthName(month)}{stop ? ' (לפי המסלול)' : ''}</dt><dd>{mc.tmax}°/{mc.tmin}° · {mc.rainDays} ימי גשם<small> · {feel(mc)}</small></dd></div>}
           <div><Duo name="sun" size={26} /><dt>עונה בחלון שלך</dt><dd className={`se se-${season}`}>{season === 'best' ? 'מעולה' : season === 'ok' ? 'סבירה' : 'לא בעונה'}</dd></div>
           <div><Duo name="calendar" size={26} /><dt>עונה מומלצת</dt><dd>{monthsList(d.best)}</dd></div>
-          <div><Duo name="wallet" size={26} /><dt>עלות ליום</dt><dd>{money(dayCost(d, s.profile.comfort))}</dd></div>
+          <div><Duo name="wallet" size={26} /><dt>עלות ליום</dt><dd>{money(personDayCost(d, s.profile))}</dd></div>
           {stay && <div><Duo name="backpack" size={26} /><dt>שהייה (מינ׳/אידאלי/מקס׳)</dt><dd>{d.stay.min}/{d.stay.ideal}/{d.stay.max} · לך: {stay.days}</dd></div>}
           {d.kind === 'country' && <div><Duo name="backpack" size={26} /><dt>זמן טיפוסי במדינה</dt><dd>{d.stay.ideal} ימים</dd></div>}
         </dl>
