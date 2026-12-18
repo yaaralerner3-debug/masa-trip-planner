@@ -72,6 +72,16 @@ export function reviewLinks(d: Destination) {
       { name: 'Tripadvisor – פורום ביקורות', url: g(`site:tripadvisor.com ${d.en} reviews`) },
       { name: 'Hostelworld – ביקורות הוסטלים', url: `https://www.hostelworld.com/search?search_keywords=${encodeURIComponent(d.en)}` },
     ],
+    // Attractions & tours: GetYourGuide (search link only — no API key, no scraped prices)
+    attractions: [
+      { name: 'GetYourGuide – אטרקציות וסיורים', url: `https://www.getyourguide.com/s/?q=${encodeURIComponent(d.en)}` },
+      { name: 'Google Maps – מקומות, טלפון וביקורות', url: `https://www.google.com/maps/search/${encodeURIComponent('things to do ' + d.en)}` },
+    ],
+    // Lodging: hostels / hotels
+    lodging: [
+      { name: 'Hostelworld – הוסטלים', url: `https://www.hostelworld.com/search?search_keywords=${encodeURIComponent(d.en)}` },
+      { name: 'Agoda – הוסטלים ומלונות', url: `https://www.agoda.com/search?textToSearch=${encodeURIComponent(d.en)}` },
+    ],
     israeli: [
       { name: 'למטייל – פורומים וכתבות', url: g(`site:lametayel.co.il ${d.he}`) },
       { name: 'ויקימסע בעברית', url: `https://he.wikivoyage.org/w/index.php?search=${encodeURIComponent(d.he)}` },

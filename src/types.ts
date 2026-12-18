@@ -5,9 +5,11 @@ export type Kind =
 
 export type Interest =
   | 'nature' | 'trekking' | 'beach' | 'party' | 'culture' | 'food' | 'adventure'
-  | 'diving' | 'wildlife' | 'relax' | 'spiritual' | 'city' | 'history';
+  | 'diving' | 'wildlife' | 'relax' | 'spiritual' | 'city' | 'history'
+  | 'surf' | 'cooking' | 'courses' | 'motorbike' | 'unique';
 
-export type Region = 'sa' | 'sea' | 'sas'; // South America, Southeast Asia, South Asia (India/Nepal)
+// South America, Southeast Asia, South Asia (India/Nepal/Sri Lanka), East Asia, Central Asia, Oceania, Europe (treks)
+export type Region = 'sa' | 'sea' | 'sas' | 'ea' | 'ca' | 'oc' | 'eu';
 
 export interface Activity {
   id: string;            // unique inside the destination
@@ -17,6 +19,7 @@ export interface Activity {
   tags: Interest[];
   core?: boolean;        // part of the "standard" visit
   note?: string;         // short Hebrew practical note
+  level?: 'beginner' | 'all' | 'advanced'; // who it suits (e.g. surf lessons for beginners)
 }
 
 export interface Rating { score: 1 | 2 | 3 | 4 | 5; note: string } // Hebrew note
@@ -52,6 +55,9 @@ export interface Destination {
   airport?: string;      // IATA code of airport at / within ~1h of the place
   base?: string;         // for day-trip attractions: id of the destination you sleep in
   islandAccess?: { hours: number; cost: number; operator: string }; // extra boat/ferry hop
+  hidden?: boolean;      // quiet, lesser-known gem (off the main backpacker trail)
+  book?: { what: string; ahead: string }[]; // Hebrew: what must be booked in advance, and how long before
+  tips?: { worth: string[]; skip: string[] }; // Hebrew editorial: what is really worth it / what is overrated (NOT quotes)
   // ----- country-only fields -----
   core?: string[];       // country: ids of the must-see destinations, used when the country itself is liked
   currency?: string;
@@ -67,14 +73,19 @@ export type Choice = 'like' | 'nope' | 'maybe' | 'must';
 
 export interface ChoiceEvent { id: string; choice: Choice; prev?: Choice; at: number }
 
-export type Comfort = 'budget' | 'mid' | 'comfort';
+export type Comfort = 'budget' | 'mix' | 'mid' | 'comfort';
 export type Pace = 'slow' | 'normal' | 'fast';
-export type Party = 'solo' | 'couple' | 'friends' | 'family';
+export type Party = 'solo' | 'couple' | 'friends' | 'family' | 'friends-solo' | 'other';
 
 export interface Profile {
   startDate: string;   // YYYY-MM-DD
   tripDays: number;
   budget: number;      // USD per person, everything incl. flights
+  noBudget?: boolean;  // no budget limit
+  partyNote?: string;  // free text when party === 'other'
+  interestsOther?: string; // free text: other things I love
+  landing?: string;    // destination id where the trip starts (first landing)
+  regions?: Region[];  // regions in this trip (undefined = all except South America)
   party: Party;
   comfort: Comfort;
   pace: Pace;

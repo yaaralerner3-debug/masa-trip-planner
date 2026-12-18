@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Choice, Destination, Rating } from '../types';
 import type { Store } from '../store';
-import { DEST, KIND_HE, INTEREST_HE, childrenOf } from '../data';
+import { DEST, KIND_HE, INTEREST_HE, childrenOf, dayCost } from '../data';
 import { articleImages, experienceImages, videos, youtubeSearch, type Media } from '../services/media';
 import { heWikivoyage, reviewLinks, wikivoyage, type SourceBlock } from '../services/sources';
 import { defaultActs, selectedActs, stayDays } from '../engine/optimizer';
@@ -204,6 +204,11 @@ function Reviews({ d, store }: { d: Destination; store: Store }) {
         המערכת לא ממציאה ביקורות או ציטוטים. מוצג כאן רק תוכן ממקורות ברישיון פתוח (ויקימסע, שנכתב על ידי מטיילים), עם קרדיט מלא,
         וקישורים ישירים לקהילות ביקורות של תרמילאים. ציטוט ביקורות מאתרים כמו Tripadvisor או Reddit דורש הסכם רישוי או API בתשלום, ולכן הן מוצגות כקישור.
       </div>
+      <h4>אטרקציות וסיורים</h4>
+      <p className="links">{links.attractions.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
+      <h4>לינה</h4>
+      <p className="links">{links.lodging.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
+
       <h4>מטיילים ישראלים — בנפרד</h4>
       {he.loading ? <div className="loading">בודק בוויקימסע העברי…</div> : he.data?.length ? <SourceView blocks={he.data} /> : <p className="muted">אין עדיין ערך בוויקימסע העברי למקום הזה.</p>}
       <p className="links">{links.israeli.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
@@ -230,7 +235,7 @@ function DaysSection({ d, store }: { d: Destination; store: Store }) {
   const calc = stayDays(d, acts, s.profile);
   const toggle = (id: string) => setActivities(d.id, acts.includes(id) ? acts.filter((a) => a !== id) : [...acts, id]);
   const lock = s.locks[d.id];
-  const ci = { budget: 0, mid: 1, comfort: 2 }[s.profile.comfort];
+  const dc = dayCost(d, s.profile.comfort);
   const actCost = d.activities.filter((a) => acts.includes(a.id)).reduce((t, a) => t + a.cost, 0);
   return (
     <section id="sec-days">
@@ -252,7 +257,7 @@ function DaysSection({ d, store }: { d: Destination; store: Store }) {
           </li>
         ))}
       </ul>
-      <p className="muted">עלות משוערת כאן: {calc.days} ימים × {money(d.cost[ci])} + פעילויות {money(actCost)} = <b>{money(calc.days * d.cost[ci] + actCost)}</b> לאדם.
+      <p className="muted">עלות משוערת כאן: {calc.days} ימים × {money(dc)} + פעילויות {money(actCost)} = <b>{money(calc.days * dc + actCost)}</b> לאדם.
         <button className="linkish" onClick={() => setActivities(d.id, defaultActs(d, s.profile))}>איפוס לברירת המחדל</button></p>
       <div className="lock-box">
         <h4><IconLock /> תאריכים והזמנות נעולים</h4>
@@ -295,7 +300,7 @@ function Practical({ d, store }: { d: Destination; store: Store }) {
       <WeatherChart d={d} win={win} />
       <p>{d.seasonNote}{d.strictSeason ? ' מחוץ לעונה המקום סגור או מסוכן — המנוע לא ישבץ אותו אז אלא אם סימנתם חובה.' : ''}</p>
       <div className="costs">
-        {(['חסכוני', 'בינוני', 'נוח'] as const).map((l, i) => <div key={l} className={i === { budget: 0, mid: 1, comfort: 2 }[s.profile.comfort] ? 'on' : ''}><b>{money(d.cost[i])}</b><span>{l} / יום</span></div>)}
+        {(['חסכוני', 'בינוני', 'נוח'] as const).map((l, i) => <div key={l} className={i === ({ budget: 0, mix: 0, mid: 1, comfort: 2 } as const)[s.profile.comfort] ? 'on' : ''}><b>{money(d.cost[i])}</b><span>{l} / יום</span></div>)}
       </div>
       <p className="fine">הערכות לשנת 2026 לאדם ליום: לינה, אוכל ותחבורה מקומית. בלי סיורים ופעילויות.</p>
       <Bar r={d.access} label="נוחות ההגעה" />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Choice, Destination, Kind, Plan, Region } from '../types';
 import type { Store } from '../store';
-import { ALL, DEST, KIND_HE, REGION_HE } from '../data';
+import { ALL, DEST, KIND_HE, REGION_HE, dayCost, DEFAULT_REGIONS } from '../data';
 import { rankDeck, seasonFitInWindow, windowMonths } from '../engine/discover';
 import { articleImages, experienceImages, leadImage, type Media } from '../services/media';
 import { useClimate, feel } from '../services/weather';
@@ -26,7 +26,7 @@ export function Discover({ store, plan, onOpen, country }: { store: Store; plan:
   const [q, setQ] = useState('');
 
   const deck = useMemo(() => {
-    const pool = ALL.filter((d) => (country ? d.country === country && d.kind !== 'country' : region === 'all' || d.region === region) && (kind === 'all' || d.kind === kind)
+    const pool = ALL.filter((d) => (country ? d.country === country && d.kind !== 'country' : region === 'all' ? (s.profile.regions ?? DEFAULT_REGIONS).includes(d.region) : d.region === region) && (kind === 'all' || d.kind === kind)
       && (showRated || !s.choices[d.id]));
     return rankDeck(s, pool);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,7 +156,6 @@ function SwipeCard({ d, store, plan, isTop, depth, onChoose, onOpen }: {
 
   const country = DEST[d.country];
   const season = seasonFitInWindow(d, s);
-  const ci = { budget: 0, mid: 1, comfort: 2 }[s.profile.comfort];
   const stay = d.kind === 'country' ? null : stayDays(d, selectedActs(d, s), s.profile);
   const T = 110;
 
@@ -232,7 +231,7 @@ function SwipeCard({ d, store, plan, isTop, depth, onChoose, onOpen }: {
           {mc && <div className="weather"><Duo name="sun" size={26} /><dt>מזג אוויר ב{monthName(month)}{stop ? ' (לפי המסלול)' : ''}</dt><dd>{mc.tmax}°/{mc.tmin}° · {mc.rainDays} ימי גשם<small> · {feel(mc)}</small></dd></div>}
           <div><Duo name="sun" size={26} /><dt>עונה בחלון שלך</dt><dd className={`se se-${season}`}>{season === 'best' ? 'מעולה' : season === 'ok' ? 'סבירה' : 'לא בעונה'}</dd></div>
           <div><Duo name="calendar" size={26} /><dt>עונה מומלצת</dt><dd>{monthsList(d.best)}</dd></div>
-          <div><Duo name="wallet" size={26} /><dt>עלות ליום</dt><dd>{money(d.cost[ci])}</dd></div>
+          <div><Duo name="wallet" size={26} /><dt>עלות ליום</dt><dd>{money(dayCost(d, s.profile.comfort))}</dd></div>
           {stay && <div><Duo name="backpack" size={26} /><dt>שהייה (מינ׳/אידאלי/מקס׳)</dt><dd>{d.stay.min}/{d.stay.ideal}/{d.stay.max} · לך: {stay.days}</dd></div>}
           {d.kind === 'country' && <div><Duo name="backpack" size={26} /><dt>זמן טיפוסי במדינה</dt><dd>{d.stay.ideal} ימים</dd></div>}
         </dl>
@@ -245,6 +244,7 @@ function SwipeCard({ d, store, plan, isTop, depth, onChoose, onOpen }: {
           <a href={`https://www.instagram.com/explore/tags/${igTag(d)}/`} target="_blank" rel="noreferrer" className="ig"><Duo name="clips" size={18} />#{igTag(d)}{clips ? ` · ${clips} שמורים` : ''}</a>
           <a href={links.backpackers[0].url} target="_blank" rel="noreferrer"><Duo name="people" size={18} />תרמילאים ב-Reddit</a>
           <a href={links.backpackers[3].url} target="_blank" rel="noreferrer"><Duo name="village" size={18} />הוסטלים וביקורות</a>
+          <a href={links.attractions[0].url} target="_blank" rel="noreferrer"><Duo name="attraction" size={18} />אטרקציות ב-GetYourGuide</a>
         </div>
         <button className="more" onClick={onOpen}><IconInfo /> תמונות, סרטונים, ביקורות ופרטים מלאים</button>
       </div>

@@ -21,7 +21,15 @@ const REG = {
   sa:  { busKmh: 52, busPerKm: 0.055, flightBase: 60, flightPerKm: 0.085 },
   sea: { busKmh: 42, busPerKm: 0.035, flightBase: 40, flightPerKm: 0.07 },
   sas: { busKmh: 35, busPerKm: 0.022, flightBase: 45, flightPerKm: 0.06 },
+  // Rough averages (estimates, not quotes): East Asia has fast trains/expensive buses; Oceania and Europe are pricey.
+  ea:  { busKmh: 60, busPerKm: 0.09, flightBase: 60, flightPerKm: 0.08 },
+  ca:  { busKmh: 45, busPerKm: 0.03, flightBase: 50, flightPerKm: 0.07 },
+  oc:  { busKmh: 70, busPerKm: 0.12, flightBase: 70, flightPerKm: 0.09 },
+  eu:  { busKmh: 65, busPerKm: 0.07, flightBase: 40, flightPerKm: 0.06 },
 } as const;
+
+/** Islands that are effectively reached overland (bus + short car ferry in one ticket). */
+const OVERLAND_ISLANDS = new Set(['koh-lanta', 'four-thousand-islands', 'lake-titicaca-puno', 'copacabana-isla-del-sol']);
 
 /** Places that can only be reached by air (or are on separate islands). */
 function landmass(p: Point): string {
@@ -29,6 +37,8 @@ function landmass(p: Point): string {
   if (p.id === 'machu-picchu') return 'machu-picchu';
   if (p.id === 'everest-base-camp') return 'khumbu';
   if (p.id === 'komodo') return 'flores';
+  // A sea island is its own landmass: no "bus" between Koh Phangan and Koh Tao, only boats or flights.
+  if (DEST[p.id]?.kind === 'island' && !OVERLAND_ISLANDS.has(p.id)) return 'isl:' + p.id;
   if (p.country === 'philippines') return 'ph:' + p.id;
   if (p.country === 'indonesia') return 'java-bali-lombok';
   return p.region;
@@ -67,6 +77,8 @@ function hubFor(p: Point): { airport: string; groundKm: number } | null {
 
 interface Special { a: string; b: string; opt: Omit<LegOption, 'bookUrl'> & { bookUrl?: string } }
 const SPECIALS: Special[] = [
+  // Gulf of Thailand islands: direct high-speed catamarans. Typical published ranges — verify on 12Go.
+  { a: 'koh-phangan', b: 'koh-tao', opt: { mode: 'boat', hours: 1.5, price: 20, operators: ['Lomprayah', 'Seatran Discovery', 'Songserm'], bookUrl: 'https://12go.asia/en/travel/koh-phangan/koh-tao', note: 'מעבורת מהירה ישירה בין האיים (בערך 1–2 שעות, לפי החברה והים).' } },
   { a: 'cusco', b: 'machu-picchu', opt: { mode: 'train', hours: 3.8, price: 75, operators: ['PeruRail', 'Inca Rail'], bookUrl: 'https://www.perurail.com/', note: 'רכבת מפוראי/אויאנטייטמבו לאגואס קליינטס. החלופה הזולה: ואן להידרואלקטריקה + 2.5 שע׳ הליכה (~$20).' } },
   { a: 'cusco', b: 'machu-picchu', opt: { mode: 'bus', hours: 9, price: 22, operators: ['ואנים מקומיים לאידרואלקטריקה'], note: 'ואן 6–7 שעות + הליכה לאורך המסילה. זול מאוד, מתיש.' } },
   { a: 'sacred-valley', b: 'machu-picchu', opt: { mode: 'train', hours: 1.6, price: 60, operators: ['PeruRail', 'Inca Rail'], bookUrl: 'https://www.perurail.com/' } },
@@ -81,7 +93,7 @@ const SPECIALS: Special[] = [
 ];
 
 export interface TransportPrefs { valueOfHour: number; comfort: Comfort }
-export const VOT: Record<Comfort, number> = { budget: 3, mid: 8, comfort: 22 };
+export const VOT: Record<Comfort, number> = { budget: 3, mix: 6, mid: 8, comfort: 22 };
 
 function surcharge(p: Point) {
   const d = DEST[p.id];

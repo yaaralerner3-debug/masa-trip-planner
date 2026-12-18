@@ -77,7 +77,8 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  useEffect(() => { history.replaceState(null, '', '#' + tab + (tab === 'explore' && country ? '/' + country : '')); }, [tab, country]);
+  // pushState (not replaceState) so the phone/browser back button walks back through tabs and countries
+  useEffect(() => { const h = '#' + tab + (tab === 'explore' && country ? '/' + country : ''); if (location.hash !== h) history.pushState(null, '', h); }, [tab, country]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab, country, s.profile.onboarded]);
   useEffect(() => { const h = () => { const [t, c] = fromHash(); setTab(t); setCountry(c); }; window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

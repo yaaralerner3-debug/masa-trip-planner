@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Choice, Destination, Plan, Region } from '../types';
 import type { Store } from '../store';
-import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf } from '../data';
+import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, dayCost, COMFORT_HE, DEFAULT_REGIONS } from '../data';
 import { leadImage } from '../services/media';
 import { rankDeck, seasonFitInWindow } from '../engine/discover';
 import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
@@ -12,7 +12,6 @@ import { Duo } from './DuoIcons';
 import { Burst, Daisy, Sprig, Tulip, Wobbly } from './Bloom';
 import { Hills } from './Art';
 
-const CI = { budget: 0, mid: 1, comfort: 2 } as const;
 const SEASON_HE = { best: 'בעונה', ok: 'עונה סבירה', bad: 'לא בעונה' } as const;
 
 function Photo({ d, className = '' }: { d: Destination; className?: string }) {
@@ -33,11 +32,12 @@ export function Explore({ store, plan, country, setCountry, onOpen, goRoute }: {
 function Countries({ store, pick }: { store: Store; pick: (id: string) => void }) {
   const { s } = store;
   const [region, setRegion] = useState<Region | 'all'>('all');
-  const list = useMemo(() => rankDeck(s, COUNTRIES).filter((c) => region === 'all' || c.region === region), [s, region]);
+  const active = s.profile.regions ?? DEFAULT_REGIONS;
+  const list = useMemo(() => rankDeck(s, COUNTRIES).filter((c) => region === 'all' ? active.includes(c.region) : c.region === region), [s, region, active]);
   return (
     <section className="countries">
       <div className="pills" role="radiogroup" aria-label="אזור">
-        {([['all', 'הכל'], ...Object.entries(REGION_HE)] as [Region | 'all', string][]).map(([k, t]) => (
+        {([['all', 'הכל'], ...Object.entries(REGION_HE).filter(([k]) => active.includes(k as Region) && COUNTRIES.some((c) => c.region === k))] as [Region | 'all', string][]).map(([k, t]) => (
           <button key={k} role="radio" aria-checked={region === k} className={region === k ? 'on' : ''} onClick={() => setRegion(k)}>{t}</button>
         ))}
       </div>
@@ -56,7 +56,7 @@ function Countries({ store, pick }: { store: Store; pick: (id: string) => void }
                   <small className="c-en">{c.en}</small>
                   <span className="c-facts">
                     <span className={`dot se-${season}`}>{SEASON_HE[season]}</span>
-                    <span>{money(c.cost[CI[s.profile.comfort]])} ליום</span>
+                    <span>{money(dayCost(c, s.profile.comfort))} ליום</span>
                     <span>{kids.length} מקומות</span>
                   </span>
                 </span>
@@ -100,7 +100,7 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
       <p className="cp-blurb">{c.blurb}</p>
       <dl className="cp-facts">
         <div><dt>עונה מומלצת</dt><dd>{monthsList(c.best)}<small className={`se-${season}`}> · בתאריכים שלך: {SEASON_HE[season]}</small></dd></div>
-        <div><dt>עלות ליום</dt><dd>{money(c.cost[CI[s.profile.comfort]])}<small> ({{ budget: 'חסכוני', mid: 'בינוני', comfort: 'נוח' }[s.profile.comfort]})</small></dd></div>
+        <div><dt>עלות ליום</dt><dd>{money(dayCost(c, s.profile.comfort))}<small> ({COMFORT_HE[s.profile.comfort]})</small></dd></div>
         <div><dt>זמן טיפוסי</dt><dd>{c.stay.ideal} ימים<small> ({c.stay.min}–{c.stay.max})</small></dd></div>
         {c.visaIL && <details className="wide visa"><summary>כניסה לישראלים (ויזה)</summary><p>{c.visaIL}</p></details>}
       </dl>
@@ -126,7 +126,7 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
                       {top3.has(d.id) && <span className="tag rec">מומלץ לך</span>}
                     </span>
                     <b>{d.he}</b>
-                    <small>{d.stay.ideal} ימים · {money(d.cost[CI[s.profile.comfort]])} ליום · <span className={`se-${se}`}>{SEASON_HE[se]}</span></small>
+                    <small>{d.stay.ideal} ימים · {money(dayCost(d, s.profile.comfort))} ליום · <span className={`se-${se}`}>{SEASON_HE[se]}</span></small>
                     <span className="p-pro">＋ {d.pros[0]}</span>
                     <span className="p-con">－ {d.cons[0]}</span>
                   </span>

@@ -1,3 +1,4 @@
+import { destPoint, legOptions, pickOption } from '../src/engine/transport';
 import { describe, it, expect } from 'vitest';
 import { validateData, DEST, PLACES } from '../src/data';
 import { buildPlans, stayDays } from '../src/engine/optimizer';
@@ -83,5 +84,19 @@ describe('country flow check', () => {
     const idx = (id: string) => f.stops.findIndex((x) => x.id === id);
     expect(Math.abs(idx('hanoi') - idx('ninh-binh'))).toBe(1);
     expect(flowCheck({ ...s, choices: {} } as never, 'vietnam')).toBeNull();
+  });
+});
+
+describe('island transport', () => {
+  it('Koh Phangan ↔ Koh Tao is a direct ferry, never a bus', () => {
+    const opts = legOptions(destPoint(DEST['koh-phangan']), destPoint(DEST['koh-tao']), 'budget');
+    expect(opts.some((o) => o.mode === 'bus')).toBe(false);
+    const best = pickOption(opts, 3);
+    expect(best.mode).toBe('boat');
+    expect(best.hours).toBeLessThan(2.5);
+  });
+  it('no bus between two separate sea islands', () => {
+    const opts = legOptions(destPoint(DEST['koh-tao']), destPoint(DEST['koh-rong']), 'budget');
+    expect(opts.some((o) => o.mode === 'bus')).toBe(false);
   });
 });

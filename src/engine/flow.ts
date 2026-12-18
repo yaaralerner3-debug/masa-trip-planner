@@ -1,5 +1,5 @@
 import type { AppState, Destination, LegOption } from '../types';
-import { DEST, childrenOf } from '../data';
+import { DEST, childrenOf, dayCost } from '../data';
 import { destPoint, homePoint, legOptions, pickOption, VOT, MODE_HE } from './transport';
 import { selectedActs, stayDays } from './optimizer';
 import { seasonFitInWindow } from './discover';
@@ -27,7 +27,6 @@ export interface FlowCheck {
   tips: Tip[];
 }
 
-const CI = { budget: 0, mid: 1, comfort: 2 } as const;
 
 /** Day-trip attractions are folded into the town you sleep in. */
 function sleepAt(d: Destination): Destination { return d.base && DEST[d.base] ? DEST[d.base] : d; }
@@ -105,7 +104,7 @@ export function flowCheck(s: AppState, country: string): FlowCheck | null {
     return {
       id, days, dayTrips: g.trips, season: seasonFitInWindow(g.d, s),
       why: g.d.stay.why + (g.trips.length ? ` כולל טיול יום ל${g.trips.map((t) => DEST[t].he).join(', ')}.` : ''),
-      cost: g.d.cost[CI[p.comfort]] * days,
+      cost: dayCost(g.d, p.comfort) * days,
     };
   });
   const legs: FlowLeg[] = [];
@@ -176,7 +175,7 @@ export function flowCheck(s: AppState, country: string): FlowCheck | null {
   for (const x of onWay) tips.push({ kind: 'add', id: x.d.id, act: 'like', text: `על הדרך: ${x.d.he}`, delta: `${x.h < 0.75 ? 'כמעט בלי תוספת נסיעה' : `+${hours(x.h)} נסיעה`} · ${x.d.stay.ideal} ימים` });
   for (const d of pool.filter((d) => s.choices[d.id] === 'maybe')) {
     const h = insertCost(d.id);
-    tips.push({ kind: 'maybe', id: d.id, act: 'like', text: `להוסיף את ${d.he}?`, delta: `${h < 0.75 ? 'כמעט בלי תוספת נסיעה' : `+${hours(h)} נסיעה`} · +${d.stay.ideal} ימים · ~${money(d.cost[CI[p.comfort]] * d.stay.ideal)}` });
+    tips.push({ kind: 'maybe', id: d.id, act: 'like', text: `להוסיף את ${d.he}?`, delta: `${h < 0.75 ? 'כמעט בלי תוספת נסיעה' : `+${hours(h)} נסיעה`} · +${d.stay.ideal} ימים · ~${money(dayCost(d, p.comfort) * d.stay.ideal)}` });
   }
   if (days > p.tripDays) tips.push({ kind: 'days', text: `כאן לבד ${days} ימים, יותר מכל הטיול (${p.tripDays}).`, delta: 'כדאי לוותר על יעד או לבחור קצב מהיר' });
   for (const b of bad) tips.push({ kind: 'season', id: b.id, text: `${DEST[b.id].he} לא בעונה בתאריכים שלך`, delta: `עונה טובה: ${monthsList(DEST[b.id].best)}` });
