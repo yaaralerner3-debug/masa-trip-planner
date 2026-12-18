@@ -13,15 +13,17 @@ import { CinemaHero, HeroArt, Logo, NatureHero } from './ui/Art';
 import { useSkin, SKINS, SKIN_HE } from './ui/skin';
 import { DEST } from './data';
 import { Explore } from './ui/Explore';
+import { Tools } from './ui/Tools';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
-type Tab = 'explore' | 'discover' | 'picks' | 'route' | 'clips' | 'profile';
+type Tab = 'explore' | 'discover' | 'picks' | 'route' | 'clips' | 'tools' | 'profile';
 const TABS: [Tab, string, string, DuoName][] = [
   ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
   ['route', 'המסלול', 'מסלול', 'route'],
   ['picks', 'הבחירות והמפה', 'מפה', 'map'],
   ['clips', 'סרטוני השראה', 'סרטונים', 'clips'],
+  ['tools', 'כלים לטיול', 'כלים', 'wallet'],
   ['profile', 'הטיול שלי', 'הטיול', 'backpack'],
 ];
 const FEATURES = [
@@ -39,6 +41,7 @@ const SUB: Record<Tab, string> = {
   picks: 'כל מה שבחרתם — על המפה',
   route: 'המנוע בונה ומשווה את המסלולים בשבילכם',
   clips: 'סרטונים מהרשת, מסומנים על המפה',
+  tools: 'אפליקציות, קישורים ודברים שכדאי להכין',
   profile: 'תאריכים, תקציב, סגנון — ושיתוף עם החבר',
 };
 
@@ -49,7 +52,7 @@ export function App() {
   const { s } = store;
   const fromHash = (): [Tab, string | null] => {
     const [t, c] = location.hash.slice(1).split('/');
-    return [(['explore', 'discover', 'picks', 'route', 'clips', 'profile'].includes(t) ? t : 'explore') as Tab, c && DEST[c] ? c : null];
+    return [(['explore', 'discover', 'picks', 'route', 'clips', 'tools', 'profile'].includes(t) ? t : 'explore') as Tab, c && DEST[c] ? c : null];
   };
   const [tab, setTab] = useState<Tab>(() => fromHash()[0]);
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
@@ -163,6 +166,7 @@ export function App() {
         {tab === 'picks' && <Picks store={store} plan={plan} onOpen={setDetail} />}
         {tab === 'route' && <RoutePlanner store={store} plans={plans} busy={busy} onOpen={setDetail} />}
         {tab === 'clips' && <Clips store={store} plan={plan} onOpen={setDetail} />}
+        {tab === 'tools' && <Tools />}
         {tab === 'profile' && <ProfileForm store={store} />}
       </main>
       <nav className="bottom-nav" aria-label="ניווט">

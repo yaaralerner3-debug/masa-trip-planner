@@ -117,3 +117,20 @@ describe('mizrahnik links', () => {
     expect(mizrahnikLinks('australia')).toEqual([]);
   });
 });
+
+import { placeAppLinks, TRAVEL_APPS } from '../src/services/apps';
+import { DEST as D2 } from '../src/data';
+describe('travel apps', () => {
+  it('lists the 12 requested apps', () => { expect(TRAVEL_APPS.length).toBe(12); });
+  it('Bangkok-area place gets Windy, XE THB, Thai offline language and Grab', () => {
+    const th = Object.values(D2).find((d) => d.country === 'thailand' && d.kind !== 'country')!;
+    const l = placeAppLinks(th, 'Thailand');
+    expect(l.some((x) => x.url.includes('windy.com/?rain,'))).toBe(true);
+    expect(l.some((x) => x.url.includes('To=THB'))).toBe(true);
+    expect(l.some((x) => x.url.includes('tl=th'))).toBe(true);
+    expect(l.some((x) => x.app === 'grab')).toBe(true);
+  });
+  it('Laos has no Grab link', () => {
+    expect(placeAppLinks(D2['laos'], 'Laos').some((x) => x.app === 'grab')).toBe(false);
+  });
+});

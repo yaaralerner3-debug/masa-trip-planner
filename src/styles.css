@@ -1209,3 +1209,19 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .ai-free p { margin: 6px 0 10px; }
 .mz-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .mz-links a { border: 2px solid var(--ink, #3b2a1a); border-radius: 999px; padding: 4px 10px; text-decoration: none; background: #fff8ea; font-size: .85rem; }
+
+/* Tools: recommended apps */
+.tools .tools-head .bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; margin: 6px 0 10px; }
+.tools .tools-head .bar i { display: block; height: 100%; background: var(--accent, #e8834a); border-radius: inherit; transition: width .3s; }
+.app-group h4 { margin: 18px 4px 8px; }
+.app-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.app-list li { border: 2px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 18px; padding: 12px 14px; background: var(--card, #fff); }
+.app-list li.have { border-color: var(--ok, #5aa469); }
+.app-list li p { margin: 6px 0 0; }
+.app-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 1.05rem; }
+.app-check input { width: 20px; height: 20px; accent-color: var(--ok, #5aa469); }
+.app-emoji { font-size: 1.4rem; }
+.app-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.app-meta a { margin-inline-start: auto; }
+.tools-head { border: 2px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 22px; padding: 14px 16px; background: var(--card, #fff); }
+.tools-head h3, .tools-head p { margin: 4px 0; }

@@ -1,3 +1,4 @@
+import { placeAppLinks } from '../services/apps';
 import { useEffect, useState } from 'react';
 import type { Choice, Destination, Rating } from '../types';
 import type { Store } from '../store';
@@ -208,6 +209,9 @@ function Reviews({ d, store }: { d: Destination; store: Store }) {
       <p className="links">{links.attractions.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
       <h4>לינה</h4>
       <p className="links">{links.lodging.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
+
+      <h4>אפליקציות למקום הזה</h4>
+      <p className="links">{placeAppLinks(d, DEST[d.country]?.en ?? '').map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" title={l.note}>{l.label}{l.note ? <small> · {l.note}</small> : null} <IconExt /></a>)}</p>
 
       <h4>מטיילים ישראלים — בנפרד</h4>
       {he.loading ? <div className="loading">בודק בוויקימסע העברי…</div> : he.data?.length ? <SourceView blocks={he.data} /> : <p className="muted">אין עדיין ערך בוויקימסע העברי למקום הזה.</p>}
