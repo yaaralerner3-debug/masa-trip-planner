@@ -69,7 +69,9 @@ export function placeAppLinks(d: Destination, countryEn: string): PlaceLink[] {
   if (cur) out.push({ app: 'xe', label: `XE: שקל ← ${cur}`, url: `https://www.xe.com/currencyconverter/convert/?Amount=100&From=ILS&To=${cur}` });
   const lang = LANG[c];
   if (lang) out.push({ app: 'translate', label: `תרגום ל${lang[1]}`, url: `https://translate.google.com/?sl=iw&tl=${lang[0]}&op=translate`, note: `להוריד ${lang[1]} לאופליין מראש` });
-  if (GRAB.has(c)) out.push({ app: 'grab', label: 'Grab פועל במדינה', url: 'https://www.grab.com', note: 'לבדוק זמינות בעיר עצמה באפליקציה' });
+  if (d.kind !== 'country') out.push({ app: 'gmaps', label: 'ניווט לכאן (Google Maps)', url: `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}` });
+  if (GRAB.has(c) && d.kind !== 'country') out.push({ app: 'grab', label: 'הזמנת Grab לכאן', url: `grab://open?screenType=BOOKING&dropOffLatitude=${d.lat}&dropOffLongitude=${d.lng}&dropOffName=${encodeURIComponent(d.en)}`, note: 'ניסיוני: אם היעד לא מופיע, הקלידו אותו באפליקציה' });
+  else if (GRAB.has(c)) out.push({ app: 'grab', label: 'Grab פועל במדינה', url: 'https://www.grab.com', note: 'לבדוק זמינות בעיר עצמה באפליקציה' });
   if (d.kind === 'trek' || d.interests.includes('trekking'))
     out.push({ app: 'alltrails', label: 'AllTrails: מסלולים באזור', url: `https://www.google.com/search?q=site%3Aalltrails.com+${q}` });
   return out;
