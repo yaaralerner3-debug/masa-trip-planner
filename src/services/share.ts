@@ -40,6 +40,11 @@ export async function mergeBundle(st: AppState, b: Bundle): Promise<MergeResult>
   for (const [id, url] of Object.entries(b.photos ?? {})) {
     if (!(await hasPhoto(id))) { await putPhoto(id, await dataUrlToBlob(url)); photos++; }
   }
+  return { ...mergeData(st, b), photos };
+}
+
+/** Merge reviews, clips and the partner's choices (no photos). Pure and synchronous. */
+export function mergeData(st: AppState, b: Bundle): Omit<MergeResult, 'photos'> {
   const byId = new Map(st.reviews.map((r) => [r.id, r]));
   let added = 0, updated = 0;
   for (const r of b.reviews ?? []) {
@@ -52,7 +57,7 @@ export async function mergeBundle(st: AppState, b: Bundle): Promise<MergeResult>
   const friends = self ? st.friends : { ...st.friends, [b.from.id]: { name: b.from.name || 'חבר/ה', choices: b.choices ?? {}, at: b.at } };
   return {
     state: { ...st, reviews: [...byId.values()].sort((a, c) => c.at - a.at), clips: [...st.clips, ...newClips], friends },
-    added, updated, photos, clips: newClips.length, friend: self ? '' : b.from.name || 'חבר/ה',
+    added, updated, clips: newClips.length, friend: self ? '' : b.from.name || 'חבר/ה',
   };
 }
 

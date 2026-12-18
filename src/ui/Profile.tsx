@@ -4,6 +4,7 @@ import type { Store } from '../store';
 import { ALL, DEST, INTEREST_HE, INTEREST_EMOJI, REGION_HE, DEFAULT_REGIONS, COUNTRIES } from '../data';
 import { addDays, heDate, money } from '../engine/geo';
 import { ShareBox } from './ShareBox';
+import { CloudBox, type Cloud } from './Cloud';
 import { FONTS, setFont, useFont, type FontKey } from './fonts';
 
 const HOMES = [
@@ -11,7 +12,7 @@ const HOMES = [
   { name: 'Eilat', he: 'אילת (ETM)', lat: 29.7239, lng: 35.0114, iata: 'ETM' },
 ];
 
-export function ProfileForm({ store, onDone }: { store: Store; onDone?: () => void }) {
+export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: () => void; cloud?: Cloud }) {
   const font = useFont();
   const { s, setProfile, replace, reset, setMe, choose, clearChoice, setLock } = store;
   const p = s.profile;
@@ -105,6 +106,7 @@ export function ProfileForm({ store, onDone }: { store: Store; onDone?: () => vo
         </div>
       </fieldset>
 
+      {cloud && <CloudBox cloud={cloud} />}
       <ShareBox store={store} />
       <fieldset className="data">
         <legend>שמירה וגיבוי</legend>

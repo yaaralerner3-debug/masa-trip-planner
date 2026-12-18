@@ -14,6 +14,7 @@ import { useSkin, SKINS, SKIN_HE } from './ui/skin';
 import { DEST } from './data';
 import { Explore } from './ui/Explore';
 import { Tools } from './ui/Tools';
+import { useCloud } from './ui/Cloud';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
@@ -47,6 +48,7 @@ const SUB: Record<Tab, string> = {
 
 export function App() {
   const store = useAppState();
+  const cloud = useCloud(store);
   const [skin, setSkin] = useSkin();
   const [heroPhoto, setHeroPhoto] = useState<string | null>(null);
   const { s } = store;
@@ -54,7 +56,7 @@ export function App() {
     const [t, c] = location.hash.slice(1).split('/');
     return [(['explore', 'discover', 'picks', 'route', 'clips', 'tools', 'profile'].includes(t) ? t : 'explore') as Tab, c && DEST[c] ? c : null];
   };
-  const [tab, setTab] = useState<Tab>(() => fromHash()[0]);
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('join') ? 'profile' : fromHash()[0]));
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
   const [detail, setDetail] = useState<string | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -117,7 +119,7 @@ export function App() {
             <HeroArt />
           </header>
         )}
-        <main className="wrap" id="start"><ProfileForm store={store} onDone={() => setTab('explore')} /></main>
+        <main className="wrap" id="start"><ProfileForm store={store} cloud={cloud} onDone={() => setTab('explore')} /></main>
       </div>
     );
   }
@@ -167,7 +169,7 @@ export function App() {
         {tab === 'route' && <RoutePlanner store={store} plans={plans} busy={busy} onOpen={setDetail} />}
         {tab === 'clips' && <Clips store={store} plan={plan} onOpen={setDetail} />}
         {tab === 'tools' && <Tools />}
-        {tab === 'profile' && <ProfileForm store={store} />}
+        {tab === 'profile' && <ProfileForm store={store} cloud={cloud} />}
       </main>
       <nav className="bottom-nav" aria-label="ניווט">
         {TABS.map(([k, , short, ic]) => (

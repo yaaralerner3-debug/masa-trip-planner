@@ -1225,3 +1225,6 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .app-meta a { margin-inline-start: auto; }
 .tools-head { border: 2px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 22px; padding: 14px 16px; background: var(--card, #fff); }
 .tools-head h3, .tools-head p { margin: 4px 0; }
+.cloud-start { display: grid; gap: 8px; }
+.cloud-start label { display: grid; gap: 4px; }
+.cloud-trip p { margin: 6px 0; }
