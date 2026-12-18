@@ -109,3 +109,11 @@ describe('cost consistency', () => {
     for (const st of fc.stops) expect(st.cost).toBe(personDayCost(DEST[st.id], s.profile) * st.days);
   });
 });
+
+describe('mizrahnik links', () => {
+  it('links (never copies) covered countries and skips the rest', async () => {
+    const { mizrahnikLinks } = await import('../src/services/sources');
+    expect(mizrahnikLinks('vietnam').map((l) => l.url)).toContain('https://mizrahnik.co.il/plan-vietnam/');
+    expect(mizrahnikLinks('australia')).toEqual([]);
+  });
+});

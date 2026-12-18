@@ -3,7 +3,7 @@ import type { Choice, Destination, Rating } from '../types';
 import type { Store } from '../store';
 import { DEST, KIND_HE, INTEREST_HE, childrenOf, personDayCost } from '../data';
 import { articleImages, experienceImages, videos, youtubeSearch, type Media } from '../services/media';
-import { heWikivoyage, reviewLinks, wikivoyage, type SourceBlock } from '../services/sources';
+import { heWikivoyage, reviewLinks, wikivoyage, mizrahnikLinks, type SourceBlock } from '../services/sources';
 import { defaultActs, selectedActs, stayDays } from '../engine/optimizer';
 import { seasonFitInWindow, windowMonths } from '../engine/discover';
 import { money, monthName } from '../engine/geo';
@@ -211,7 +211,8 @@ function Reviews({ d, store }: { d: Destination; store: Store }) {
 
       <h4>מטיילים ישראלים — בנפרד</h4>
       {he.loading ? <div className="loading">בודק בוויקימסע העברי…</div> : he.data?.length ? <SourceView blocks={he.data} /> : <p className="muted">אין עדיין ערך בוויקימסע העברי למקום הזה.</p>}
-      <p className="links">{links.israeli.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
+      <p className="links">{links.israeli.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}
+        {mizrahnikLinks(d.kind === 'country' ? d.id : d.country).map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">מזרחניק: {l.name} <IconExt /></a>)}</p>
 
       <h4>מטיילים בטיולים ארוכים ותרמילאים</h4>
       {en.loading ? <div className="loading">טוען מוויקימסע…</div> : en.data?.length ? <SourceView blocks={en.data} /> : <p className="muted">לא נמצא ערך בוויקימסע.</p>}

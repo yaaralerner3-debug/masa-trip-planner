@@ -1207,3 +1207,5 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .maplibregl-popup-content { border-radius: 14px; }
 .ai-free { border: 2px dashed var(--ink, #3b2a1a); border-radius: 16px; padding: 12px; margin-block: 8px 14px; background: rgba(255, 236, 180, .35); }
 .ai-free p { margin: 6px 0 10px; }
+.mz-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.mz-links a { border: 2px solid var(--ink, #3b2a1a); border-radius: 999px; padding: 4px 10px; text-decoration: none; background: #fff8ea; font-size: .85rem; }

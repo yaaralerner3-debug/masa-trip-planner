@@ -90,3 +90,33 @@ export function reviewLinks(d: Destination) {
     ],
   };
 }
+
+// ------------------------------------------------------------------ Mizrahnik (מזרחניק)
+// Their terms (privacy-terms §7) forbid copying content without written permission, and their llms.txt asks to
+// credit "Mizrahnik" and link back. So we deep-link to their pages per country — we never copy their text.
+const MZ = 'https://mizrahnik.co.il';
+const MZ_COUNTRIES = ['thailand', 'vietnam', 'japan', 'south-korea', 'india', 'sri-lanka', 'nepal', 'philippines', 'cambodia', 'laos', 'mongolia', 'china', 'indonesia', 'taiwan', 'singapore'];
+const MZ_PLAN: Record<string, string> = { thailand: 'plan-thailand', vietnam: 'plan-vietnam', nepal: 'plan-nepal', philippines: 'plan-philippines', laos: 'plan-laos', china: 'plan-china', taiwan: 'plan-taiwan', mongolia: 'plan-mongolia', japan: 'plan-app-japan', india: 'plan-india-long' };
+const MZ_WA: Record<string, string> = { thailand: 'לתאילנד', vietnam: 'לויאטנם', japan: 'ליפן', laos: 'ללאוס', mongolia: 'למונגוליה', nepal: 'לנפאל', 'sri-lanka': 'לסרי-לנקה', philippines: 'לפיליפינים', cambodia: 'לקמבודיה', india: 'להודו', taiwan: 'לטאיוואן', 'south-korea': 'לדרום-קוריאה', singapore: 'לסינגפור' };
+
+export interface MzLink { name: string; url: string }
+/** Mizrahnik pages for a country (empty when they don't cover it). Verified to exist on 18.12.2026. */
+export function mizrahnikLinks(countryId: string): MzLink[] {
+  if (!MZ_COUNTRIES.includes(countryId)) return [];
+  const out: MzLink[] = [{ name: 'המדריך למדינה', url: `${MZ}/${countryId}/` }];
+  if (MZ_PLAN[countryId]) out.push({ name: 'תכנון מסלול', url: `${MZ}/${MZ_PLAN[countryId]}/` });
+  out.push({ name: 'ויזה לישראלים', url: `${MZ}/guide/${countryId}-visa/` });
+  out.push({ name: 'המלצות לינה', url: `${MZ}/hotels/${countryId}/` });
+  if (MZ_WA[countryId]) out.push({ name: 'קבוצות וואטסאפ של מטיילים', url: `${MZ}/${encodeURIComponent('קבוצות-וואטסאפ-' + MZ_WA[countryId])}/` });
+  return out;
+}
+/** General Mizrahnik guides (money, SIM, transport, gear, Israeli houses) for the trip-tools screens. */
+export const MIZRAHNIK_GENERAL: MzLink[] = [
+  { name: 'כסף, כרטיסים ומשיכות', url: `${MZ}/guide/money/` },
+  { name: 'כרטיס SIM', url: `${MZ}/guide/sim-card/` },
+  { name: 'תחבורה במזרח', url: `${MZ}/guide/transportation/` },
+  { name: 'רשימת ציוד', url: `${MZ}/guide/backpacking-gear-list-asia/` },
+  { name: 'הכנות לפני הטיול', url: `${MZ}/guide/pre-trip/` },
+  { name: 'בתי חב״ד ובתים ישראליים', url: `${MZ}/israeli-houses/` },
+  { name: 'מזג אוויר ועונות', url: `${MZ}/guide/weather/` },
+];

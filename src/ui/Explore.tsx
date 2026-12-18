@@ -3,6 +3,7 @@ import type { Choice, Destination, Plan, Region } from '../types';
 import type { Store } from '../store';
 import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, personDayCost, COMFORT_HE, DEFAULT_REGIONS } from '../data';
 import { leadImage } from '../services/media';
+import { mizrahnikLinks } from '../services/sources';
 import { rankDeck, seasonFitInWindow } from '../engine/discover';
 import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
 import { MODE_HE } from '../engine/transport';
@@ -103,6 +104,12 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
         <div><dt>עלות ליום</dt><dd>{money(personDayCost(c, s.profile))}<small> ({COMFORT_HE[s.profile.comfort]})</small></dd></div>
         <div><dt>זמן טיפוסי</dt><dd>{c.stay.ideal} ימים<small> ({c.stay.min}–{c.stay.max})</small></dd></div>
         {c.visaIL && <details className="wide visa"><summary>כניסה לישראלים (ויזה)</summary><p>{c.visaIL}</p></details>}
+        {mizrahnikLinks(c.id).length > 0 && (
+          <details className="wide mz"><summary>מה אומרים הישראלים — מזרחניק</summary>
+            <p className="mz-links">{mizrahnikLinks(c.id).map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.name} ↗</a>)}</p>
+            <small className="fine">קישורים לאתר <a href="https://mizrahnik.co.il/" target="_blank" rel="noreferrer">מזרחניק</a>. התוכן שלהם מוגן בזכויות יוצרים, ולכן מוצג שם ולא מועתק לכאן.</small>
+          </details>
+        )}
       </dl>
 
       <div className="seg" role="tablist" aria-label="תצוגה">
