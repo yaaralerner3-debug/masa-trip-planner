@@ -5,7 +5,7 @@ import { DEST, KIND_HE, PLACES } from '../data';
 import { rankDeck } from '../engine/discover';
 import { MODE_HE } from '../engine/transport';
 import { heDate, hours, money } from '../engine/geo';
-import { MapView } from './MapView';
+import { MapSwitch } from './MapSwitch';
 import { IconLock, IconExt } from './Icons';
 import type { Mode } from '../types';
 import { Duo } from './DuoIcons';
@@ -158,7 +158,7 @@ export function RoutePlanner({ store, plans, busy, onOpen }: { store: Store; pla
         </>}
       </div>
       <aside className="route-map">
-        <MapView s={s} plan={plan} onOpen={onOpen} onLegLock={legLock} focusLeg={focus} />
+        <MapSwitch s={s} plan={plan} onOpen={onOpen} onLegLock={legLock} focusLeg={focus} />
         <MapLegend />
       </aside>
     </div>

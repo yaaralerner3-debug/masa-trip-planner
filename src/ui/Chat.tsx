@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { Plan } from '../types';
 import type { useAppState } from '../store';
-import { AssistantError, getKey, runTurn, setKey, type ToolEvent } from '../services/assistant';
+import { AssistantError, getKey, runTurn, setKey, tripBrief, type ToolEvent } from '../services/assistant';
 import { Duo } from './DuoIcons';
 import { IconClose } from './Icons';
 
@@ -37,12 +37,19 @@ function Md({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-function KeySetup({ onSaved, hasKey }: { onSaved: () => void; hasKey: boolean }) {
+function KeySetup({ onSaved, hasKey, brief }: { onSaved: () => void; hasKey: boolean; brief: () => string }) {
   const [v, setV] = useState('');
+  const [copied, setCopied] = useState(false);
   return (
     <div className="ai-setup">
       <div className="ai-setup-art"><Duo name="bot" size={56} /></div>
       <h3>מחברים את העוזר</h3>
+      <div className="ai-free">
+        <b>חינם, עם המנוי שכבר יש לך</b>
+        <p>מעתיקים את כל הטיול שלך (מסלול, בחירות, תקציב והעדפות) ופותחים את Claude. מדביקים, מוסיפים שאלה — וזהו. בלי מפתח ובלי תשלום נוסף. ההבדל: שם Claude לא יכול לשנות את המסלול באפליקציה בעצמו.</p>
+        <button type="button" className="primary" onClick={async () => { try { await navigator.clipboard.writeText(brief()); setCopied(true); } catch { setCopied(false); } window.open('https://claude.ai/new', '_blank', 'noopener'); }}>{copied ? 'הועתק ✓ — הדביקי ב־Claude' : 'העתקת הטיול ופתיחת Claude'}</button>
+      </div>
+      <h4>או: חיבור מלא בתוך האפליקציה (בתשלום לפי שימוש)</h4>
       <p>העוזר רץ על Claude ישירות מהדפדפן שלכם, עם מפתח API משלכם. המפתח נשמר <b>רק עד שסוגרים את האפליקציה</b> — לא בזיכרון הקבוע של הטלפון, לא בקובץ השיתוף ולא בגיבוי. הדרך המאובטחת יותר (שרת קטן שמחזיק את המפתח) מתוארת ב־INTEGRATIONS.md.</p>
       <ol className="fine">
         <li>נכנסים ל-<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">Claude Console</a> ויוצרים מפתח.</li>
@@ -137,7 +144,7 @@ export function Chat({ store, plans, onOpen }: { store: Store; plans: Plan[]; on
           </header>
 
           {!hasKey || setup ? (
-            <KeySetup hasKey={hasKey} onSaved={() => { setHasKey(!!getKey()); setSetup(false); }} />
+            <KeySetup hasKey={hasKey} brief={() => tripBrief(live.current.store.s, live.current.plans)} onSaved={() => { setHasKey(!!getKey()); setSetup(false); }} />
           ) : (
             <>
               <div className="ai-list" ref={listRef} aria-live="polite">

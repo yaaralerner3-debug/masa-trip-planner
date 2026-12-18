@@ -1188,3 +1188,22 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
   .bh-kicker { margin-top: 70px; }
   .bh-f.f4 { top: 6px; inset-inline-end: 30%; }
 }
+
+/* ---------- 3D satellite globe ---------- */
+.map-switch { display: grid; gap: 8px; }
+.map-switch .seg.small button { font-size: .85rem; padding: 6px 12px; }
+.globe-wrap { position: relative; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--ink, #3b2a1a); box-shadow: 4px 4px 0 var(--ink, #3b2a1a); background: radial-gradient(circle at 50% 40%, #13223f, #050912 70%); }
+.globe { width: 100%; height: min(70vh, 560px); }
+.g-tilt { position: absolute; bottom: 12px; inset-inline-start: 12px; border-radius: 999px; padding: 7px 12px; border: 2px solid var(--ink, #3b2a1a); background: #fff8ea; font: inherit; font-size: .85rem; cursor: pointer; }
+.g-err { position: absolute; top: 8px; inset-inline: 8px; background: #fff3f0; border-radius: 10px; padding: 6px 10px; font-size: .8rem; }
+.g-cluster { width: var(--sz); height: var(--sz); border-radius: 50%; border: 2.5px solid #fff; background: #1f2b4a; color: #fff; font: 700 .95rem/1 inherit; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.45); cursor: pointer; }
+.g-pin { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; cursor: pointer; padding: 0; }
+.g-pin i { font-style: normal; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); display: grid; place-items: center; color: #fff; font-size: .7rem; font-weight: 700; }
+.g-pin i:empty { width: 14px; height: 14px; border-radius: 50%; transform: none; }
+.g-pin span { background: rgba(255,248,234,.92); color: #3b2a1a; border-radius: 8px; padding: 1px 6px; font-size: .72rem; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.g-none span { display: none; }
+.g-none:hover span, .g-none:focus span { display: block; }
+.g-route i { transform: rotate(-45deg) scale(1.15); }
+.maplibregl-popup-content { border-radius: 14px; }
+.ai-free { border: 2px dashed var(--ink, #3b2a1a); border-radius: 16px; padding: 12px; margin-block: 8px 14px; background: rgba(255, 236, 180, .35); }
+.ai-free p { margin: 6px 0 10px; }

@@ -11,7 +11,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const MODE_COLOR: Record<string, string> = { bus: '#2f6fdf', train: '#0e8a7e', boat: '#1aa3c8', jeep: '#8a5a2b', flight: '#7a4ddb', longhaul: '#7a4ddb' };
 export const STATUS_COLOR = { route: '#2f6fdf', must: '#7a4ddb', maybe: '#f08c1a', excluded: '#8b8f98', like: '#22a55a', nope: '#e5484d', none: '#b9bec7' };
 
-function legPopup(l: Leg, s: AppState): string {
+export function legPopup(l: Leg, s: AppState): string {
   const name = (id: string) => esc(id === 'home' ? s.profile.home.name : DEST[id]?.he ?? id);
   const a = l.from === 'home' ? homePoint(s.profile) : destPoint(DEST[l.from]);
   const b = l.to === 'home' ? homePoint(s.profile) : destPoint(DEST[l.to]);

@@ -242,6 +242,13 @@ const SYSTEM_STATIC = `את/ה "מסעי" — עוזר/ת התכנון בתוך 
 - מחירים, אשרות ושעות הם הערכות. כשזה חשוב (אשרה, בטיחות, מחיר מדויק) — אמור/י שצריך לאמת במקור רשמי.
 - אם אינך יודע/ת — אמור/י זאת.`;
 
+/** Free path: a copy-paste brief for the user's own Claude/ChatGPT subscription (no API, no key). */
+export function tripBrief(s: AppState, plans: Plan[]): string {
+  return ['אתה מסעי, סוכן טיולים ישראלי מקצועי, ישיר וכנה, שמתמחה בטיול הגדול באסיה ובאוקיאניה.',
+    'אל תמציא מחירים, ביקורות, זמני מעבר או זמינות — סמן מה מאומת, מה הערכה ומה צריך לבדוק. אל תסכים אוטומטית; הסבר עלות, זמן ומה מפסידים.',
+    'זה הטיול שלי, מתוך האפליקציה "מסע":', '', contextBlock(s, plans), '', 'השאלה שלי:'].join('\n');
+}
+
 function contextBlock(s: AppState, plans: Plan[]): string {
   const p = s.profile;
   const by = (c: Choice) => Object.entries(s.choices).filter(([, v]) => v === c).map(([id]) => name(id));

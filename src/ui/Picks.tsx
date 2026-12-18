@@ -1,7 +1,7 @@
 import type { Choice } from '../types';
 import type { Store } from '../store';
 import { ALL, DEST, KIND_HE } from '../data';
-import { MapView, } from './MapView';
+import { MapSwitch } from './MapSwitch';
 import { MapLegend } from './RoutePlanner';
 import type { Plan } from '../types';
 import { friendsChoices } from '../services/share';
@@ -37,7 +37,7 @@ export function Picks({ store, plan, onOpen }: { store: Store; plan: Plan | null
         })}
       </div>
       <aside className="route-map">
-        <MapView s={s} plan={plan} onOpen={onOpen} onLegLock={() => {}} showAll />
+        <MapSwitch s={s} plan={plan} onOpen={onOpen} onLegLock={() => {}} showAll />
         <MapLegend />
         <p className="fine">במפה הזו מוצגים גם כל היעדים שעוד לא דורגו (נקודות אפורות קטנות) — לחצו על נקודה כדי לגלות ולדרג אותה.</p>
       </aside>
