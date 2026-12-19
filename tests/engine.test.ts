@@ -341,3 +341,27 @@ describe('truth or dare', () => {
     expect(TRUTHS[0]).toContain('לעומת החיים בבית');
   });
 });
+
+import { routeTags, fromTemplate, totals } from '../src/engine/gear';
+import { GEAR } from '../src/data/gear';
+import { SOS } from '../src/data/emergency';
+describe('gear and emergency', () => {
+  it('suggests gear by route, never duplicates, totals by bag', () => {
+    const plan = { stops: [{ id: 'bangkok' }, { id: 'koh-phangan' }, { id: 'kathmandu' }] } as never;
+    const tags = routeTags(plan);
+    expect(tags.beach).toBeTruthy(); expect(tags.cold).toBeTruthy();
+    let n = 0; const id = () => String(n++);
+    const base = fromTemplate([], [], id);
+    expect(base.every((g) => GEAR.find((t) => t.id === g.tpl)!.tag === 'base')).toBe(true);
+    const more = fromTemplate(['trek'], base, id);
+    expect(more.length).toBeGreaterThan(0);
+    expect(more.every((g) => GEAR.find((t) => t.id === g.tpl)!.tag === 'trek')).toBe(true);
+    expect(fromTemplate(['trek'], [...base, ...more], id)).toEqual([]);
+    const t = totals([{ id: 'a', name: 'x', cat: 'misc', bag: 'day', rec: 2, qty: 2, grams: 250, have: false, packed: true }]);
+    expect(t.kg.day).toBe(0.5); expect(t.packed).toBe(1); expect(t.toBuy).toBe(1);
+  });
+  it('every country in the app has emergency numbers', () => {
+    const countries = Object.values(DEST).filter((d) => d.kind === 'country').map((d) => d.id);
+    for (const c of countries) { expect(SOS[c], c).toBeTruthy(); expect(SOS[c].police).toMatch(/^\d+$/); expect(SOS[c].ambulance).toMatch(/^\d+$/); }
+  });
+});

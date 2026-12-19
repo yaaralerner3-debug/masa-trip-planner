@@ -114,6 +114,33 @@ export interface AppState {
   items: TripItem[];                          // shared trip log: bookings, schedule, expenses, documents
   reminders: Reminder[];                      // personal, this device only (not synced)
   journal: JournalEntry[];                    // personal, this device only (not synced)
+  gear: GearItem[];                           // personal packing list, this device only
+  sos: SosInfo;                               // emergency card + backpack tag, this device only (never synced)
+}
+
+export type GearBag = 'big' | 'day' | 'body';
+export type GearCat = 'docs' | 'clothes' | 'sleep' | 'tech' | 'health' | 'wash' | 'trek' | 'beach' | 'cold' | 'misc';
+export interface GearItem {
+  id: string;
+  name: string;
+  cat: GearCat;
+  bag: GearBag;
+  rec: number;           // recommended quantity
+  qty: number;           // what you actually take
+  grams?: number;        // weight of one, estimate
+  have: boolean;         // owned / bought
+  packed: boolean;
+  checked?: boolean;     // "before moving on" check, reset each move
+  note?: string;
+  tpl?: string;          // template id it came from
+}
+export interface SosContact { name: string; rel?: string; phone: string }
+export interface SosInfo {
+  name?: string; phone?: string; email?: string;
+  blood?: string; allergies?: string; meds?: string; conditions?: string;
+  insurer?: string; policy?: string; insurerPhone?: string;
+  passport?: string;
+  contacts: SosContact[];
 }
 
 export type ReminderKind = 'facetime' | 'call' | 'letter' | 'flowers' | 'birthday' | 'gifts' | 'laundry' | 'gear' | 'visa' | 'booking' | 'backup' | 'tod' | 'custom';
