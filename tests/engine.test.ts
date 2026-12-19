@@ -465,7 +465,7 @@ describe('ready-made route: day by day energy', () => {
   });
 });
 
-import { buildLayerQuery, classify, parseLayers } from '../src/services/mapLayers';
+import { buildLayerQuery, classify, parseLayers, lookupLinks } from '../src/services/mapLayers';
 describe('map layers (OpenStreetMap)', () => {
   it('builds a bbox query for the chosen layers only', () => {
     const q = buildLayerQuery(['hostel'], { south: 1, west: 2, north: 3, east: 4 });
@@ -488,5 +488,13 @@ describe('map layers (OpenStreetMap)', () => {
     ] }, ['hostel', 'trek']);
     expect(r.map((p) => p.name)).toEqual(['Nice Hostel', 'נקודת התחלה של מסלול']);
     expect(r[0].lat).toBe(3);
+  });
+});
+
+describe('lookup links', () => {
+  it('lodging gets booking and review links, other layers only Google Maps', () => {
+    const h = lookupLinks({ name: 'Nice Hostel', lat: 1, lng: 2, layer: 'hostel' }).map((l) => l.he);
+    expect(h).toEqual(['ביקורות ב־Google Maps', 'Booking', 'Agoda', 'Hostelworld']);
+    expect(lookupLinks({ name: 'Wat', lat: 1, lng: 2, layer: 'chabad' })).toHaveLength(1);
   });
 });

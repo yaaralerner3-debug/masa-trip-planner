@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import type { AppState } from '../types';
-import { LAYERS, LAYER, WARN_NOTE, distKm, fetchLayers, type LayerId, type MapPlace } from '../services/mapLayers';
+import { LAYERS, LAYER, WARN_NOTE, distKm, fetchLayers, lookupLinks, type LayerId, type MapPlace } from '../services/mapLayers';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const MIN_ZOOM = 13;
@@ -13,7 +13,7 @@ const icon = (emoji: string, color: string) => L.divIcon({ className: 'lay-pin',
 interface Row { id: string; name: string; emoji: string; color: string; lat: number; lng: number; note?: string }
 
 /** Layers on top of the 2D map: satellite that zooms to the streets, OSM-based place layers, a list of what is in view. */
-export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppState; onOpen: (id: string) => void }) {
+export function MapLayersPanel({ map, s, onOpen, start }: { map: L.Map | null; s: AppState; onOpen: (id: string) => void; start?: [number, number] }) {
   const [sat, setSat] = useState(false);
   const [on, setOn] = useState<LayerId[]>([]);
   const [mine, setMine] = useState(false);
@@ -82,6 +82,7 @@ export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppSt
       const links = p
         ? `<p><a href="${esc(p.osm)}" target="_blank" rel="noreferrer">ב־OpenStreetMap</a> · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noreferrer">במפות גוגל</a></p>
            ${p.phone ? `<p>☎ ${esc(p.phone)}</p>` : ''}${p.hours ? `<p>🕒 ${esc(p.hours)}</p>` : ''}${p.website && /^https?:\/\//.test(p.website) ? `<p><a href="${esc(p.website)}" target="_blank" rel="noreferrer">אתר</a></p>` : ''}
+           <p class="lay-links">${lookupLinks(p).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.he)} ↗</a>`).join(' ')}</p>
            <p class="fine">${lay?.caveat ? esc(lay.caveat) + ' ' : ''}מידע ממתנדבי OSM: ייתכן שחסר או לא עדכני, כדאי לוודא לפני שמגיעים.</p>`
         : `<p class="fine">📸 נשמר מרשימת האינסטגרם שלכם. הסימון משוער ואינו כתובת מדויקת.</p>`;
       const mk = L.marker([r.lat, r.lng], { icon: icon(r.emoji, r.color) }).bindPopup(`<div dir="rtl"><b>${esc(r.name)}</b>${r.note ? `<br><small>${esc(r.note)}</small>` : ''}${links}</div>`, { maxWidth: 280 });
@@ -96,7 +97,12 @@ export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppSt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, rows, view]);
 
-  const toggle = (id: LayerId) => setOn((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
+  const toggle = (id: LayerId) => {
+    const adding = !on.includes(id);
+    setOn((v) => (adding ? [...v, id] : v.filter((x) => x !== id)));
+    // places only load at neighbourhood zoom: take the user there instead of leaving a blank map
+    if (adding && map && map.getZoom() < MIN_ZOOM) map.setView(start ?? map.getCenter(), start ? 14 : MIN_ZOOM);
+  };
   const here = () => {
     if (!map || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition((p) => { map.setView([p.coords.latitude, p.coords.longitude], 16); setSat(true); if (!on.length) setOn(['hostel', 'hotel']); }, () => setStatus('error'), { enableHighAccuracy: true, timeout: 12000 });

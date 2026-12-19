@@ -2062,3 +2062,5 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .cf-facts div { display: grid; gap: 1px; } .cf-facts dt { font-weight: 700; color: #4E6A50; } .cf-facts dd { margin: 0; }
 .cf-season { font-style: normal; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 .cf-season.s-best { background: #DCE5D6; color: #2f6a3a; } .cf-season.s-ok { background: #F6E3B8; color: #7a5a10; } .cf-season.s-bad { background: #F3C9BD; color: #8a2f18; }
+.lay-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.lay-links a { background: #4E6A50; color: #fff !important; padding: 6px 11px; border-radius: 99px; font-size: .8rem; font-weight: 700; text-decoration: none; }

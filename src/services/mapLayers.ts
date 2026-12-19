@@ -24,7 +24,8 @@ export const WARN_NOTE = 'אין לי מקור חי ומאומת לאזהרות 
 
 export interface MapPlace { id: string; layer: LayerId; name: string; lat: number; lng: number; phone?: string; website?: string; hours?: string; osm: string; israelEmbassy?: boolean }
 
-const ENDPOINT = 'https://overpass-api.de/api/interpreter';
+// Public Overpass servers: if the first is busy or down we try the next one (all are free community servers).
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 export type BBox = { south: number; west: number; north: number; east: number };
 
 export function buildLayerQuery(layers: LayerId[], b: BBox): string {
@@ -73,9 +74,31 @@ export function parseLayers(json: { elements?: OsmEl[] }, wanted: LayerId[]): Ma
 }
 
 export async function fetchLayers(layers: LayerId[], b: BBox, signal?: AbortSignal): Promise<MapPlace[]> {
-  const r = await fetch(ENDPOINT, { method: 'POST', body: 'data=' + encodeURIComponent(buildLayerQuery(layers, b)), signal });
-  if (!r.ok) throw new Error(r.status === 429 || r.status === 504 ? 'busy' : 'http ' + r.status);
-  return parseLayers(await r.json(), layers);
+  const body = 'data=' + encodeURIComponent(buildLayerQuery(layers, b));
+  let last: unknown = new Error('failed');
+  for (const url of ENDPOINTS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body, signal });
+      if (!r.ok) { last = new Error(r.status === 429 || r.status === 504 ? 'busy' : 'http ' + r.status); continue; }
+      return parseLayers(await r.json(), layers);
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      last = e;
+    }
+  }
+  throw last;
+}
+
+/** Links to look a place up on booking and review sites. Plain search links: we do not copy their data or ratings. */
+export function lookupLinks(p: { name: string; lat: number; lng: number; layer: LayerId }): { he: string; url: string }[] {
+  const q = encodeURIComponent(p.name);
+  const links = [{ he: 'ביקורות ב־Google Maps', url: `https://www.google.com/maps/search/?api=1&query=${q}%20${p.lat},${p.lng}` }];
+  if (p.layer === 'hostel' || p.layer === 'hotel') {
+    links.push({ he: 'Booking', url: `https://www.booking.com/searchresults.html?ss=${q}` });
+    links.push({ he: 'Agoda', url: `https://www.google.com/search?q=${q}%20site%3Aagoda.com` });
+    if (p.layer === 'hostel') links.push({ he: 'Hostelworld', url: `https://www.google.com/search?q=${q}%20site%3Ahostelworld.com` });
+  }
+  return links;
 }
 
 export function distKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
