@@ -87,6 +87,9 @@ export function reviewLinks(d: Destination) {
     lodging: [
       { name: 'Hostelworld – הוסטלים', url: `https://www.hostelworld.com/search?search_keywords=${encodeURIComponent(d.en)}` },
       { name: 'Agoda – הוסטלים ומלונות', url: `https://www.agoda.com/search?textToSearch=${encodeURIComponent(d.en)}` },
+      { name: 'Booking – מלונות ובתי הארחה', url: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(d.en)}` },
+      { name: 'Google Maps – הוסטלים, דירוג וביקורות', url: `https://www.google.com/maps/search/${encodeURIComponent('hostels in ' + d.en)}` },
+      { name: 'Google Maps – מלונות, דירוג וביקורות', url: `https://www.google.com/maps/search/${encodeURIComponent('hotels in ' + d.en)}` },
     ],
     israeli: [
       { name: 'מזרחניק – חיפוש באתר', url: g(`site:mizrahnik.co.il ${d.he}`) },
