@@ -62,6 +62,12 @@ export function heWikivoyage(d: Destination): Promise<SourceBlock[]> {
   return cache.get(key)!;
 }
 
+/** GetYourGuide partner (affiliate) ID. It is public by design: it appears in every link. */
+export const GYG_PARTNER_ID = 'RRN7O6C';
+/** Search link on GetYourGuide for a place or activity. Always shown to the user as an affiliate link. */
+export const gygUrl = (query: string, campaign = 'masa-app') =>
+  `https://www.getyourguide.com/s/?q=${encodeURIComponent(query)}&partner_id=${GYG_PARTNER_ID}&cmp=${campaign}`;
+
 /** Outbound search links to trustworthy review communities (we link, we never quote unverified text). */
 export function reviewLinks(d: Destination) {
   const g = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
@@ -74,7 +80,7 @@ export function reviewLinks(d: Destination) {
     ],
     // Attractions & tours: GetYourGuide (search link only — no API key, no scraped prices)
     attractions: [
-      { name: 'GetYourGuide – אטרקציות וסיורים', url: `https://www.getyourguide.com/s/?q=${encodeURIComponent(d.en)}` },
+      { name: 'GetYourGuide – אטרקציות וסיורים (קישור שותף)', url: gygUrl(d.en) },
       { name: 'Google Maps – מקומות, טלפון וביקורות', url: `https://www.google.com/maps/search/${encodeURIComponent('things to do ' + d.en)}` },
     ],
     // Lodging: hostels / hotels

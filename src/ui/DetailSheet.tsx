@@ -202,7 +202,8 @@ function Reviews({ d, store }: { d: Destination; store: Store }) {
         וקישורים ישירים לקהילות ביקורות של תרמילאים. ציטוט ביקורות מאתרים כמו Tripadvisor או Reddit דורש הסכם רישוי או API בתשלום, ולכן הן מוצגות כקישור.
       </div>
       <h4>אטרקציות וסיורים</h4>
-      <p className="links">{links.attractions.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
+      <p className="links">{links.attractions.map((l) => <a key={l.name} href={l.url} target="_blank" rel={l.url.includes('partner_id=') ? 'noreferrer sponsored' : 'noreferrer'}>{l.name} <IconExt /></a>)}</p>
+      <p className="fine">קישור שותף: אם מזמינים דרכו, GetYourGuide משלמת לנו עמלה, והמחיר אצלכם לא משתנה.</p>
       <h4>לינה</h4>
       <p className="links">{links.lodging.map((l) => <a key={l.name} href={l.url} target="_blank" rel="noreferrer">{l.name} <IconExt /></a>)}</p>
 

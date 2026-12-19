@@ -428,3 +428,14 @@ describe('my saved places', () => {
     expect(mapsLink(list[0])).toContain('query=Wat%20Arun%20Bangkok');
   });
 });
+
+describe('GetYourGuide partner links', () => {
+  it('adds the partner id and campaign and encodes the query', async () => {
+    const { gygUrl } = await import('../src/services/sources');
+    const u = new URL(gygUrl('Chiang Rai & more'));
+    expect(u.hostname).toBe('www.getyourguide.com');
+    expect(u.searchParams.get('q')).toBe('Chiang Rai & more');
+    expect(u.searchParams.get('partner_id')).toBe('RRN7O6C');
+    expect(u.searchParams.get('cmp')).toBe('masa-app');
+  });
+});

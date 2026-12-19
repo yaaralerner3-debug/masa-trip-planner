@@ -244,7 +244,7 @@ function SwipeCard({ d, store, plan, isTop, depth, onChoose, onOpen }: {
           <a href={`https://www.instagram.com/explore/tags/${igTag(d)}/`} target="_blank" rel="noreferrer" className="ig"><Duo name="clips" size={18} />#{igTag(d)}{clips ? ` · ${clips} שמורים` : ''}</a>
           <a href={links.backpackers[0].url} target="_blank" rel="noreferrer"><Duo name="people" size={18} />תרמילאים ב-Reddit</a>
           <a href={links.backpackers[3].url} target="_blank" rel="noreferrer"><Duo name="village" size={18} />הוסטלים וביקורות</a>
-          <a href={links.attractions[0].url} target="_blank" rel="noreferrer"><Duo name="attraction" size={18} />אטרקציות ב-GetYourGuide</a>
+          <a href={links.attractions[0].url} target="_blank" rel="noreferrer sponsored"><Duo name="attraction" size={18} />אטרקציות ב-GetYourGuide (קישור שותף)</a>
         </div>
         <button className="more" onClick={onOpen}><IconInfo /> תמונות, סרטונים, ביקורות ופרטים מלאים</button>
       </div>
