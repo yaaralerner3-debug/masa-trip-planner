@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import type { Comfort, Interest, Pace, Party, Region } from '../types';
+import type { Comfort, Interest, Pace, Party } from '../types';
 import type { Store } from '../store';
-import { ALL, DEST, INTEREST_HE, INTEREST_EMOJI, REGION_HE, DEFAULT_REGIONS, COUNTRIES } from '../data';
+import { ALL, DEST, INTEREST_HE, INTEREST_EMOJI } from '../data';
 import { addDays, heDate, money } from '../engine/geo';
 import { ShareBox } from './ShareBox';
 import { CloudBox, type Cloud } from './Cloud';
@@ -12,25 +12,18 @@ const HOMES = [
   { name: 'Eilat', he: 'אילת (ETM)', lat: 29.7239, lng: 35.0114, iata: 'ETM' },
 ];
 
-const POPULAR_LANDINGS = ['bangkok', 'delhi', 'kathmandu', 'hanoi', 'ho-chi-minh-city', 'tokyo', 'seoul', 'taipei', 'ubud', 'bishkek', 'sydney', 'auckland'];
-
 export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: () => void; cloud?: Cloud }) {
   const font = useFont();
   const { s, setProfile, replace, reset, setMe, choose, clearChoice, setLock } = store;
   const p = s.profile;
   const [sureQ, setSureQ] = useState('');
-  const regions = p.regions ?? DEFAULT_REGIONS;
   const sure = Object.keys(s.choices).filter((id) => s.choices[id] === 'must' && DEST[id]);
-  // Every place with an airport, whatever regions are selected; popular first landings from Israel on top.
-  const landings = ALL.filter((d) => d.kind !== 'country' && d.airport);
-  const popular = POPULAR_LANDINGS.map((id) => DEST[id]).filter(Boolean);
-  const byCountry = [...new Set(landings.map((d) => d.country))].map((c) => ({ c, list: landings.filter((d) => d.country === c).sort((a, b) => a.he.localeCompare(b.he, 'he')) }))
-    .sort((a, b) => (DEST[a.c]?.he ?? '').localeCompare(DEST[b.c]?.he ?? '', 'he'));
+  // Every place with an airport, A–Z by city name.
+  const landings = ALL.filter((d) => d.kind !== 'country' && d.airport).sort((a, b) => a.he.localeCompare(b.he, 'he'));
   // Landing = a must-visit stop locked to the departure date, so the optimizer starts there.
   const setLanding = (id: string) => {
     if (p.landing && p.landing !== id && s.locks[p.landing]?.start === p.startDate) setLock(p.landing, null);
-    const r = id ? DEST[id]?.region : undefined;
-    setProfile({ landing: id || undefined, ...(r && !regions.includes(r) ? { regions: [...regions, r] } : {}) });
+    setProfile({ landing: id || undefined });
     if (id) { choose(id, 'must'); setLock(id, { ...s.locks[id], start: p.startDate }); }
   };
   const file = useRef<HTMLInputElement>(null);
@@ -55,8 +48,7 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
           {HOMES.map((h) => <option key={h.iata} value={h.iata}>{h.he}</option>)}</select></label>
         <label>נוחתים ב…<select id="p-landing" value={p.landing ?? ''} onChange={(e) => setLanding(e.target.value)}>
           <option value="">המנוע יבחר לפי המסלול</option>
-          <optgroup label="נחיתות נפוצות מישראל">{popular.map((d) => <option key={'p-' + d.id} value={d.id}>{d.he} · {DEST[d.country]?.he}</option>)}</optgroup>
-          {byCountry.map(({ c, list }) => <optgroup key={c} label={DEST[c]?.he ?? c}>{list.map((d) => <option key={d.id} value={d.id}>{d.he} ({d.airport})</option>)}</optgroup>)}</select>
+          {landings.map((d) => <option key={d.id} value={d.id}>{d.he} · {DEST[d.country]?.he} ({d.airport})</option>)}</select>
           <small>{p.landing ? `הנחיתה תהיה בתחנה הראשונה, ב־${heDate(p.startDate)}` : 'אפשר להשאיר ריק'}</small></label>
         <label>הרכב<select id="p-party" value={p.party} onChange={(e) => setProfile({ party: e.target.value as Party })}>
           <option value="solo">לבד</option><option value="couple">זוג</option><option value="friends">חברים</option><option value="friends-solo">מתחילים עם חברים, ממשיכים לבד</option><option value="family">משפחה</option><option value="other">אחר</option></select>
@@ -74,15 +66,6 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
           ))}
         </div>
         <label className="full">אחר<input id="p-int-other" value={p.interestsOther ?? ''} onChange={(e) => setProfile({ interestsOther: e.target.value })} placeholder="למשל: יוגה, צילום לילה, פסטיבלים…" /></label>
-      </fieldset>
-      <fieldset>
-        <legend>אזורים בטיול</legend>
-        <div className="chips">
-          {(Object.keys(REGION_HE) as Region[]).filter((r) => COUNTRIES.some((c) => c.region === r)).map((r) => (
-            <button type="button" key={r} className={`chip toggle ${regions.includes(r) ? 'on' : ''}`} aria-pressed={regions.includes(r)}
-              onClick={() => setProfile({ regions: regions.includes(r) ? regions.filter((x) => x !== r) : [...regions, r] })}>{REGION_HE[r]}</button>
-          ))}
-        </div>
       </fieldset>
       <fieldset>
         <legend>יעדים שאני בטוח מבקר בהם</legend>

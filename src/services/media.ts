@@ -103,6 +103,15 @@ export function leadImage(d: Destination): Promise<Media | null> {
   return leadCache.get(d.wiki)!;
 }
 
+const isPhoto = (m: Media | null) => !!m && !/\.svg|flag_of|map|locator|orthographic|emblem|coat_of_arms/i.test(m.url);
+
+/** Landscape photo for cards: the place's cover article first, then its own article; never a flag, map or emblem. */
+export async function coverImage(d: Destination): Promise<Media | null> {
+  if (d.cover) { const m = await leadImage({ ...d, wiki: d.cover }); if (isPhoto(m)) return m; }
+  const m = await leadImage(d);
+  return isPhoto(m) ? m : null;
+}
+
 function dedupe(ms: Media[]) {
   const seen = new Set<string>();
   return ms.filter((m) => (seen.has(m.url) ? false : (seen.add(m.url), true)));

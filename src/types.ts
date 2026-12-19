@@ -34,6 +34,7 @@ export interface Destination {
   lat: number;
   lng: number;
   wiki: string;          // exact English Wikipedia article title (used to fetch real photos)
+  cover?: string;        // English Wikipedia article whose lead photo is a landscape of this place (country cards)
   commonsQuery?: string; // English search phrase for Wikimedia Commons (defaults to `en`)
   wikivoyage?: string;   // exact English Wikivoyage article title, if one exists
   heWikivoyage?: string; // exact Hebrew Wikivoyage article title, only if you are sure it exists

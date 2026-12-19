@@ -1228,3 +1228,6 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .cloud-start { display: grid; gap: 8px; }
 .cloud-start label { display: grid; gap: 4px; }
 .cloud-trip p { margin: 6px 0; }
+.c-title { display: inline-flex; align-items: center; gap: 6px; }
+.c-flag { font-size: 1.1em; line-height: 1; }
+.c-badge.c-warn { background: #b3261e; color: #fff; inset-inline-start: auto; inset-inline-end: 8px; }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Choice, Destination, Plan, Region } from '../types';
 import type { Store } from '../store';
-import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, personDayCost, COMFORT_HE, DEFAULT_REGIONS } from '../data';
-import { leadImage } from '../services/media';
+import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, personDayCost, COMFORT_HE, DEFAULT_REGIONS, flagEmoji, IL_PASSPORT_BLOCKED } from '../data';
+import { coverImage } from '../services/media';
 import { mizrahnikLinks } from '../services/sources';
 import { rankDeck, seasonFitInWindow } from '../engine/discover';
 import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
@@ -17,7 +17,7 @@ const SEASON_HE = { best: 'בעונה', ok: 'עונה סבירה', bad: 'לא ב
 
 function Photo({ d, className = '' }: { d: Destination; className?: string }) {
   const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => { let on = true; leadImage(d).then((m) => on && setUrl(m?.thumb ?? null)); return () => { on = false; }; }, [d]);
+  useEffect(() => { let on = true; coverImage(d).then((m) => on && setUrl(m?.thumb ?? null)); return () => { on = false; }; }, [d]);
   return url ? <img className={`ph ${className}`} src={url} alt="" loading="lazy" /> : <div className={`ph ph-empty ${className}`}><Hills seed={d.lat + d.lng} trail={false} /></div>;
 }
 
@@ -34,7 +34,7 @@ function Countries({ store, pick }: { store: Store; pick: (id: string) => void }
   const { s } = store;
   const [region, setRegion] = useState<Region | 'all'>('all');
   const active = s.profile.regions ?? DEFAULT_REGIONS;
-  const list = useMemo(() => rankDeck(s, COUNTRIES).filter((c) => region === 'all' ? active.includes(c.region) : c.region === region), [s, region, active]);
+  const list = useMemo(() => { const l = rankDeck(s, COUNTRIES).filter((c) => region === 'all' ? active.includes(c.region) : c.region === region); return [...l.filter((c) => !IL_PASSPORT_BLOCKED.has(c.id)), ...l.filter((c) => IL_PASSPORT_BLOCKED.has(c.id))]; }, [s, region, active]);
   return (
     <section className="countries">
       <div className="pills" role="radiogroup" aria-label="אזור">
@@ -51,9 +51,10 @@ function Countries({ store, pick }: { store: Store; pick: (id: string) => void }
             <li key={c.id} style={{ ['--tilt' as string]: `${[-1.2, 0.8, -0.5, 1.1][i % 4]}deg` }}>
               <button className="c-card" onClick={() => pick(c.id)} aria-label={`${c.he}: ${kids.length} מקומות`}>
                 <Photo d={c} />
+                {IL_PASSPORT_BLOCKED.has(c.id) && <span className="c-badge c-warn">⛔ בעייתי בדרכון ישראלי</span>}
                 {marked > 0 && <span className="c-badge"><Daisy size={20} /> {marked} סימנת</span>}
                 <span className="c-body">
-                  <Wobbly text={c.he} className="c-name" />
+                  <span className="c-title">{flagEmoji(c.id) && <span className="c-flag" aria-hidden>{flagEmoji(c.id)}</span>}<Wobbly text={c.he} className="c-name" /></span>
                   <small className="c-en">{c.en}</small>
                   <span className="c-facts">
                     <span className={`dot se-${season}`}>{SEASON_HE[season]}</span>

@@ -6,7 +6,8 @@ import { centralAsia } from './centralAsia';
 import { oceania } from './oceania';
 import type { Comfort } from '../types';
 
-export const ALL: Destination[] = [...seAsia, ...southAsia, ...eastAsia, ...centralAsia, ...oceania];
+import { moreAsia } from './moreAsia';
+export const ALL: Destination[] = [...moreAsia, ...seAsia, ...southAsia, ...eastAsia, ...centralAsia, ...oceania];
 export const DEST: Record<string, Destination> = Object.fromEntries(ALL.map((d) => [d.id, d]));
 export const COUNTRIES = ALL.filter((d) => d.kind === 'country');
 export const PLACES = ALL.filter((d) => d.kind !== 'country');
@@ -44,7 +45,7 @@ export function personDayCost(d: Destination, p: { comfort: Comfort; party: Part
 export const COMFORT_HE: Record<Comfort, string> = { budget: 'תרמילאי', mix: 'שילוב', mid: 'בינוני', comfort: 'נוח' };
 
 export const REGION_HE: Record<Region, string> = {
-  sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוסטרליה וניו זילנד',
+  sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוקיאניה',
 };
 // Europe and South America stay in the data but are hidden from discovery by default (can be enabled in the profile).
 export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'ca', 'oc'];
@@ -63,3 +64,28 @@ export function validateData(): string[] {
   }
   return errs;
 }
+
+// Landscape photo for each country card (Wikipedia article whose lead image is a real landscape photo, not a flag or map).
+const COVERS: Record<string, string> = {
+  thailand: 'Khao Sok National Park', laos: 'Kuang Si Falls', vietnam: 'Ban Gioc–Detian Falls', cambodia: 'Angkor Wat',
+  philippines: 'Chocolate Hills', indonesia: 'Mount Bromo', malaysia: 'Mount Kinabalu', nepal: 'Annapurna Massif',
+  india: 'Taj Mahal', 'sri-lanka': 'Sigiriya', kyrgyzstan: 'Song-Kul', uzbekistan: 'Registan', kazakhstan: 'Charyn Canyon',
+  tajikistan: 'Iskanderkul', japan: 'Kamikōchi', 'south-korea': 'Seoraksan', taiwan: 'Taroko National Park',
+  china: 'Zhangjiajie National Forest Park', mongolia: 'Gorkhi-Terelj National Park', australia: 'Uluru', 'new-zealand': 'Milford Sound',
+};
+for (const d of COUNTRIES) if (!d.cover && COVERS[d.id]) d.cover = COVERS[d.id];
+
+const FLAG_CODE: Record<string, string> = {
+  thailand: 'TH', laos: 'LA', vietnam: 'VN', cambodia: 'KH', philippines: 'PH', indonesia: 'ID', malaysia: 'MY', singapore: 'SG',
+  myanmar: 'MM', brunei: 'BN', 'timor-leste': 'TL', nepal: 'NP', india: 'IN', 'sri-lanka': 'LK', bhutan: 'BT', maldives: 'MV',
+  bangladesh: 'BD', pakistan: 'PK', kyrgyzstan: 'KG', uzbekistan: 'UZ', kazakhstan: 'KZ', tajikistan: 'TJ', turkmenistan: 'TM',
+  japan: 'JP', 'south-korea': 'KR', taiwan: 'TW', china: 'CN', mongolia: 'MN', australia: 'AU', 'new-zealand': 'NZ', fiji: 'FJ',
+};
+/** Flag emoji for a country id (regional indicator letters). */
+export function flagEmoji(countryId: string): string {
+  const c = FLAG_CODE[countryId];
+  return c ? String.fromCodePoint(...[...c].map((ch) => 0x1f1a5 + ch.charCodeAt(0))) : '';
+}
+
+/** Countries where entry on an Israeli passport is impossible or in doubt (see each visaIL; must be verified). */
+export const IL_PASSPORT_BLOCKED = new Set(['malaysia', 'brunei', 'bangladesh', 'pakistan', 'maldives']);
