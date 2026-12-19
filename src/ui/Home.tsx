@@ -44,7 +44,7 @@ function ToolsSheet({ groups, onClose }: { groups: [string, Tool[]][]; onClose: 
   const [leaving, setLeaving] = useState(false);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const done = useRef(false);
-  const close = () => { if (leaving) return; setLeaving(true); window.setTimeout(finish, 260); };
+  const close = () => { if (leaving) return; setLeaving(true); window.setTimeout(finish, 200); };
   const finish = () => { if (done.current) return; done.current = true; onClose(); };
   useEffect(() => {
     closeBtn.current?.focus();
