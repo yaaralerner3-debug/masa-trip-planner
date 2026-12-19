@@ -92,7 +92,7 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
 .pill { background: rgba(255,255,255,.22); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; display: inline-flex; gap: 5px; align-items: center; }
 .pill i { width: 7px; height: 7px; border-radius: 50%; background: #9BE38C; }
 .pill.w i { background: #F5C451; }
-.cc .heart { position: absolute; top: 12px; inset-inline-end: 12px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.25); backdrop-filter: blur(10px); display: grid; place-items: center; }
+.cc .heart { position: absolute; top: 10px; inset-inline-end: 10px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); backdrop-filter: blur(10px); display: grid; place-items: center; }
 .cc .heart.on { background: var(--terra); }
 /* route */
 .empty { margin: 18px 22px 0; padding: 26px 20px 22px; text-align: center; }
@@ -108,9 +108,45 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
 .cmp div + div { border-inline-start: 1px solid var(--line); }
 .cmp h5 { font: 700 22px Fredoka; color: var(--forest); margin-bottom: 8px; }
 .cmp ul { padding-inline-start: 20px; }
+
+/* ---- motion (cast): "lands like a leaf on the pond" ---- */
+:root { --ease-land: cubic-bezier(.22,1,.36,1); --ease-sheet: cubic-bezier(.32,.72,0,1); --ease-draw: cubic-bezier(.65,0,.35,1); --stagger: 60ms; }
+@keyframes land { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pop { 0% { transform: scale(1); } 30% { transform: scale(.86); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ripple { 0% { transform: scale(1); opacity: .6; } 55%, 100% { transform: scale(2); opacity: 0; } }
+.play .scroll.anim > * { animation: land 420ms var(--ease-land) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+.play .empty svg.art { animation: draw 900ms var(--ease-draw) 300ms both; }
+.play .dim { animation: fade 240ms ease-out 500ms both; }
+.play .sheet { animation: rise 380ms var(--ease-sheet) 500ms both; }
+.play .tools .tool { animation: land 300ms var(--ease-land) both; animation-delay: calc(700ms + var(--i, 0) * 25ms); }
+.step.now .n { position: relative; }
+.step.now .n::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--terra); opacity: 0; pointer-events: none; }
+.play .step.now .n::after { animation: ripple 2900ms ease-out 900ms 3; }
+.heart.pop { animation: pop 320ms var(--ease-land); }
+/* press feedback: touch has no hover, so the press is the state */
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.go, .btn, .more, .mini, .tool, .heart, .nav a, .fab, .cc { transition: transform 120ms ease-out; -webkit-tap-highlight-color: transparent; }
+.go:active, .btn:active, .more:active, .mini:active, .tool:active, .nav a:active, .fab:active { transform: scale(.96); }
+.cc:active { transform: scale(.985); }
+:is(.go, .btn, .more, .mini, .tool, .heart, .nav a, .fab, .replay):focus-visible { outline: 2.5px solid var(--terra); outline-offset: 3px; }
+.heart svg { stroke: #fff; fill: none; }
+.heart.on svg { fill: #fff; }
+.replay { margin-inline-start: auto; height: 44px; padding: 0 20px; border-radius: 14px; background: var(--forest); color: var(--cream); font: 600 17px Fredoka; transition: transform 120ms ease-out; }
+.replay:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .play .scroll.anim > *, .play .tools .tool { animation: fade 200ms ease-out both; animation-delay: 0ms; }
+  .play .sheet { animation: fade 200ms ease-out 0ms both; }
+  .play .dim { animation-delay: 0ms; }
+  .play .empty svg.art { animation: none; }
+  .play .step.now .n::after, .heart.pop { animation: none; }
+  .go:active, .btn:active, .more:active, .mini:active, .tool:active, .nav a:active, .fab:active, .cc:active, .replay:active { transform: none; }
+}
 </style>
 </head>
-<body>
+<body class="play">
 <svg style="display:none"><defs>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
@@ -150,7 +186,7 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
 
 <div class="board">
   <header>
-    <div class="t"><span class="tag">סקיצה · סבב 2</span><h2>אותה אפליקציה, הרבה יותר רגועה</h2></div>
+    <div class="t"><span class="tag">סקיצה · סבב 2</span><h2>אותה אפליקציה, הרבה יותר רגועה</h2><button class="replay" type="button">הפעלה מחדש של התנועה</button></div>
     <p>שומרים את מה שאהבת: הכתב השמן, שמנת ומרווה, הפרחים והבריכה בפתיחה. משנים את הסדר: דרך אחת ברורה מהשאלון ועד המסלול, תמונות אמיתיות גדולות,<br>בלי מסגרות שחורות עבות, וכל 16 הכלים הנוספים עוברים למגירה אחת. שום פונקציה לא נמחקת.</p>
   </header>
   <div class="row">
@@ -159,7 +195,7 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
   <div><div class="ph" style="height:1190px">
     <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
     <svg class="fl" style="top:112px;left:-10px;width:110px;height:120px;opacity:.85" viewBox="0 0 80 130"><use href="#sprig"/><use href="#bloom" transform="translate(70 14) scale(.7)"/></svg>
-    <div class="scroll">
+    <div class="scroll anim">
       <div class="top"><div class="logo">מסע</div><div class="av"><svg class="ic s"><use href="#i-user"/></svg></div></div>
       <div class="sub" style="padding-top:12px">יום שבת, 19 בדצמבר</div>
       <div class="h1">ערב טוב, יערה</div>
@@ -236,21 +272,21 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
   <!-- 3 COUNTRIES -->
   <div><div class="ph">
     <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
-    <div class="scroll">
+    <div class="scroll anim">
       <div class="h1" style="padding-top:14px">לאן נוסעים?</div>
       <div class="sub">סמנו ♥ על מדינות. 3 ומעלה מספיקות כדי להתחיל.</div>
       <div class="search"><svg class="ic s"><use href="#i-search"/></svg>מדינה, עיר או מקום</div>
       <div class="chips"><span class="on">הכל</span><span>דרום־מזרח אסיה</span><span>הודו ונפאל</span><span>מזרח אסיה</span></div>
       <div class="cc" style="background-image:url(img/laos.jpg)">
-        <span class="heart on"><svg class="ic s" style="fill:#fff;stroke:#fff"><use href="#i-heart"/></svg></span>
+        <button class="heart on" aria-pressed="true" aria-label="לאוס ברשימה שלי"><svg class="ic s"><use href="#i-heart"/></svg></button>
         <div class="in"><h4>🇱🇦 לאוס<small>LAOS · 7 מקומות</small></h4><div class="pills"><span class="pill"><i></i>בעונה</span><span class="pill">$22 ליום</span></div></div>
       </div>
       <div class="cc" style="background-image:url(img/vietnam.jpg)">
-        <span class="heart"><svg class="ic s" style="stroke:#fff"><use href="#i-heart"/></svg></span>
+        <button class="heart" aria-pressed="false" aria-label="וייטנאם ברשימה שלי"><svg class="ic s"><use href="#i-heart"/></svg></button>
         <div class="in"><h4>🇻🇳 וייטנאם<small>VIETNAM · 15 מקומות</small></h4><div class="pills"><span class="pill"><i></i>בעונה</span><span class="pill">$25 ליום</span></div></div>
       </div>
       <div class="cc" style="background-image:url(img/jp-hi.jpg)">
-        <span class="heart"><svg class="ic s" style="stroke:#fff"><use href="#i-heart"/></svg></span>
+        <button class="heart" aria-pressed="false" aria-label="יפן ברשימה שלי"><svg class="ic s"><use href="#i-heart"/></svg></button>
         <div class="in"><h4>🇯🇵 יפן<small>JAPAN · 18 מקומות</small></h4><div class="pills"><span class="pill w"><i></i>קר בינואר</span><span class="pill">$70 ליום</span></div></div>
       </div>
     </div>
@@ -260,7 +296,7 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
   <!-- 4 ROUTE EMPTY -->
   <div><div class="ph">
     <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
-    <div class="scroll">
+    <div class="scroll anim">
       <div class="h1" style="padding-top:14px">המסלול</div>
       <div class="sub">המנוע בונה כמה חלופות ומסביר כל החלטה</div>
       <div class="card empty">
@@ -309,5 +345,24 @@ h2 { font: 700 42px Fredoka; color: var(--forest); }
     </ul></div>
   </div>
 </div>
+<script>
+document.querySelectorAll('.scroll.anim, .tools').forEach(function (box) {
+  Array.prototype.forEach.call(box.children, function (el, i) { el.style.setProperty('--i', i); });
+});
+document.querySelectorAll('.sheet .tools').forEach(function (row, r) {
+  var before = 0; document.querySelectorAll('.sheet .tools').forEach(function (x, j) { if (j < r) before += x.children.length; });
+  Array.prototype.forEach.call(row.children, function (el, i) { el.style.setProperty('--i', before + i); });
+});
+document.querySelectorAll('.heart').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on);
+    b.classList.remove('pop'); if (on) { void b.offsetWidth; b.classList.add('pop'); }
+  });
+  b.addEventListener('animationend', function () { b.classList.remove('pop'); });
+});
+document.querySelector('.replay').addEventListener('click', function () {
+  document.body.classList.remove('play'); void document.body.offsetWidth; document.body.classList.add('play');
+});
+</script>
 </body>
 </html>
