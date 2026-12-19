@@ -2,13 +2,14 @@
 // OSM is volunteer-made: it can be missing, partial or out of date, so every place links to the map to verify.
 // Nothing here is invented. Layers without a trustworthy live source say so (see WARN_NOTE).
 
-export type LayerId = 'hostel' | 'hotel' | 'israeli' | 'chabad' | 'trek' | 'party' | 'embassy' | 'shop';
+export type LayerId = 'hostel' | 'hotel' | 'reserve' | 'israeli' | 'chabad' | 'trek' | 'party' | 'embassy' | 'shop';
 
 export interface LayerDef { id: LayerId; he: string; emoji: string; color: string; q: string[]; caveat?: string }
 
 export const LAYERS: LayerDef[] = [
   { id: 'hostel', he: 'הוסטלים', emoji: '🛏️', color: '#2f9e6e', q: ['["tourism"="hostel"]'] },
   { id: 'hotel', he: 'מלונות ובתי הארחה', emoji: '🏨', color: '#3b82c4', q: ['["tourism"~"^(hotel|guest_house|motel)$"]'] },
+  { id: 'reserve', he: 'שמורות טבע', emoji: '🌿', color: '#2f7d32', q: ['["leisure"="nature_reserve"]["name"]', '["boundary"="national_park"]["name"]'], caveat: 'שם ומיקום מ־OSM. דמי כניסה, שעות והיתרים בודקים באתר השמורה.' },
   { id: 'israeli', he: 'ישראלי', emoji: '🇮🇱', color: '#2563eb', q: ['["cuisine"~"israeli|jewish|falafel|hummus|shawarma"]', '["name:he"]["tourism"~"^(hostel|guest_house|hotel)$"]', '["name:he"]["amenity"~"^(restaurant|cafe|bar)$"]'], caveat: 'לפי תיוג ב־OSM (מטבח ישראלי או שם בעברית). חלקי מאוד, וזה לא אומר שהמקום מתאים לכם.' },
   { id: 'chabad', he: 'בתי חב"ד', emoji: '🕎', color: '#1d4ed8', q: ['["name"~"Chabad|חב\\"ד",i]', '["amenity"="place_of_worship"]["religion"="jewish"]'], caveat: 'המיפוי ב־OSM חלקי. אפשר שיש בית חב"ד שלא מופיע כאן, ולכן כדאי לבדוק גם באתר חב"ד.' },
   { id: 'trek', he: 'טרקים', emoji: '🥾', color: '#8a5a2b', q: ['["highway"="trailhead"]', '["tourism"~"^(alpine_hut|wilderness_hut)$"]'], caveat: 'נקודות פתיחה של מסלולים ובקתות. אין כאן דירוג קושי או בטיחות, ולכן בדקו לפני יציאה.' },
@@ -38,6 +39,7 @@ export function classify(t: Record<string, string>): LayerId[] {
   const out: LayerId[] = [];
   const tour = t.tourism, am = t.amenity;
   if (tour === 'hostel') out.push('hostel');
+  if (t.leisure === 'nature_reserve' || t.boundary === 'national_park') out.push('reserve');
   if (tour && /^(hotel|guest_house|motel)$/.test(tour)) out.push('hotel');
   const cu = t.cuisine ?? '';
   if (/israeli|jewish|falafel|hummus|shawarma/.test(cu) || (t['name:he'] && (/^(hostel|guest_house|hotel)$/.test(tour ?? '') || /^(restaurant|cafe|bar)$/.test(am ?? '')))) out.push('israeli');

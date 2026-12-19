@@ -19,7 +19,7 @@ import { Duo } from './DuoIcons';
 import { useClimate, feel } from '../services/weather';
 
 const SECTIONS = [
-  ['ov', 'סקירה'], ['ours', 'שלנו'], ['gal', 'גלריה'], ['vid', 'סרטונים'], ['rev', 'ביקורות ומקורות'], ['days', 'אטרקציות וימים'], ['prac', 'עונה, עלויות ובטיחות'],
+  ['ov', 'סקירה'], ['days', 'אטרקציות וימים'], ['ours', 'שלנו'], ['gal', 'גלריה'], ['vid', 'סרטונים'], ['rev', 'ביקורות ומקורות'], ['prac', 'עונה, עלויות ובטיחות'],
 ] as const;
 
 export function DetailSheet({ id, store, onClose, onOpen }: { id: string; store: Store; onClose: () => void; onOpen: (id: string) => void }) {
@@ -55,12 +55,12 @@ export function DetailSheet({ id, store, onClose, onOpen }: { id: string; store:
         </nav>
         <div className="sheet-body">
           <Overview d={d} onOpen={onOpen} store={store} />
+          {d.kind !== 'country' && <DaysSection d={d} store={store} />}
           <MineHere store={store} destId={d.id} />
           {d.kind !== 'country' && <OurReviews d={d} store={store} />}
           <Gallery d={d} store={store} />
           <Videos d={d} store={store} />
           <Reviews d={d} store={store} />
-          {d.kind !== 'country' && <DaysSection d={d} store={store} />}
           <Practical d={d} store={store} />
         </div>
       </div>
@@ -71,15 +71,23 @@ export function DetailSheet({ id, store, onClose, onOpen }: { id: string; store:
 function Overview({ d, onOpen, store }: { d: Destination; onOpen: (id: string) => void; store: Store }) {
   const kids = d.kind === 'country' ? childrenOf(d.id) : [];
   const dayTrips = childrenOf(d.country).filter((k) => k.base === d.id);
+  const top = (d.activities ?? []).filter((a) => a.core).slice(0, 5);
   return (
     <section id="sec-ov">
       <p className="lead">{d.blurb}</p>
       <div className="chips">{d.vibe.map((v) => <span key={v} className="chip">{v}</span>)}</div>
-      <p className="muted">תחומי עניין: {d.interests.map((i) => INTEREST_HE[i]).join(' · ')}</p>
-      <div className="procon">
-        <div><h4 className="pro-h">יתרונות</h4><ul>{d.pros.map((p) => <li key={p}>{p}</li>)}</ul></div>
-        <div><h4 className="con-h">חסרונות</h4><ul>{d.cons.map((p) => <li key={p}>{p}</li>)}</ul></div>
+      <div className="why-love">
+        <h4>למה אוהבים את {d.he}</h4>
+        <ul>{d.pros.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
+      {d.kind !== 'country' && top.length > 0 && (
+        <div className="top-attr">
+          <h4>אטרקציות מובילות</h4>
+          <div className="scroll">{top.map((a) => <button key={a.id} type="button" onClick={() => document.getElementById('sec-days')?.scrollIntoView({ behavior: 'smooth' })}><b>{a.he}</b><small>{a.days < 1 ? 'חצי יום' : a.days === 1 ? 'יום' : `${a.days} ימים`}{a.cost ? ` · ~$${a.cost}` : ''}</small></button>)}</div>
+        </div>
+      )}
+      <p className="muted">תחומי עניין: {d.interests.map((i) => INTEREST_HE[i]).join(' · ')}</p>
+      <div className="why-not"><h4>מה כדאי לדעת</h4><ul>{d.cons.map((p) => <li key={p}>{p}</li>)}</ul></div>
       <p className="fine">יתרונות וחסרונות הם הערכת עורך המבוססת על מידע ציבורי — לא ציטוטים של מטיילים. ביקורות אמיתיות: בלשונית "ביקורות ומקורות".</p>
       {d.kind === 'country' && (
         <div className="country-box">

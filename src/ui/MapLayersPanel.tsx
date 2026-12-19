@@ -67,7 +67,7 @@ export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppSt
 
   const rows: Row[] = useMemo(() => {
     const r: Row[] = places.map((p) => ({ id: p.id, name: p.name, emoji: LAYER[p.layer].emoji, color: LAYER[p.layer].color, lat: p.lat, lng: p.lng, note: p.israelEmbassy ? 'שגרירות ישראל' : undefined }));
-    if (mine) for (const m of s.myPlaces) if (m.lat != null && m.lng != null) r.push({ id: 'my/' + m.id, name: m.name, emoji: '📌', color: '#C0603A', lat: m.lat, lng: m.lng, note: m.precision === 'dest' || m.precision === 'area' ? 'מיקום משוער' : undefined });
+    if (mine) for (const m of s.myPlaces) if (m.lat != null && m.lng != null) r.push({ id: 'my/' + m.id, name: m.name, emoji: '📸', color: '#C13584', lat: m.lat, lng: m.lng, note: m.precision === 'dest' || m.precision === 'area' ? 'מיקום משוער' : undefined });
     return r;
   }, [places, mine, s.myPlaces]);
 
@@ -83,7 +83,7 @@ export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppSt
         ? `<p><a href="${esc(p.osm)}" target="_blank" rel="noreferrer">ב־OpenStreetMap</a> · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noreferrer">במפות גוגל</a></p>
            ${p.phone ? `<p>☎ ${esc(p.phone)}</p>` : ''}${p.hours ? `<p>🕒 ${esc(p.hours)}</p>` : ''}${p.website && /^https?:\/\//.test(p.website) ? `<p><a href="${esc(p.website)}" target="_blank" rel="noreferrer">אתר</a></p>` : ''}
            <p class="fine">${lay?.caveat ? esc(lay.caveat) + ' ' : ''}מידע ממתנדבי OSM: ייתכן שחסר או לא עדכני, כדאי לוודא לפני שמגיעים.</p>`
-        : `<p class="fine">מהרשימה השמורה שלכם. הסימון משוער ואינו כתובת מדויקת.</p>`;
+        : `<p class="fine">📸 נשמר מרשימת האינסטגרם שלכם. הסימון משוער ואינו כתובת מדויקת.</p>`;
       const mk = L.marker([r.lat, r.lng], { icon: icon(r.emoji, r.color) }).bindPopup(`<div dir="rtl"><b>${esc(r.name)}</b>${r.note ? `<br><small>${esc(r.note)}</small>` : ''}${links}</div>`, { maxWidth: 280 });
       mk.addTo(g); markers.current.set(r.id, mk);
     }
@@ -109,7 +109,7 @@ export function MapLayersPanel({ map, s, onOpen }: { map: L.Map | null; s: AppSt
       <div className="lay-chips" role="group" aria-label="שכבות במפה">
         <button type="button" className={`lay-chip ${sat ? 'on' : ''}`} aria-pressed={sat} onClick={() => setSat((v) => !v)}>🛰️ לוויין</button>
         <button type="button" className="lay-chip" onClick={here}>📍 מה יש סביבי</button>
-        <button type="button" className={`lay-chip ${mine ? 'on' : ''}`} aria-pressed={mine} onClick={() => setMine((v) => !v)}>📌 השמורים שלי</button>
+        <button type="button" className={`lay-chip ${mine ? 'on' : ''}`} aria-pressed={mine} onClick={() => setMine((v) => !v)}>📸 אינסטגרם</button>
         {LAYERS.map((l) => <button key={l.id} type="button" className={`lay-chip ${on.includes(l.id) ? 'on' : ''}`} aria-pressed={on.includes(l.id)} onClick={() => toggle(l.id)}>{l.emoji} {l.he}</button>)}
         <button type="button" className={`lay-chip warn ${warn ? 'on' : ''}`} aria-pressed={warn} onClick={() => setWarn((v) => !v)}>⚠️ אזהרות</button>
       </div>

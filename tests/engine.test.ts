@@ -478,6 +478,7 @@ describe('map layers (OpenStreetMap)', () => {
     expect(classify({ name: 'Chabad House Pai', amenity: 'place_of_worship', religion: 'jewish' })).toContain('chabad');
     expect(classify({ amenity: 'restaurant', cuisine: 'israeli;hummus' })).toContain('israeli');
     expect(classify({ amenity: 'bar' })).toEqual([]);
+    expect(classify({ leisure: 'nature_reserve', name: 'x' })).toEqual(['reserve']);
   });
   it('drops unnamed places except trailheads, and uses the center of ways', () => {
     const r = parseLayers({ elements: [

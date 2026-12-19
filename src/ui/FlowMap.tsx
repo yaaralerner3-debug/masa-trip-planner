@@ -24,12 +24,14 @@ export function FlowMap({ plan, onOpen }: { plan: Plan; onOpen: (id: string) => 
       <div className="cf-chips" role="tablist" aria-label="בחירת מדינה">
         {countries.map((c) => <button key={c} type="button" role="tab" aria-selected={c === cid} className={c === cid ? 'on' : ''} onClick={() => setPick(c)}>{flagEmoji(c)} {DEST[c]?.he}</button>)}
       </div>
-      <Flow key={cid} cid={cid} rows={rows.filter((r) => DEST[r.stop]?.country === cid)} onOpen={onOpen} />
+      <Flow key={cid} cid={cid} rows={rows.filter((r) => DEST[r.stop]?.country === cid)} season={Object.fromEntries(plan.stops.map((s) => [s.id, s.season]))} onOpen={onOpen} />
     </section>
   );
 }
 
-function Flow({ cid, rows, onOpen }: { cid: string; rows: StopRow[]; onOpen: (id: string) => void }) {
+const SEASON_HE = { best: 'עונה מצוינת', ok: 'עונה סבירה', bad: 'לא עונה' } as const;
+
+function Flow({ cid, rows, season, onOpen }: { cid: string; rows: StopRow[]; season: Record<string, 'best' | 'ok' | 'bad'>; onOpen: (id: string) => void }) {
   const g = useMemo(() => {
     const pts = rows.map((r) => ({ r, lat: DEST[r.stop].lat, lng: DEST[r.stop].lng }));
     const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng);
@@ -89,12 +91,19 @@ function Flow({ cid, rows, onOpen }: { cid: string; rows: StopRow[]; onOpen: (id
           );
         })}
       </svg>
+      {(DEST[cid].visaIL || DEST[cid].currency || DEST[cid].languages) && (
+        <dl className="cf-facts">
+          {DEST[cid].visaIL && <div><dt>כניסה בדרכון ישראלי</dt><dd>{DEST[cid].visaIL}</dd></div>}
+          {DEST[cid].currency && <div><dt>מטבע</dt><dd>{DEST[cid].currency}</dd></div>}
+          {DEST[cid].languages && <div><dt>שפות</dt><dd>{DEST[cid].languages}</dd></div>}
+        </dl>
+      )}
       <ol className="cf-trip">
         {rows.map((r, i) => (
           <li key={r.stop}>
             {r.legIn && <LegCard leg={r.legIn} cid={cid} />}
             <button type="button" className="cf-stop" onClick={() => onOpen(r.stop)}>
-              <span className="cf-num">{i + 1}</span><b>{DEST[r.stop].he}</b><small>{r.nights} {r.nights === 1 ? 'לילה' : 'לילות'}</small>
+              <span className="cf-num">{i + 1}</span><b>{DEST[r.stop].he}</b><small>{r.nights} {r.nights === 1 ? 'לילה' : 'לילות'}</small>{season[r.stop] && <em className={`cf-season s-${season[r.stop]}`}>{SEASON_HE[season[r.stop]]}</em>}
             </button>
           </li>
         ))}

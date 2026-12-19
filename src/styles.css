@@ -2051,3 +2051,14 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .cf-leg li a { align-self: center; background: #4E6A50; color: #fff !important; text-decoration: none; padding: 7px 12px; border-radius: 99px; font-weight: 700; font-size: .82rem; white-space: nowrap; }
 .cf-leg li.cf-all { grid-template-columns: 1fr; } .cf-leg li.cf-all a { background: none; color: #4E6A50 !important; padding: 4px 0; text-decoration: underline; justify-self: start; }
 .cf-worth { margin: 0; padding: 8px 12px 12px; font-size: .86rem; color: #4E6A50; font-weight: 600; }
+.why-love { margin: 12px 0; padding: 14px 16px; border-radius: 20px; background: #DCE5D6; color: #263427; }
+.why-love h4, .why-not h4, .top-attr h4 { margin: 0 0 6px; font: 600 1.05rem 'Fredoka', 'Assistant', sans-serif; }
+.why-love ul, .why-not ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+.why-not { margin: 10px 0; padding: 12px 16px; border-radius: 20px; background: var(--bg2, #f6f1e7); }
+.top-attr { margin: 12px 0; } .top-attr .scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.top-attr button { flex: none; display: grid; gap: 2px; text-align: start; padding: 10px 14px; border: 0; border-radius: 16px; background: var(--panel); box-shadow: 0 1px 5px rgba(0,0,0,.14); font: inherit; color: inherit; cursor: pointer; min-width: 120px; }
+.top-attr button small { color: var(--muted); }
+.cf-facts { margin: 12px 0 0; display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #DCE5D6; color: #263427; font-size: .88rem; }
+.cf-facts div { display: grid; gap: 1px; } .cf-facts dt { font-weight: 700; color: #4E6A50; } .cf-facts dd { margin: 0; }
+.cf-season { font-style: normal; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.cf-season.s-best { background: #DCE5D6; color: #2f6a3a; } .cf-season.s-ok { background: #F6E3B8; color: #7a5a10; } .cf-season.s-bad { background: #F3C9BD; color: #8a2f18; }
