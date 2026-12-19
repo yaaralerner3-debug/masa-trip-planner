@@ -11,6 +11,7 @@ import type { Mode } from '../types';
 import { Duo } from './DuoIcons';
 import { CountryFlow } from './Flow';
 import { Journey } from './Journey';
+import { FlowMap } from './FlowMap';
 
 export function RoutePlanner({ store, plans, busy, onOpen }: { store: Store; plans: Plan[]; busy: boolean; onOpen: (id: string) => void }) {
   const { s, selectPlan, setLock, setLegLock, choose } = store;
@@ -50,6 +51,7 @@ export function RoutePlanner({ store, plans, busy, onOpen }: { store: Store; pla
         {plan && <>
           {plan.warnings.map((w) => <p key={w} className="warn">{w}</p>)}
           <Journey plan={plan} onOpen={onOpen} />
+          <FlowMap plan={plan} onOpen={onOpen} />
           <section>
             <h2>המסלול לפי מדינה</h2>
             {[...new Set(plan.stops.map((st) => DEST[st.id]?.country))].filter(Boolean).map((c) => <CountryFlow key={c} country={c!} plan={plan} onOpen={onOpen} />)}

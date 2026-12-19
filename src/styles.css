@@ -2023,3 +2023,17 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .hg-top button > span:first-child:is(:nth-child(1)) { animation: none; }
 .hg-top button > span:last-child { display: grid; line-height: 1.2; min-width: 0; }
 .hg-top b { font: 600 .95rem 'Fredoka', 'Assistant', sans-serif; } .hg-top small { color: var(--muted, #706B60); font-size: .76rem; }
+
+/* ===== Country flow map ===== */
+.cflow { margin-top: 18px; }
+.cf-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.cf-chips button { flex: none; border: 0; border-radius: 99px; padding: 9px 16px; min-height: 42px; background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.14); font: 600 .95rem 'Fredoka', 'Assistant', sans-serif; cursor: pointer; }
+.cf-chips button.on { background: #4E6A50; color: #fff; }
+.cf-card { background: var(--panel); border-radius: 24px; padding: 14px; box-shadow: 0 2px 6px rgba(38,52,39,.08), 0 12px 28px rgba(38,52,39,.1); }
+.cf-sub { margin: 0 0 10px; font: 600 1rem 'Fredoka', 'Assistant', sans-serif; color: var(--ink); }
+.cf-svg { width: 100%; height: auto; display: block; border-radius: 18px; overflow: hidden; }
+.cf-pin { cursor: pointer; } .cf-pin:focus { outline: none; } .cf-pin:focus circle { stroke: #263427; }
+.cf-days { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.cf-days button { display: grid; grid-template-columns: 56px auto 1fr; gap: 10px; align-items: center; width: 100%; text-align: start; padding: 8px 4px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-bottom: 1px solid var(--line); }
+.cf-n { font: 700 .95rem 'Fredoka', sans-serif; color: #C0603A; } .cf-dots { display: flex; gap: 4px; }
+.cf-days b small { font: 400 .8rem 'Assistant', sans-serif; color: var(--muted); }
