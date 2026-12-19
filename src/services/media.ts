@@ -1,3 +1,4 @@
+import { COVER_PHOTOS } from '../data/covers';
 /**
  * Real, licensed media from Wikimedia (Wikipedia + Commons). Everything is fetched live in the
  * browser (CORS via origin=*) and shown with author + license attribution.
@@ -107,6 +108,8 @@ const isPhoto = (m: Media | null) => !!m && !/\.svg|flag_of|map|locator|orthogra
 
 /** Landscape photo for cards: the place's cover article first, then its own article; never a flag, map or emblem. */
 export async function coverImage(d: Destination): Promise<Media | null> {
+  const fixed = COVER_PHOTOS[d.id];
+  if (fixed) return { url: fixed.url, thumb: fixed.url, page: fixed.page, title: d.en, author: fixed.author, license: fixed.license, kind: 'image', mime: 'image/jpeg' };
   if (d.cover) { const m = await leadImage({ ...d, wiki: d.cover }); if (isPhoto(m)) return m; }
   const m = await leadImage(d);
   return isPhoto(m) ? m : null;

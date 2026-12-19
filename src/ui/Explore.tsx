@@ -3,6 +3,7 @@ import type { Choice, Destination, Plan, Region } from '../types';
 import type { Store } from '../store';
 import { COUNTRIES, DEST, KIND_HE, REGION_HE, childrenOf, personDayCost, COMFORT_HE, DEFAULT_REGIONS, flagEmoji, IL_PASSPORT_BLOCKED } from '../data';
 import { coverImage } from '../services/media';
+import { COVER_PHOTOS } from '../data/covers';
 import { mizrahnikLinks } from '../services/sources';
 import { rankDeck, seasonFitInWindow } from '../engine/discover';
 import { flowCheck, type FlowCheck, type Tip } from '../engine/flow';
@@ -92,6 +93,7 @@ function CountryPage({ store, plan, c, back, onOpen, goRoute }: { store: Store; 
       <button className="back" onClick={back}>→ כל המדינות</button>
       <header className="cp-hero">
         <Photo d={c} className="cp-ph" />
+        {COVER_PHOTOS[c.id] && <a className="cp-credit" href={COVER_PHOTOS[c.id].page} target="_blank" rel="noreferrer">📷 {COVER_PHOTOS[c.id].author} · {COVER_PHOTOS[c.id].license} · Wikimedia Commons</a>}
         <div className="cp-title">
           <Wobbly as="h2" text={c.he} />
           <p>{c.en}{c.languages ? ` · ${c.languages}` : ''}</p>
