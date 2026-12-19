@@ -123,7 +123,24 @@ export function App() {
   useEffect(() => { const h = '#' + tab + (tab === 'explore' && country ? '/' + country : ''); if (location.hash !== h) history.pushState(null, '', h); }, [tab, country]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab, country, s.profile.onboarded]);
   useEffect(() => installFx(), []);
-  useEffect(() => { const h = () => { const [t, c] = fromHash(); setTab(t); setCountry(c); }; window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Back button: popstate fires on every browser, hashchange not always (iOS). An open destination sheet takes one history entry,
+  // so "back" closes the sheet first instead of leaving the page.
+  const detailRef = useRef<string | null>(null);
+  detailRef.current = detail;
+  useEffect(() => {
+    const h = () => {
+      if (detailRef.current) { setDetail(null); return; }
+      const [t, c] = fromHash(); setTab(t); setCountry(c);
+    };
+    window.addEventListener('popstate', h);
+    return () => window.removeEventListener('popstate', h);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const sheetPushed = useRef(false);
+  useEffect(() => {
+    if (detail && !sheetPushed.current) { history.pushState({ sheet: 1 }, '', location.href); sheetPushed.current = true; }
+    if (!detail) sheetPushed.current = false;
+  }, [detail]);
+  const closeDetail = () => { if (sheetPushed.current && history.state?.sheet) history.back(); else setDetail(null); };
 
   useEffect(() => {
     if (s.profile.onboarded || skin !== 'cinema') return;
@@ -232,7 +249,7 @@ export function App() {
         ))}
       </nav>
       <Chat store={store} plans={plans} onOpen={setDetail} />
-      {detail && <DetailSheet id={detail} store={store} onClose={() => setDetail(null)} onOpen={setDetail} />}
+      {detail && <DetailSheet id={detail} store={store} onClose={closeDetail} onOpen={setDetail} />}
     </div>
   );
 }

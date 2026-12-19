@@ -48,7 +48,8 @@ export const REGION_HE: Record<Region, string> = {
   sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוקיאניה',
 };
 // Europe and South America stay in the data but are hidden from discovery by default (can be enabled in the profile).
-export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'ca', 'oc'];
+// Central Asia ('ca') is not part of the default trip. Its data stays in the app, only hidden from the default views.
+export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'oc'];
 
 // Stable, valid-data sanity check used by tests and dev builds.
 export function validateData(): string[] {
