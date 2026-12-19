@@ -2223,7 +2223,7 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .pq-notes ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; }
 .pq-notes li.ok::marker { content: '✓  '; color: #4E6A50; }
 .pq-notes li.warn::marker { content: '!  '; color: #A4492A; font-weight: 700; }
-.pq-link-card { display: block; margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: #F3F6EF; color: #4E6A50; font-weight: 600; text-decoration: none; }
+.pq-link-card { display: block; width: 100%; border: 0; text-align: start; font: inherit; cursor: pointer; min-height: 44px; margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: #F3F6EF; color: #4E6A50; font-weight: 600; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .pq-q, .pq-done { animation: h2-fade 150ms ease-out both; }
   .pq-prog i { transition: none; }
@@ -2241,3 +2241,7 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .pq-edit { color: var(--c-sage-d); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; flex: none; }
 .pq-answers button:focus-visible { outline: 2.5px solid var(--c-terra); outline-offset: 2px; border-radius: 10px; }
 .pq-fine { margin: 0; padding: 0 4px; font-size: .85rem; color: var(--c-muted); }
+.countries .c-view { margin-bottom: 12px; }
+.c-empty { display: grid; gap: 12px; padding: 18px; margin-bottom: 14px; border-radius: 20px; background: #FBF8F2; text-align: center; }
+.c-empty p { margin: 0; line-height: 1.5; }
+.c-empty .pq-main { min-height: 48px; border-radius: 14px; border: 0; background: #4E6A50; color: #fff; font: 600 1rem 'Assistant', sans-serif; cursor: pointer; }

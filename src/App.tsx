@@ -135,8 +135,11 @@ export function App() {
       if (detailRef.current) { setDetail(null); return; }
       const [t, c] = fromHash(); setTab(t); setCountry(c);
     };
+    // Screens without a `go` prop (e.g. the profile form) ask to switch tab with this event.
+    const g = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (TABS.some(([k]) => k === t)) { setDetail(null); setTab(t as Tab); } };
     window.addEventListener('popstate', h);
-    return () => window.removeEventListener('popstate', h);
+    window.addEventListener('masa-go', g);
+    return () => { window.removeEventListener('popstate', h); window.removeEventListener('masa-go', g); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sheetPushed = useRef(false);
   useEffect(() => {

@@ -35,14 +35,38 @@ function Countries({ store, pick }: { store: Store; pick: (id: string) => void }
   const { s } = store;
   const [region, setRegion] = useState<Region | 'all'>('all');
   const active = s.profile.regions ?? DEFAULT_REGIONS;
-  const list = useMemo(() => { const l = rankDeck(s, COUNTRIES).filter((c) => region === 'all' ? active.includes(c.region) : c.region === region); return [...l.filter((c) => !IL_PASSPORT_BLOCKED.has(c.id)), ...l.filter((c) => IL_PASSPORT_BLOCKED.has(c.id))]; }, [s, region, active]);
+  // "My countries": a country you said yes/must to, or one where you marked a place.
+  const mineIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const [id, ch] of Object.entries(s.choices)) {
+      const d = DEST[id]; if (!d || (ch !== 'like' && ch !== 'must')) continue;
+      ids.add(d.kind === 'country' ? d.id : d.country);
+    }
+    return ids;
+  }, [s.choices]);
+  const [view, setView] = useState<'mine' | 'all'>(() => (mineIds.size ? 'mine' : 'all'));
+  const showMine = view === 'mine';
+  const list = useMemo(() => {
+    const l = rankDeck(s, COUNTRIES).filter((c) => (showMine ? mineIds.has(c.id) : region === 'all' ? active.includes(c.region) : c.region === region));
+    return [...l.filter((c) => !IL_PASSPORT_BLOCKED.has(c.id)), ...l.filter((c) => IL_PASSPORT_BLOCKED.has(c.id))];
+  }, [s, region, active, showMine, mineIds]);
   return (
     <section className="countries">
-      <div className="pills" role="radiogroup" aria-label="אזור">
+      <div className="seg c-view" role="tablist" aria-label="אילו מדינות">
+        <button role="tab" aria-selected={showMine} className={showMine ? 'on' : ''} onClick={() => setView('mine')}>המדינות שלי{mineIds.size ? ` (${mineIds.size})` : ''}</button>
+        <button role="tab" aria-selected={!showMine} className={!showMine ? 'on' : ''} onClick={() => setView('all')}>כל המדינות</button>
+      </div>
+      {showMine && !mineIds.size && (
+        <div className="c-empty">
+          <p><b>עוד לא בחרתם מדינות.</b><br />ב"כל המדינות" לוחצים על מדינה ומסמנים "כן" או "חובה", או מסמנים בה מקומות. היא תופיע כאן.</p>
+          <button type="button" className="pq-main" onClick={() => setView('all')}>לכל המדינות</button>
+        </div>
+      )}
+      {!showMine && <div className="pills" role="radiogroup" aria-label="אזור">
         {([['all', 'הכל'], ...Object.entries(REGION_HE).filter(([k]) => active.includes(k as Region) && COUNTRIES.some((c) => c.region === k))] as [Region | 'all', string][]).map(([k, t]) => (
           <button key={k} role="radio" aria-checked={region === k} className={region === k ? 'on' : ''} onClick={() => setRegion(k)}>{t}</button>
         ))}
-      </div>
+      </div>}
       <ul className="c-grid">
         {list.map((c, i) => {
           const kids = childrenOf(c.id);
