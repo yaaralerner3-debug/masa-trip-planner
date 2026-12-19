@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>מסע · פתיחה יפנית מינימלית</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Assistant:wght@400;600;700&family=Noto+Serif+JP:wght@700&text=%E6%97%85&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root { --cream:#F7F2E8; --ink:#263427; --sage:#8FA68A; --sage-d:#4E6A50; --terra:#C0603A; --water:#CFE4DE; --water-d:#AFD0C8; --pink:#F2B8C6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #ECE6DB; font-family: 'Assistant', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.board { padding: 56px 64px 64px; width: fit-content; }
+.board header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 34px; }
+.board header .tag { font-family: Fredoka; font-weight: 700; font-size: 22px; background: var(--ink); color: var(--cream); border-radius: 99px; padding: 4px 18px; }
+.board header h2 { font-family: Fredoka; font-weight: 700; font-size: 44px; }
+.board header p { font-size: 20px; color: #706B60; }
+.row { display: flex; gap: 48px; }
+.cap { text-align: center; margin-top: 16px; font-family: Fredoka; font-weight: 600; font-size: 20px; color: #706B60; }
+
+.ph { width: 390px; height: 844px; border-radius: 48px; overflow: hidden; position: relative; background: var(--cream); box-shadow: 0 0 0 10px #1d1d1b, 0 30px 70px rgba(0,0,0,.25); }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #000; border-radius: 20px; z-index: 31; }
+.sb { position: absolute; top: 0; inset-inline: 0; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0; font: 600 16px/1 -apple-system, 'Assistant'; z-index: 30; direction: ltr; color: var(--ink); }
+.sb i { display: inline-block; width: 26px; height: 12px; border: 1.6px solid currentColor; border-radius: 4px; position: relative; }
+.sb i::after { content: ''; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1.5px; }
+/* washi paper grain */
+.paper { background-color: var(--cream); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.logo { font-family: 'Fredoka', sans-serif; font-weight: 700; color: var(--ink); line-height: .9; letter-spacing: -.01em; }
+.sub { font-size: 18px; line-height: 1.5; color: #4A473F; }
+.cta { height: 56px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font: 700 18px 'Assistant'; background: var(--ink); color: var(--cream); box-shadow: 0 10px 24px rgba(38,52,39,.25); }
+.ghost { text-align: center; font-size: 15.5px; font-weight: 600; color: #706B60; margin-top: 14px; }
+.hanko { width: 46px; height: 46px; border-radius: 9px; background: var(--terra); color: #FBEFE8; display: grid; place-items: center; font: 700 28px 'Noto Serif JP', serif; transform: rotate(-4deg); box-shadow: inset 0 0 0 2.5px rgba(255,255,255,.35); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--terra); display: inline-block; }
+
+/* animation */
+.orbit { transform-box: view-box; transform-origin: 50% 50%; animation: spin 26s linear infinite; }
+.orbit.rev { animation-duration: 34s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(-360deg); } }
+.ripple { transform-box: fill-box; transform-origin: center; animation: rip 4s ease-out infinite; }
+.ripple.d2 { animation-delay: 1.3s; } .ripple.d3 { animation-delay: 2.6s; }
+@keyframes rip { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+.sway { transform-box: fill-box; transform-origin: center; animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 50% { transform: translateY(3px) rotate(4deg); } }
+.tail { transform-box: fill-box; transform-origin: 50% 0; animation: tail 1.1s ease-in-out infinite alternate; }
+@keyframes tail { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.still .orbit, .still .ripple, .still .sway, .still .tail { animation-play-state: paused; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- koi, top-down, pointing up, 60x150 -->
+    <clipPath id="koiBody"><path d="M30 6C43 6 47 30 45 56C43 82 37 100 30 112C23 100 17 82 15 56C13 30 17 6 30 6Z"/></clipPath>
+    <g id="koiR">
+      <path d="M17 40C6 45 2 56 5 62C11 57 15 51 19 47Z" fill="#F4EEE6" opacity=".9"/>
+      <path d="M43 40C54 45 58 56 55 62C49 57 45 51 41 47Z" fill="#F4EEE6" opacity=".9"/>
+      <g class="tail"><path d="M30 106C22 117 13 131 15 147C23 139 28 129 30 120C32 129 37 139 45 147C47 131 38 117 30 106Z" fill="#E9632F" opacity=".92"/></g>
+      <path d="M30 6C43 6 47 30 45 56C43 82 37 100 30 112C23 100 17 82 15 56C13 30 17 6 30 6Z" fill="#FBF7F1"/>
+      <g clip-path="url(#koiBody)"><ellipse cx="27" cy="22" rx="13" ry="12" fill="#E2522A"/><ellipse cx="36" cy="62" rx="12" ry="17" fill="#E9632F"/><ellipse cx="22" cy="88" rx="9" ry="10" fill="#E2522A"/></g>
+      <circle cx="24" cy="15" r="1.6" fill="#263427"/><circle cx="36" cy="15" r="1.6" fill="#263427"/>
+    </g>
+    <g id="koiG">
+      <path d="M17 40C6 45 2 56 5 62C11 57 15 51 19 47Z" fill="#F2C14E" opacity=".9"/>
+      <path d="M43 40C54 45 58 56 55 62C49 57 45 51 41 47Z" fill="#F2C14E" opacity=".9"/>
+      <g class="tail"><path d="M30 106C22 117 13 131 15 147C23 139 28 129 30 120C32 129 37 139 45 147C47 131 38 117 30 106Z" fill="#F2C14E" opacity=".9"/></g>
+      <path d="M30 6C43 6 47 30 45 56C43 82 37 100 30 112C23 100 17 82 15 56C13 30 17 6 30 6Z" fill="#F5CF63"/>
+      <circle cx="24" cy="15" r="1.6" fill="#263427"/><circle cx="36" cy="15" r="1.6" fill="#263427"/>
+    </g>
+    <!-- lily pad: circle with a notch -->
+    <g id="pad"><path d="M0 0L29.2 -7A30 30 0 1 0 29.2 7Z" fill="#8FB08A"/><path d="M0 0L18.5 -4.4A19 19 0 1 0 18.5 4.4Z" fill="#9DBC97"/><path d="M0 0L-16 -9M0 0L-17 7M0 0L-3 -18M0 0L-2 17" stroke="#B4CFAE" stroke-width="1.4" stroke-linecap="round"/></g>
+    <g id="lotus">
+      <ellipse cx="0" cy="-11" rx="6" ry="12" fill="#F2B8C6"/><ellipse cx="0" cy="-11" rx="6" ry="12" fill="#EBA1B4" transform="rotate(60)"/><ellipse cx="0" cy="-11" rx="6" ry="12" fill="#F2B8C6" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-11" rx="6" ry="12" fill="#EBA1B4" transform="rotate(180)"/><ellipse cx="0" cy="-11" rx="6" ry="12" fill="#F2B8C6" transform="rotate(240)"/><ellipse cx="0" cy="-11" rx="6" ry="12" fill="#EBA1B4" transform="rotate(300)"/>
+      <circle r="5" fill="#F3CF6A"/>
+    </g>
+    <path id="maple" d="M0 -16L3 -7L10 -11L8 -3L16 -2L9 3L12 9L4 7L1 16L0 9L-1 16L-4 7L-12 9L-9 3L-16 -2L-8 -3L-10 -11L-3 -7Z" fill="#D9643A"/>
+    <radialGradient id="water" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#DCEDE8"/><stop offset="1" stop-color="#B9D7CF"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="board" id="jp">
+  <header><span class="tag">פתיחה</span><h2>יפני, חמוד ומינימלי</h2><p>אותו כתב שמן, Fredoka. איור שצוייר במיוחד, בלי תמונות מומצאות של מקומות. הקוי שוחים, ומעגלי המים מתרחבים.</p></header>
+  <div class="row">
+
+    <!-- 1: pond window -->
+    <div><div class="ph paper" id="J1">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <svg viewBox="0 0 390 390" style="position:absolute;top:96px;left:0;width:390px;height:390px">
+        <circle cx="195" cy="195" r="160" fill="url(#water)"/>
+        <circle cx="195" cy="195" r="160" fill="none" stroke="#263427" stroke-width="2.5" stroke-dasharray="2 0" opacity=".9"/>
+        <path d="M80 150c30-8 50 6 80 0M210 270c28-8 46 6 74 0M150 225c20-6 34 4 52 0" stroke="#fff" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+        <circle class="ripple" cx="200" cy="200" r="34" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <circle class="ripple d2" cx="200" cy="200" r="34" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <circle class="ripple d3" cx="200" cy="200" r="34" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <g class="orbit"><use href="#koiR" transform="translate(195 78) rotate(-90) scale(.72) translate(-30 -75)"/></g>
+        <g class="orbit rev"><use href="#koiG" transform="translate(195 292) rotate(-90) scale(.5) translate(-30 -75)"/></g>
+        <g class="sway"><use href="#pad" transform="translate(98 118) rotate(20)"/></g>
+        <g class="sway"><use href="#pad" transform="translate(286 266) rotate(200) scale(.8)"/></g>
+        <use href="#lotus" transform="translate(104 120) scale(.85)"/>
+        <use href="#pad" transform="translate(262 96) rotate(120) scale(.55)"/>
+        <g class="sway"><use href="#maple" transform="translate(300 150) rotate(18)"/></g>
+      </svg>
+      <div style="position:absolute;top:520px;inset-inline:30px;text-align:center">
+        <div class="logo" style="font-size:112px">מסע</div>
+        <p class="sub" style="margin:12px 0 26px">הטיול הגדול, צעד אחר צעד.</p>
+        <div class="cta">יוצאים לדרך</div>
+        <div class="ghost">כבר התחלנו? כניסה</div>
+      </div>
+    </div><div class="cap">1 · חלון לבריכה</div></div>
+
+    <!-- 2: full water, from above -->
+    <div><div class="ph" id="J2" style="background:#C9E1DA">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <svg viewBox="0 0 390 844" style="position:absolute;inset:0;width:390px;height:844px">
+        <rect width="390" height="844" fill="url(#water)"/>
+        <path d="M30 200c40-10 60 8 100 0M240 120c30-8 50 6 80 0M60 640c40-10 60 8 100 0M230 560c30-8 50 6 80 0M120 380c30-8 46 6 70 0" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+        <g class="sway"><use href="#pad" transform="translate(40 120) rotate(30) scale(1.3)"/></g>
+        <use href="#pad" transform="translate(98 70) rotate(160) scale(.8)"/>
+        <use href="#lotus" transform="translate(58 104) scale(1.2)"/>
+        <g class="sway"><use href="#pad" transform="translate(356 760) rotate(220) scale(1.4)"/></g>
+        <use href="#pad" transform="translate(300 800) rotate(60) scale(.8)"/>
+        <use href="#lotus" transform="translate(342 742) scale(1.1)"/>
+        <g class="sway"><use href="#maple" transform="translate(320 250) rotate(-20) scale(1.1)"/></g>
+        <use href="#maple" transform="translate(70 720) rotate(30) scale(.8)"/>
+        <circle class="ripple" cx="250" cy="330" r="40" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <circle class="ripple d2" cx="250" cy="330" r="40" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <g transform="translate(0 40)"><g class="orbit" style="transform-origin:195px 380px"><use href="#koiR" transform="translate(195 230) rotate(-90) scale(.8) translate(-30 -75)"/></g></g>
+        <g class="orbit rev" style="transform-origin:195px 450px"><use href="#koiG" transform="translate(195 610) rotate(-90) scale(.6) translate(-30 -75)"/></g>
+      </svg>
+      <div style="position:absolute;top:400px;inset-inline:30px;text-align:center">
+        <div class="logo" style="font-size:124px">מסע</div>
+        <p class="sub" style="margin:10px 0 0;color:#2F4A3F;font-weight:600">הטיול הגדול, צעד אחר צעד.</p>
+      </div>
+      <div style="position:absolute;bottom:56px;inset-inline:30px">
+        <div class="cta" style="background:#FBF8F2;color:var(--ink)">יוצאים לדרך</div>
+        <div class="ghost" style="color:#2F4A3F">כבר התחלנו? כניסה</div>
+      </div>
+    </div><div class="cap">2 · מסתכלים על המים מלמעלה</div></div>
+
+    <!-- 3: ultra minimal + hanko -->
+    <div><div class="ph paper" id="J3">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:96px;right:30px;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.14em;font-weight:700;color:#706B60">
+        <div class="hanko">旅</div><span>אסיה · אוקיאניה</span>
+      </div>
+      <div style="position:absolute;top:250px;inset-inline:30px">
+        <div class="logo" style="font-size:150px">מסע</div>
+        <p class="sub" style="margin-top:16px;font-size:19px">הטיול הגדול, צעד אחר צעד.<br><span style="color:#8A8478">יערה וזיו</span></p>
+      </div>
+      <svg viewBox="0 0 390 300" style="position:absolute;top:470px;left:0;width:390px;height:300px">
+        <path d="M30 120c60-14 110 10 170 0s100-12 160 0" stroke="#AFD0C8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle class="ripple" cx="120" cy="118" r="26" fill="none" stroke="#AFD0C8" stroke-width="1.8"/>
+        <circle class="ripple d2" cx="120" cy="118" r="26" fill="none" stroke="#AFD0C8" stroke-width="1.8"/>
+        <use href="#koiR" transform="translate(120 118) rotate(-100) scale(.7) translate(-30 -75)"/>
+        <g class="sway"><use href="#pad" transform="translate(300 108) rotate(40) scale(.7)"/></g>
+        <use href="#lotus" transform="translate(316 96) scale(.8)"/>
+      </svg>
+      <div style="position:absolute;bottom:56px;inset-inline:30px">
+        <div class="cta">יוצאים לדרך <span style="margin-inline-start:10px" class="dot"></span></div>
+        <div class="ghost">כבר התחלנו? כניסה</div>
+      </div>
+    </div><div class="cap">3 · מינימלי עם חותמת</div></div>
+
+  </div>
+</div>
+</body>
+</html>
