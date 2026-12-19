@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Store } from '../store';
 import type { Plan } from '../types';
 import { DEST, flagEmoji } from '../data';
@@ -10,6 +11,8 @@ import type { RecsTab } from './Recs';
 import { searchPlaces } from '../engine/recs';
 import { KINDS, upcoming } from '../engine/reminders';
 import { KIND_HE } from '../data';
+import { COVER_PHOTOS } from '../data/covers';
+import { Line, type LineName } from './LineIcons';
 
 export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos' | 'journal' | 'mine', sub?: TripTab | RecsTab) => void;
 const heDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short' });
@@ -34,6 +37,50 @@ function Garden() {
   );
 }
 
+type Tool = { icon: LineName; label: string; sub?: string; act: () => void; warn?: boolean };
+
+/** The bottom drawer with every other screen, grouped by when you need it. */
+function ToolsSheet({ groups, onClose }: { groups: [string, Tool[]][]; onClose: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const done = useRef(false);
+  const close = () => { if (leaving) return; setLeaving(true); window.setTimeout(finish, 260); };
+  const finish = () => { if (done.current) return; done.current = true; onClose(); };
+  useEffect(() => {
+    closeBtn.current?.focus();
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  let n = 0;
+  return createPortal(
+    <div className={`h2-sheet-wrap${leaving ? ' leaving' : ''}`}>
+      <div className="h2-scrim" onClick={close} aria-hidden="true" />
+      <div className="h2-sheet" role="dialog" aria-modal="true" aria-labelledby="h2-sheet-t" onAnimationEnd={(e) => { if (leaving && e.target === e.currentTarget) finish(); }}>
+        <div className="h2-grab" aria-hidden="true" />
+        <div className="h2-sheet-head">
+          <h2 id="h2-sheet-t">כל הכלים</h2>
+          <button ref={closeBtn} type="button" className="h2-x" onClick={close} aria-label="סגירה"><Line name="close" /></button>
+        </div>
+        {groups.map(([title, tools]) => (
+          <section key={title} className="h2-grp">
+            <h3>{title}</h3>
+            <div className="h2-tools">
+              {tools.map((t) => (
+                <button key={t.label} type="button" className={`h2-tool${t.warn ? ' warn' : ''}`} style={{ '--i': n++ } as React.CSSProperties} onClick={() => { t.act(); finish(); }}>
+                  <span><Line name={t.icon} /></span>{t.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: Plan | null; cloud: Cloud; go: Go; onOpen: (id: string) => void }) {
   const { s } = store;
   const st = tripStatus(plan, s.profile.startDate);
@@ -44,42 +91,77 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
   const [wx, setWx] = useState<DayForecast[] | null>(null);
   useEffect(() => { setWx(null); if (!here) return; let on = true; forecast(here.lat, here.lng).then((f) => on && setWx(f)); return () => { on = false; }; }, [here]);
   const [q, setQ] = useState('');
+  const [tools, setTools] = useState(false);
+  const toolsBtn = useRef<HTMLButtonElement>(null);
   const nextRem = useMemo(() => upcoming(s.reminders, new Date(), plan, 60)[0], [s.reminders, plan]);
   const hits = useMemo(() => searchPlaces(q), [q]);
   const chat = (q: string) => window.dispatchEvent(new CustomEvent('masa-chat', { detail: q }));
   const others = cloud.members.filter((m) => m.uid !== cloud.user?.uid && m.loc);
 
-  const tiles: { icon: string; label: string; sub?: string; act: () => void }[] = [
-    { icon: '🗓️', label: 'מה עושים היום', sub: here?.he, act: () => (here ? onOpen(here.id) : go('explore')) },
-    { icon: '✈️', label: 'טיסות והזמנות', act: () => go('trip', 'bookings') },
-    { icon: '🚌', label: 'איך מגיעים', sub: next?.he, act: () => go('route') },
-    { icon: '📌', label: 'המקומות שלי', sub: s.myPlaces.length ? `${s.myPlaces.length} שמורים` : 'ייבוא מאינסטגרם', act: () => go('mine') },
-    { icon: '🆘', label: 'כרטיס חירום', sub: 'מספרים, ביטוח, אנשי קשר', act: () => go('sos') },
-    { icon: '💡', label: 'המלצות לפי אזור', sub: 'בערים של המסלול', act: () => go('recs', 'recs') },
-    { icon: '🎉', label: 'חגים ואירועים', sub: 'בתאריכים שלכם', act: () => go('recs', 'events') },
-    { icon: '📍', label: 'מה יש סביבי', sub: 'אוכל, כספומט, מכבסה…', act: () => go('near') },
-    { icon: '🕒', label: 'לו"ז', act: () => go('trip', 'schedule') },
-    { icon: '💸', label: 'הוצאות', act: () => go('trip', 'expenses') },
-    { icon: '📄', label: 'מסמכים', act: () => go('trip', 'docs') },
-    { icon: '🗺️', label: 'מפה', act: () => go('picks') },
-    { icon: '🌏', label: 'מדינות ומקומות', act: () => go('explore') },
-    { icon: '📲', label: 'אפליקציות', act: () => go('tools') },
-    { icon: '👥', label: 'שותפים', sub: cloud.tripId ? `${cloud.members.length} בטיול` : undefined, act: () => go('profile') },
-    { icon: '🎬', label: 'סרטונים', act: () => go('clips') },
-    { icon: '💬', label: 'לשאול את העוזר', act: () => chat('') },
-    { icon: '🎨', label: 'עיצוב', sub: 'פרחוני או טכני', act: () => go('profile') },
+  // The path: four steps, each read from what is actually saved.
+  const wanted = Object.entries(s.choices).filter(([, c]) => c === 'like' || c === 'must').map(([id]) => DEST[id]).filter(Boolean);
+  const countries = wanted.filter((d) => d.kind === 'country');
+  const places = wanted.filter((d) => d.kind !== 'country');
+  const hasRoute = !!plan && plan.stops.length > 0;
+  const steps: { title: string; sub: string; done: boolean; act: () => void }[] = [
+    { title: 'מי אתם', sub: 'תאריכים, תקציב, סגנון', done: !!s.profile.onboarded && !!s.profile.startDate, act: () => go('profile') },
+    { title: 'בוחרים מדינות', sub: countries.length ? `${countries.length} ${countries.length === 1 ? 'מדינה נבחרה' : 'מדינות נבחרו'}` : 'עוד לא נבחרו מדינות', done: countries.length > 0 || hasRoute, act: () => go('explore') },
+    { title: 'מסמנים מקומות', sub: places.length ? `${places.length} מקומות מסומנים` : hasRoute ? 'המנוע בחר מקומות לפי המדינות' : '♥ או "אולי" בכל מדינה', done: places.length > 0 || hasRoute, act: () => go('explore') },
+    { title: 'מקבלים מסלול', sub: hasRoute ? `${plan!.stops.length} תחנות, ${plan!.totalDays} ימים` : 'סדר, ימים ומעברים', done: hasRoute, act: () => go('route') },
+  ];
+  const nowIdx = steps.findIndex((x) => !x.done);
+  const showPath = st.phase === 'before';
+
+  // One photo: where you are or start, else the first country you picked.
+  const coverId = here ? (here.kind === 'country' ? here.id : here.country) : countries[0]?.id ?? places[0]?.country ?? 'laos';
+  const cover = COVER_PHOTOS[coverId] ?? COVER_PHOTOS.laos;
+  const coverName = DEST[coverId]?.he ?? '';
+
+  const groups: [string, Tool[]][] = [
+    ['לפני הטיסה', [
+      { icon: 'bag', label: 'ציוד ותיקים', act: () => go('gear') },
+      { icon: 'plane', label: 'טיסות ולינות', act: () => go('trip', 'bookings') },
+      { icon: 'doc', label: 'מסמכים', act: () => go('trip', 'docs') },
+      { icon: 'apps', label: 'אפליקציות', act: () => go('tools') },
+    ]],
+    ['בדרך', [
+      { icon: 'sun', label: 'מה עושים היום', act: () => (here ? onOpen(here.id) : go('explore')) },
+      { icon: 'pin', label: 'מה יש סביבי', act: () => go('near') },
+      { icon: 'bulb', label: 'המלצות', act: () => go('recs', 'recs') },
+      { icon: 'party', label: 'חגים ואירועים', act: () => go('recs', 'events') },
+      { icon: 'clock', label: 'לו"ז', act: () => go('trip', 'schedule') },
+      { icon: 'bus', label: 'איך מגיעים', act: () => go('route') },
+      { icon: 'wallet', label: 'הוצאות', act: () => go('trip', 'expenses') },
+      { icon: 'map', label: 'מפה', act: () => go('picks') },
+      { icon: 'book', label: 'יומן מסע', act: () => go('journal') },
+      { icon: 'sos', label: 'כרטיס חירום', act: () => go('sos'), warn: true },
+    ]],
+    ['ביחד ובשבילי', [
+      { icon: 'users', label: cloud.tripId ? `שותפים (${cloud.members.length})` : 'שותפים', act: () => go('profile') },
+      { icon: 'heart', label: 'המקומות שלי', act: () => go('mine') },
+      { icon: 'video', label: 'סרטונים', act: () => go('clips') },
+      { icon: 'chat', label: 'לשאול את העוזר', act: () => chat('') },
+      { icon: 'globe', label: 'מדינות ומקומות', act: () => go('explore') },
+      { icon: 'gear', label: 'הגדרות ועיצוב', act: () => go('profile') },
+    ]],
   ];
 
+  let i = 0;
+  const at = () => ({ '--i': i++ } as React.CSSProperties);
+  const nextLabel = r.missing[0] ? `הבא: ${r.missing[0].title}` : r.total ? 'הכל סגור' : '';
+
   return (
-    <section className="home hg">
-      <div className="hg-top">
-        <button type="button" id="home-tod" onClick={() => window.dispatchEvent(new Event('masa-tod'))}><span aria-hidden>🎲</span><span><b>אמת או חובה</b><small>אתגר של היום</small></span></button>
-        <button type="button" id="home-remind" onClick={() => go('remind')}><span aria-hidden>⏰</span><span><b>תאריכים ותזכורות</b><small>{nextRem ? `${KINDS[nextRem.r.kind].emoji} ${nextRem.occ.key.slice(5, 10).split('-').reverse().join('.')}` : 'ימי הולדת, פרחים…'}</small></span></button>
+    <section className="home h2">
+      <Garden />
+      <div className="h2-hello" style={at()}>
+        <small>{heDate()}</small>
+        <h1>{hello()}{s.me.name ? `, ${s.me.name}` : ''}</h1>
       </div>
-      <div className="home-search">
-        <div className="hs-row">
-        <input id="home-q" type="search" placeholder="🔎 לאן? מדינה, עיר או מקום" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש יעד" />
-        </div>
+
+      <div className="h2-search" style={at()}>
+        <label className="h2-q"><Line name="search" size={18} />
+          <input id="home-q" type="search" placeholder="לאן? מדינה, עיר או מקום" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש יעד" />
+        </label>
         {hits.length > 0 && (
           <ul className="hs-list">
             {hits.map((d) => <li key={d.id}><button type="button" onClick={() => { setQ(''); onOpen(d.id); }}>{flagEmoji(d.country)} <b>{d.he}</b> <small>{KIND_HE[d.kind]}{d.kind !== 'country' ? ` · ${DEST[d.country]?.he ?? ''}` : ''}</small></button></li>)}
@@ -87,44 +169,55 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
         )}
         {q.trim().length >= 2 && !hits.length && <p className="fine">לא נמצא במאגר. אפשר לנסות שם באנגלית.</p>}
       </div>
-      <Garden />
-      <div className="hg-hello">
-        <small>{heDate()}</small>
-        <h1>{hello()}{s.me.name ? `,` : ''}{s.me.name ? <><br />{s.me.name}</> : ''}</h1>
-      </div>
-      <div className="hg-card">
-        {st.phase === 'before' && <div className="hg-row"><div><p className="hg-num">{st.daysTo}</p><p className="hg-cap">ימים לטיסה</p></div>{here && <div className="hg-first"><small>תחנה ראשונה</small><b>{here.he}</b><small>{DEST[here.country]?.he ?? ''} {flagEmoji(here.country)}</small></div>}</div>}
-        {st.phase === 'during' && <div className="hg-row"><div><p className="hg-num">{st.dayN}</p><p className="hg-cap">{st.totalDays ? `ימים מתוך ${st.totalDays}` : 'ימים בדרך'}</p></div>{here && <div className="hg-first"><small>עכשיו ב</small><b>{here.he}</b><small>{next ? `הבא: ${next.he}` : ''} {flagEmoji(here.country)}</small></div>}</div>}
-        {st.phase === 'after' && <p className="hg-cap">הטיול הסתיים 🌼 תודה שהיית שם.</p>}
-        {!here && st.phase === 'before' && <p className="fine">בחרו יעדים כדי לבנות מסלול.</p>}
-        {plan && <button type="button" className="hg-prog" onClick={() => go('trip', 'bookings')} aria-label="מוכנות ההזמנות">
-          <span className="hg-bar"><i style={{ width: `${Math.max(3, r.pct)}%` }} /></span>
-          <span className="hg-pl"><span>מוכנים: {r.pct}%</span><span>{r.missing.length ? `נשארו ${r.missing.length} דברים` : 'הכל סגור'}</span></span>
-        </button>}
+
+      <div className="h2-hero-wrap" style={at()}>
+        <div className="h2-hero" style={{ backgroundImage: `url("${cover.url}")` }}>
+          {coverName && <span className="h2-chip">{coverName}</span>}
+          <div className="h2-in">
+            {st.phase === 'before' && <p className="h2-big">{st.daysTo}<span>ימים לטיסה</span></p>}
+            {st.phase === 'during' && <p className="h2-big">{st.dayN}<span>{st.totalDays ? `ימים מתוך ${st.totalDays}` : 'ימים בדרך'}</span></p>}
+            {st.phase === 'after' && <p className="h2-big h2-small">הטיול הסתיים. תודה שהייתם שם.</p>}
+            {plan && st.phase !== 'after' && (
+              <button type="button" className="h2-prog" onClick={() => go('trip', 'bookings')}>
+                <span className="h2-bar"><i style={{ transform: `scaleX(${Math.max(3, r.pct) / 100})` }} /></span>
+                <span className="h2-meta"><span>מוכנים {r.pct}%</span><span>{nextLabel}</span></span>
+              </button>
+            )}
+          </div>
+        </div>
+        <a className="h2-credit" href={cover.page} target="_blank" rel="noreferrer">צילום: {cover.author} · {cover.license}</a>
       </div>
 
-      {r.missing[0] && st.phase !== 'after' ? (
-        <button className="hg-next" onClick={() => go('trip', 'bookings')}>
-          <span className="hg-dot" aria-hidden>✈️</span>
-          <span><small>הצעד הבא</small><b>חסר: {r.missing[0].title}</b></span>
-          <i aria-hidden>‹</i>
-        </button>
-      ) : next ? (
-        <button className="hg-next" onClick={() => onOpen(next.id)}>
-          <span className="hg-dot" aria-hidden>🧭</span>
-          <span><small>הבא במסלול</small><b>{next.he}</b></span>
-          <i aria-hidden>‹</i>
-        </button>
-      ) : null}
+      {showPath && (
+        <>
+          <div className="h2-sec" style={at()}><h2>הדרך שלך</h2>{nowIdx >= 0 ? <small>שלב {nowIdx + 1} מתוך 4</small> : <small>הכל מוכן</small>}</div>
+          <ol className="h2-card h2-steps" style={at()}>
+            {steps.map((x, k) => {
+              const cls = x.done ? 'done' : k === nowIdx ? 'now' : 'later';
+              return (
+                <li key={x.title} className={`h2-step ${cls}`}>
+                  <button type="button" onClick={x.act} aria-current={k === nowIdx ? 'step' : undefined}>
+                    <span className="h2-n" aria-hidden="true">{x.done ? <Line name="check" size={18} /> : k + 1}</span>
+                    <span className="h2-st"><b>{x.title}</b><small>{x.done ? `${x.sub} · הושלם` : x.sub}</small></span>
+                    {k === nowIdx && <span className="h2-go">קדימה</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
 
-      <div className="hg-quick">
-        {([['🧭', 'מסלול', () => go('route')], ['🛏️', 'לינות', () => go('trip', 'bookings')], ['🧳', 'ציוד', () => go('gear')], ['📔', 'יומן', () => go('journal')]] as [string, string, () => void][]).map(([ic, lb, fn]) => (
-          <button key={lb} type="button" onClick={fn}><span aria-hidden>{ic}</span><b>{lb}</b></button>
-        ))}
-      </div>
+      {st.phase === 'during' && next && (
+        <button type="button" className="h2-card h2-row" style={at()} onClick={() => onOpen(next.id)}>
+          <span className="h2-ib"><Line name="compass" /></span>
+          <span className="h2-st"><small>הבא במסלול</small><b>{next.he}</b></span>
+          <Line name="chev" size={18} />
+        </button>
+      )}
 
       {here && (
-        <div className="wx-card">
+        <div className="h2-card h2-wx" style={at()}>
           <b>מזג האוויר ב{here.he}</b>
           {wx ? <ul className="wx">{wx.map((d) => <li key={d.date}><span>{heDay(d.date)}</span><span className="wx-ic">{wxEmoji(d.code)}</span><b>{d.tmax}°</b><small>{d.tmin}°</small><small>💧{d.rainProb}%</small></li>)}</ul>
             : <p className="fine">טוען תחזית…</p>}
@@ -132,13 +225,24 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
         </div>
       )}
 
-      <h2 className="hg-h2">עוד בכלים שלכם</h2>
-      <div className="tiles">
-        {tiles.map((t) => <button key={t.label} className="tile" onClick={t.act}><span className="t-ic" aria-hidden>{t.icon}</span><b>{t.label}</b>{t.sub && <small>{t.sub}</small>}</button>)}
+      <div className="h2-sec" style={at()}><h2>היום</h2></div>
+      <div className="h2-two" style={at()}>
+        <button type="button" id="home-tod" className="h2-card h2-mini" onClick={() => window.dispatchEvent(new Event('masa-tod'))}>
+          <span className="h2-ib t"><Line name="dice" /></span><span className="h2-st"><b>אמת או חובה</b><small>האתגר של היום</small></span>
+        </button>
+        <button type="button" id="home-remind" className="h2-card h2-mini" onClick={() => go('remind')}>
+          <span className="h2-ib"><Line name="bell" /></span><span className="h2-st"><b>תזכורות</b><small>{nextRem ? `${KINDS[nextRem.r.kind].emoji} ${nextRem.occ.key.slice(5, 10).split('-').reverse().join('.')}` : 'ימי הולדת, פרחים ועוד'}</small></span>
+        </button>
       </div>
 
+      <button ref={toolsBtn} type="button" className="h2-card h2-row h2-more" style={at()} onClick={() => setTools(true)} aria-haspopup="dialog">
+        <span className="h2-stack" aria-hidden="true"><span><Line name="bag" size={17} /></span><span><Line name="sos" size={17} /></span><span><Line name="wallet" size={17} /></span></span>
+        <span className="h2-st"><b>כל הכלים</b><small>ציוד, חירום, הוצאות ועוד {groups.reduce((a, [, t]) => a + t.length, 0) - 3}</small></span>
+        <Line name="chev" size={18} />
+      </button>
+
       {others.length > 0 && (
-        <div className="card-lite">
+        <div className="h2-card h2-where" style={at()}>
           <b>איפה כולם</b>
           <ul className="where">{others.map((m) => (
             <li key={m.uid}><b>{m.name}</b>
@@ -147,6 +251,8 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
           ))}</ul>
         </div>
       )}
+
+      {tools && <ToolsSheet groups={groups} onClose={() => { setTools(false); toolsBtn.current?.focus(); }} />}
     </section>
   );
 }

@@ -200,7 +200,7 @@ export function App() {
             {SKIN_ICON[skin]}
           </button>); })()}
       </header>
-      {!(tab === 'explore' && country) && <div className={`greet wrap g-${tab}`}>
+      {!(tab === 'explore' && country) && tab !== 'home' && <div className={`greet wrap g-${tab}`}>
         <div>
           <p className="hello">{hello} 👋 <span className="sec-n">{String(TABS.indexOf(cur) + 1).padStart(2, '0')}<small>/0{TABS.length}</small></span></p>
           {skin === 'bloom' ? <h2><Wobbly text={cur[1]} /></h2> : <h2><Duo name={cur[3]} size={30} /> {cur[1]}</h2>}
