@@ -2017,3 +2017,9 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .lay-sheet li button small { grid-column: 2; color: #706B60; }
 .lay-sheet li.fine { padding: 8px 4px; }
 .lay-pin span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.hg-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; z-index: 2; }
+.hg-top button { display: flex; gap: 10px; align-items: center; text-align: start; padding: 10px 12px; min-height: 56px; border-radius: 20px; border: 0; background: var(--panel, #FBF8F2); box-shadow: 0 2px 8px rgba(38,52,39,.12); font: inherit; color: inherit; cursor: pointer; }
+.hg-top button > span:first-child { width: 38px; height: 38px; border-radius: 13px; background: #DCE5D6; display: grid; place-items: center; font-size: 1.25rem; flex: none; }
+.hg-top button > span:first-child:is(:nth-child(1)) { animation: none; }
+.hg-top button > span:last-child { display: grid; line-height: 1.2; min-width: 0; }
+.hg-top b { font: 600 .95rem 'Fredoka', 'Assistant', sans-serif; } .hg-top small { color: var(--muted, #706B60); font-size: .76rem; }
