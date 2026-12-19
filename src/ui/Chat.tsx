@@ -77,6 +77,10 @@ export function Chat({ store, plans, onOpen }: { store: Store; plans: Plan[]; on
   live.current = { store, plans, onOpen };
   const listRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const h = (e: Event) => { setOpen(true); const q = (e as CustomEvent<string>).detail; if (q) setInput(q); };
+    window.addEventListener('masa-chat', h); return () => window.removeEventListener('masa-chat', h);
+  }, []);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [msgs, status]);
   useEffect(() => {
     if (!open) return;

@@ -153,3 +153,45 @@ describe('landing', () => {
     expect(p.stops[0].id).toBe('bangkok');
   });
 });
+
+import { tripStatus, bookingChecklist, readiness, expenseSummary, toICS } from '../src/engine/trip';
+import { mergeItems } from '../src/services/share';
+import type { TripItem } from '../src/types';
+describe('my trip log', () => {
+  const start = '2027-01-10';
+  const state = st({ choices: { bangkok: 'must', 'chiang-mai': 'like', hanoi: 'like' }, profile: { ...DEFAULT_PROFILE, startDate: start, onboarded: true } });
+  const plan = buildPlans(state)[0];
+  it('status before, during and after the trip', () => {
+    expect(tripStatus(plan, start, '2027-01-01')).toMatchObject({ phase: 'before', daysTo: 9 });
+    const d = tripStatus(plan, start, plan.stops[1].arrive);
+    expect(d.phase).toBe('during'); expect(d.current?.id).toBe(plan.stops[1].id);
+    expect(tripStatus(plan, start, '2030-01-01').phase).toBe('after');
+  });
+  it('booking checklist and readiness', () => {
+    const c = bookingChecklist(plan, state);
+    expect(c.some((x) => x.cat === 'flight')).toBe(true);
+    expect(c.filter((x) => x.cat === 'stay').length).toBe(plan.stops.length);
+    const items: TripItem[] = [{ id: '1', kind: 'booking', key: c[0].key, title: '', status: 'booked', by: 'a', updatedAt: 1 }];
+    const r = readiness(c, items);
+    expect(r.done).toBe(1); expect(r.pct).toBe(Math.round(100 / c.length));
+  });
+  it('expenses split equally per currency', () => {
+    const e = (id: string, amount: number, paidBy: string): TripItem => ({ id, kind: 'expense', date: start, amount, currency: 'THB', cat: 'food', title: '', paidBy, by: paidBy, updatedAt: 1 });
+    const s = expenseSummary([e('1', 300, 'יערה'), e('2', 100, 'זיו')], ['יערה', 'זיו']);
+    expect(s.byCur.THB.total).toBe(400);
+    expect(s.balances.THB.find((b) => b.name === 'יערה')!.balance).toBe(100);
+    expect(s.balances.THB.find((b) => b.name === 'זיו')!.balance).toBe(-100);
+  });
+  it('merge keeps the newest version and deletions', () => {
+    const a: TripItem = { id: 'x', kind: 'event', date: start, title: 'old', by: 'a', updatedAt: 1 };
+    const b: TripItem = { ...a, title: 'new', updatedAt: 2 };
+    expect((mergeItems([a], [b])[0] as { title: string }).title).toBe('new');
+    expect(mergeItems([b], [{ ...a, deleted: true, updatedAt: 3 }])[0].deleted).toBe(true);
+    expect(mergeItems([b], [a])).toEqual([b]);
+  });
+  it('calendar file has the stops', () => {
+    const ics = toICS(plan, []);
+    expect(ics.startsWith('BEGIN:VCALENDAR')).toBe(true);
+    expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBe(plan.stops.length);
+  });
+});

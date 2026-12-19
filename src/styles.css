@@ -1232,3 +1232,47 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .c-flag { font-size: 1.1em; line-height: 1; }
 .c-badge.c-warn { background: #b3261e; color: #fff; inset-inline-start: auto; inset-inline-end: 8px; }
 .cp-credit { display: block; font-size: 11px; opacity: .7; margin: 4px 6px 0; text-decoration: none; color: inherit; }
+
+/* ---------- Home ("היום שלי") ---------- */
+.home { display: grid; gap: 14px; }
+.home-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 24px; border: 2px solid var(--line, #0002); background: var(--panel, #fff); }
+.home-hero p { margin: 2px 0; }
+.hh-big { font-size: 1.6rem; font-weight: 800; }
+.hh-big b { font-size: 2.2rem; }
+.hh-ring { background: none; border: 0; padding: 0; cursor: pointer; }
+.ring { --p: 0; width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center; line-height: 1.05;
+  background: radial-gradient(closest-side, var(--panel, #fff) 78%, transparent 80% 100%), conic-gradient(var(--accent, #e8834a) calc(var(--p) * 1%), color-mix(in srgb, currentColor 12%, transparent) 0); }
+.ring b { font-size: 1.05rem; } .ring small { font-size: .7rem; opacity: .7; }
+.suggest { display: flex; gap: 12px; align-items: center; text-align: start; padding: 14px 16px; border-radius: 22px; border: 2px solid var(--accent, #e8834a); background: color-mix(in srgb, var(--accent, #e8834a) 10%, var(--panel, #fff)); cursor: pointer; font: inherit; color: inherit; }
+.suggest span:last-child { display: grid; gap: 2px; }
+.sg-ic { font-size: 1.6rem; }
+.wx-card, .card-lite { padding: 12px 16px; border-radius: 20px; border: 2px solid var(--line, #0002); background: var(--panel, #fff); }
+.wx { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.wx li { display: grid; gap: 2px; } .wx-ic { font-size: 1.5rem; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 20px; border: 2px solid var(--line, #0002); background: var(--panel, #fff); font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.tile b { font-size: .92rem; } .tile small { opacity: .65; font-size: .75rem; }
+.t-ic { font-size: 1.7rem; }
+.where { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.where li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.where a { margin-inline-start: auto; }
+
+/* ---------- My trip log ---------- */
+.trip-log { display: grid; gap: 14px; }
+.trip-seg { overflow-x: auto; }
+.ready-head { display: flex; gap: 14px; align-items: center; }
+.ready-head h3 { margin: 0; }
+.book-list, .exp-list, .doc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.book-list li { padding: 10px 12px; border-radius: 16px; border: 2px solid var(--line, #0002); background: var(--panel, #fff); display: grid; gap: 6px; }
+.book-list li.done { border-color: var(--ok, #5aa469); opacity: .85; }
+.book-check { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.book-check input { width: 22px; height: 22px; accent-color: var(--ok, #5aa469); }
+.book-note { font: inherit; font-size: .85rem; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line, #0002); background: transparent; color: inherit; }
+.sched-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+.sched-form label { display: grid; gap: 4px; font-size: .9rem; }
+.sched-form .wide, .sched-form button { grid-column: 1 / -1; }
+.sched { list-style: none; padding: 0; display: grid; gap: 10px; }
+.sched h4 { margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sched ul { margin: 0; padding-inline-start: 18px; }
+.exp-list li, .doc-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--line, #0002); }
+.doc-list li b { flex: 1; }

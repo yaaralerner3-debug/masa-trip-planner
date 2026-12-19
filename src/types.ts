@@ -111,7 +111,19 @@ export interface AppState {
   me: { id: string; name: string };
   reviews: Review[];
   friends: Record<string, { name: string; choices: Record<string, Choice>; at: number }>;
+  items: TripItem[];                          // shared trip log: bookings, schedule, expenses, documents
 }
+
+/** One entry in the shared trip log. Merged between partners by id, newest updatedAt wins; deleted = tombstone. */
+export type TripItem = {
+  id: string; updatedAt: number; by: string; deleted?: boolean;
+} & (
+  | { kind: 'booking'; key: string; title: string; status: 'todo' | 'booked'; price?: number; currency?: string; note?: string; link?: string }
+  | { kind: 'event'; date: string; time?: string; title: string; place?: string }
+  | { kind: 'expense'; date: string; amount: number; currency: string; cat: ExpenseCat; title: string; paidBy: string }
+  | { kind: 'doc'; title: string; fileId: string; mime: string; size: number }
+);
+export type ExpenseCat = 'stay' | 'food' | 'transport' | 'activities' | 'shopping' | 'other';
 
 export interface Review {
   id: string; destId: string; authorId: string; author: string;

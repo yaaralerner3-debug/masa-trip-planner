@@ -55,3 +55,17 @@ export function feel(x: MonthClimate): string {
   const t = x.tmax >= 32 ? 'חם מאוד' : x.tmax >= 26 ? 'חם' : x.tmax >= 19 ? 'נעים' : x.tmax >= 11 ? 'קריר' : 'קר';
   return `${t}, ${wet}`;
 }
+
+export interface DayForecast { date: string; tmax: number; tmin: number; rainProb: number; code: number }
+const fmem = new Map<string, Promise<DayForecast[] | null>>();
+/** Live 4-day forecast from Open-Meteo (free, no key). */
+export function forecast(lat: number, lng: number): Promise<DayForecast[] | null> {
+  const k = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+  if (!fmem.has(k)) fmem.set(k, fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=4&timezone=auto`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => j?.daily ? (j.daily.time as string[]).map((date, i) => ({ date, tmax: Math.round(j.daily.temperature_2m_max[i]), tmin: Math.round(j.daily.temperature_2m_min[i]), rainProb: j.daily.precipitation_probability_max[i] ?? 0, code: j.daily.weather_code[i] ?? 0 })) : null)
+    .catch(() => null));
+  return fmem.get(k)!;
+}
+/** WMO weather code → emoji. */
+export const wxEmoji = (c: number) => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : '⛈️';

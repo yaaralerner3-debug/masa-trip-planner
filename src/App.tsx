@@ -14,19 +14,24 @@ import { useSkin, SKINS, SKIN_HE } from './ui/skin';
 import { DEST } from './data';
 import { Explore } from './ui/Explore';
 import { Tools } from './ui/Tools';
+import { Home } from './ui/Home';
+import { TripLog, type TripTab } from './ui/Trip';
 import { useCloud } from './ui/Cloud';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
-type Tab = 'explore' | 'discover' | 'picks' | 'route' | 'clips' | 'tools' | 'profile';
+type Tab = 'home' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
 const TABS: [Tab, string, string, DuoName][] = [
+  ['home', 'היום שלי', 'בית', 'sun'],
   ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
   ['route', 'המסלול', 'מסלול', 'route'],
   ['picks', 'הבחירות והמפה', 'מפה', 'map'],
+  ['trip', 'המסע שלי', 'המסע שלי', 'calendar'],
   ['clips', 'סרטוני השראה', 'סרטונים', 'clips'],
   ['tools', 'כלים לטיול', 'כלים', 'wallet'],
   ['profile', 'הטיול שלי', 'הטיול', 'backpack'],
 ];
+const BOTTOM: Tab[] = ['home', 'explore', 'route', 'picks', 'trip'];
 const FEATURES = [
   { icon: 'compass', title: 'גילוי בהחלקה', text: 'כרטיס לכל מדינה, עיר, אי, טרק ואטרקציה. ימינה = אהבתי, שמאלה = לא, למעלה = אולי.' },
   { icon: 'trek', title: 'טרקים ואטרקציות', text: 'תמונות אמיתיות, סרטונים, יתרונות וחסרונות, עונה, עלויות וכמה ימים באמת צריך.' },
@@ -37,6 +42,8 @@ const FEATURES = [
   { icon: 'bot', title: 'עוזר AI', text: 'שואלים כל שאלה על הטיול, והעוזר עונה לפי הנתונים והמסלול שלכם.' },
 ] as const;
 const SUB: Record<Tab, string> = {
+  home: 'מה קורה בטיול עכשיו, ומה הדבר הבא',
+  trip: 'הזמנות, לו"ז, הוצאות ומסמכים: משותף לכל הקבוצה',
   explore: 'בוחרים מדינה, מסמנים מקומות, ומקבלים מסלול זורם',
   discover: 'החליקו ימינה למה שמדליק, שמאלה למה שלא',
   picks: 'כל מה שבחרתם — על המפה',
@@ -54,11 +61,12 @@ export function App() {
   const { s } = store;
   const fromHash = (): [Tab, string | null] => {
     const [t, c] = location.hash.slice(1).split('/');
-    return [(['explore', 'discover', 'picks', 'route', 'clips', 'tools', 'profile'].includes(t) ? t : 'explore') as Tab, c && DEST[c] ? c : null];
+    return [(['home', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
   };
   const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('join') ? 'profile' : fromHash()[0]));
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
   const [detail, setDetail] = useState<string | null>(null);
+  const [tripSub, setTripSub] = useState<TripTab>('bookings');
   const [plans, setPlans] = useState<Plan[]>([]);
   const [busy, setBusy] = useState(false);
   const worker = useRef<Worker | null>(null);
@@ -137,6 +145,7 @@ export function App() {
             </button>
           ))}
         </nav>
+        <button className="skin-btn" onClick={() => setTab('profile')} aria-label="הגדרות הטיול ושותפים" title="הגדרות הטיול ושותפים">👤</button>
         {(() => { const next = SKINS[(SKINS.indexOf(skin) + 1) % SKINS.length]; return (
           <button className="skin-btn" onClick={() => setSkin(next)} aria-label={`מעבר לעיצוב ${SKIN_HE[next]}`} title={`מעבר לעיצוב ${SKIN_HE[next]}`}>
             {skin === 'bloom' ? '🌼' : skin === 'nature' ? '🌿' : skin === 'cinema' ? '☾' : '☀'}
@@ -168,11 +177,13 @@ export function App() {
         {tab === 'picks' && <Picks store={store} plan={plan} onOpen={setDetail} />}
         {tab === 'route' && <RoutePlanner store={store} plans={plans} busy={busy} onOpen={setDetail} />}
         {tab === 'clips' && <Clips store={store} plan={plan} onOpen={setDetail} />}
+        {tab === 'home' && <Home store={store} plan={plan} cloud={cloud} onOpen={setDetail} go={(t, sub) => { if (sub) setTripSub(sub); setTab(t); if (t === 'explore') setCountry(null); }} />}
+        {tab === 'trip' && <TripLog store={store} plan={plan} people={cloud.members.filter((m) => m.uid !== cloud.user?.uid).map((m) => m.name)} sub={tripSub} setSub={setTripSub} />}
         {tab === 'tools' && <Tools />}
         {tab === 'profile' && <ProfileForm store={store} cloud={cloud} />}
       </main>
       <nav className="bottom-nav" aria-label="ניווט">
-        {TABS.map(([k, , short, ic]) => (
+        {TABS.filter(([k]) => BOTTOM.includes(k)).map(([k, , short, ic]) => (
           <button key={k} className={tab === k || (k === 'explore' && tab === 'discover') ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); if (k === 'explore') setCountry(null); }}>
             <Duo name={ic} size={26} /><span>{short}</span>
             {k === 'route' && plan?.stops.length ? <i className="dot-count">{plan.stops.length}</i> : null}

@@ -23,7 +23,8 @@ export const MAX_MEMBERS = 7;
 const TRIP_KEY = 'trip-planner-cloud-trip';
 
 export interface CloudUser { uid: string; name: string; email: string | null }
-export interface Member { uid: string; name: string; at: number; bundle: Bundle | null }
+export interface Loc { lat: number; lng: number; at: number }
+export interface Member { uid: string; name: string; at: number; bundle: Bundle | null; loc?: Loc | null }
 
 type Mods = {
   app: typeof import('firebase/app'); auth: typeof import('firebase/auth'); fs: typeof import('firebase/firestore');
@@ -87,11 +88,11 @@ export async function joinTrip(code: string): Promise<string> {
 
 export function leaveLocal() { saveTrip(null); }
 
-export async function pushMine(tripId: string, name: string, bundle: Bundle): Promise<void> {
+export async function pushMine(tripId: string, name: string, bundle: Bundle, loc: Loc | null = null): Promise<void> {
   const { m, auth, db } = await boot();
   const uid = auth.currentUser?.uid; if (!uid) return;
   const slim: Bundle = { ...bundle, photos: {} };
-  await m.fs.setDoc(m.fs.doc(db, 'trips', tripId, 'members', uid), { name, at: Date.now(), bundle: slim });
+  await m.fs.setDoc(m.fs.doc(db, 'trips', tripId, 'members', uid), { name, at: Date.now(), bundle: slim, loc });
 }
 
 export async function watchTrip(tripId: string, onTrip: (t: { name: string; members: string[]; owner: string } | null) => void, onMembers: (ms: Member[]) => void, onError: (e: unknown) => void): Promise<() => void> {

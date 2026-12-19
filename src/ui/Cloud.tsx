@@ -3,13 +3,14 @@ import type { Store } from '../store';
 import { buildBundle, mergeData } from '../services/share';
 import {
   CLOUD_ERR_HE, MAX_MEMBERS, createTrip, inviteLink, joinTrip, leaveLocal, pushMine, savedTrip, signIn, signOutCloud,
-  watchTrip, watchUser, type CloudUser, type Member,
+  watchTrip, watchUser, type CloudUser, type Loc, type Member,
 } from '../services/cloud';
 
 export interface Cloud {
   user: CloudUser | null; ready: boolean; tripId: string | null; tripName: string; members: Member[];
   err: string; syncedAt: number; pendingJoin: string;
   setErr: (e: string) => void; setTripId: (id: string | null) => void; turnOn: () => void;
+  shareLoc: boolean; setShareLoc: (v: boolean) => void; myLoc: Loc | null; locErr: string;
 }
 
 /** App-wide sync: runs whatever tab is open. */
@@ -24,6 +25,23 @@ export function useCloud(store: Store): Cloud {
   const [syncedAt, setSyncedAt] = useState(0);
   const [pendingJoin] = useState(() => new URLSearchParams(location.search).get('join') ?? '');
   const applied = useRef<Record<string, number>>({});
+  // Location sharing: off until this person turns it on on this device; only while the app is open.
+  const [shareLoc, setShareLocState] = useState(() => localStorage.getItem('trip-planner-share-loc') === '1');
+  const [myLoc, setMyLoc] = useState<Loc | null>(null);
+  const [locErr, setLocErr] = useState('');
+  const setShareLoc = (v: boolean) => { try { localStorage.setItem('trip-planner-share-loc', v ? '1' : '0'); } catch { /* private mode */ } setShareLocState(v); if (!v) setMyLoc(null); };
+  useEffect(() => {
+    if (!shareLoc || !user || !tripId || !navigator.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (p) => setMyLoc((prev) => {
+        const next = { lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), at: Date.now() };
+        if (prev && Math.abs(prev.lat - next.lat) < 0.003 && Math.abs(prev.lng - next.lng) < 0.003 && next.at - prev.at < 10 * 60e3) return prev;
+        return next;
+      }),
+      (e) => setLocErr(e.code === 1 ? 'לא ניתנה הרשאת מיקום בטלפון.' : 'לא הצלחנו לקבל מיקום כרגע.'),
+      { enableHighAccuracy: false, maximumAge: 120000, timeout: 30000 });
+    return () => navigator.geolocation.clearWatch(id);
+  }, [shareLoc, user, tripId]);
   const lastSig = useRef('');
 
   // Only load Firebase if this device ever used it, or arrived with an invite link.
@@ -61,16 +79,17 @@ export function useCloud(store: Store): Cloud {
   useEffect(() => {
     if (!user || !tripId) return;
     const name = s.me.name || user.name || 'מטייל/ת';
-    const sig = JSON.stringify([name, s.choices, s.reviews, s.clips]);
+    const loc = shareLoc ? myLoc : null;
+    const sig = JSON.stringify([name, s.choices, s.reviews, s.clips, s.items, loc]);
     if (sig === lastSig.current) return;
     const t = setTimeout(async () => {
-      try { await pushMine(tripId, name, await buildBundle({ ...s, reviews: s.reviews })); lastSig.current = sig; setSyncedAt(Date.now()); setErr(''); }
+      try { await pushMine(tripId, name, await buildBundle(s), loc); lastSig.current = sig; setSyncedAt(Date.now()); setErr(''); }
       catch (e) { setErr(CLOUD_ERR_HE(e)); }
     }, 2500);
     return () => clearTimeout(t);
-  }, [user, tripId, s]);
+  }, [user, tripId, s, shareLoc, myLoc]);
 
-  return { user, ready, tripId, tripName, members, err, syncedAt, pendingJoin, setErr, setTripId, turnOn };
+  return { user, ready, tripId, tripName, members, err, syncedAt, pendingJoin, setErr, setTripId, turnOn, shareLoc, setShareLoc, myLoc, locErr };
 }
 
 export function CloudBox({ cloud }: { cloud: Cloud }) {
@@ -84,7 +103,7 @@ export function CloudBox({ cloud }: { cloud: Cloud }) {
   return (
     <fieldset className="share cloud">
       <legend>טיול משותף בענן</legend>
-      <p className="fine">מתחברים עם Google, ורק מי שקיבל ממך קוד הזמנה רואה את הטיול (עד {MAX_MEMBERS} אנשים). כל אחד שומר על ההחלקות שלו ורואה מה האחרים בחרו; ביקורות וסרטונים מתמזגים אוטומטית. התמונות נשארות בטלפון. שיתוף מיקום לא קיים.</p>
+      <p className="fine">מתחברים עם Google, ורק מי שקיבל ממך קוד הזמנה רואה את הטיול (עד {MAX_MEMBERS} אנשים). כל אחד שומר על ההחלקות שלו ורואה מה האחרים בחרו; ביקורות וסרטונים מתמזגים אוטומטית. התמונות והמסמכים עצמם נשארים בטלפון.</p>
       {!user ? (
         <button type="button" className="pill like" id="cloud-signin" disabled={busy}
           onClick={() => { cloud.turnOn(); run(signIn); }}>
@@ -113,6 +132,8 @@ export function CloudBox({ cloud }: { cloud: Cloud }) {
                   }}>{copied ? 'הקישור הועתק ✓' : 'שליחת קישור הזמנה'}</button>
                 </p>
               )}
+              <label className="check"><input type="checkbox" id="cloud-share-loc" checked={cloud.shareLoc} onChange={(e) => cloud.setShareLoc(e.target.checked)} /> לשתף את המיקום שלי עם הקבוצה (רק כשהאפליקציה פתוחה, ברמת דיוק של בערך 300 מטר)</label>
+              {cloud.shareLoc && cloud.locErr && <p className="warn">{cloud.locErr}</p>}
               <button type="button" className="linkish" onClick={() => { if (confirm('לעזוב את הטיול המשותף במכשיר הזה? הנתונים שלך נשארים בטלפון.')) { leaveLocal(); setTripId(null); } }}>ניתוק המכשיר מהטיול</button>
             </div>
           )}

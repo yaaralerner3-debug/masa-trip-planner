@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AppState, Choice, Clip, Lock, LegLock, Profile, Review } from './types';
+import type { AppState, Choice, Clip, Lock, LegLock, Profile, Review, TripItem } from './types';
 import { DEST } from './data';
 
 const KEY = 'trip-planner-state-v1';
@@ -12,7 +12,7 @@ export const DEFAULT_PROFILE: Profile = {
 
 export const EMPTY: AppState = {
   profile: DEFAULT_PROFILE, choices: {}, history: [], activities: {}, locks: {}, legLocks: {}, notes: {}, selectedPlan: 0, clips: [],
-  me: { id: '', name: '' }, reviews: [], friends: {},
+  me: { id: '', name: '' }, reviews: [], friends: {}, items: [],
 };
 
 function load(): AppState {
@@ -85,8 +85,10 @@ export function useAppState() {
   const selectPlan = useCallback((i: number) => set((st) => ({ ...st, selectedPlan: i })), []);
   const replace = useCallback((next: AppState) => set(withMe({ ...EMPTY, ...next, profile: { ...DEFAULT_PROFILE, ...next.profile } })), []);
   const apply = useCallback((fn: (st: AppState) => AppState) => set(fn), []);
+  const putItem = useCallback((it: TripItem) => set((st) => ({ ...st, items: [...st.items.filter((x) => x.id !== it.id), { ...it, updatedAt: Date.now() }] })), []);
+  const removeItem = useCallback((id: string) => set((st) => ({ ...st, items: st.items.map((x) => (x.id === id ? { ...x, deleted: true, updatedAt: Date.now() } : x)) })), []);
   const reset = useCallback(() => set((st) => ({ ...EMPTY, me: st.me })), []);
 
-  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply };
+  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply, putItem, removeItem };
 }
 export type Store = ReturnType<typeof useAppState>;

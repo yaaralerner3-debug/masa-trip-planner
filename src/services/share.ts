@@ -3,7 +3,7 @@
  * the other *merges* it. Reviews, photos and clips are combined; choices of the friend are kept
  * separately so each person keeps their own swipes but sees the other's.
  */
-import type { AppState, Choice, Clip, Review } from '../types';
+import type { AppState, Choice, Clip, Review, TripItem } from '../types';
 import { blobToDataUrl, dataUrlToBlob, getPhoto, hasPhoto, putPhoto } from './photos';
 
 export interface Bundle {
@@ -11,6 +11,7 @@ export interface Bundle {
   from: { id: string; name: string };
   choices: Record<string, Choice>;
   reviews: Review[]; clips: Clip[];
+  items?: TripItem[];
   photos: Record<string, string>; // id -> data URL
 }
 
@@ -20,7 +21,7 @@ export async function buildBundle(s: AppState): Promise<Bundle> {
     const b = await getPhoto(id).catch(() => undefined);
     if (b) photos[id] = await blobToDataUrl(b);
   }
-  return { kind: 'masa-share', v: 1, at: Date.now(), from: s.me, choices: s.choices, reviews: s.reviews, clips: s.clips, photos };
+  return { kind: 'masa-share', v: 1, at: Date.now(), from: s.me, choices: s.choices, reviews: s.reviews, clips: s.clips, items: s.items, photos };
 }
 
 export function bundleFile(b: Bundle): File {
@@ -56,7 +57,7 @@ export function mergeData(st: AppState, b: Bundle): Omit<MergeResult, 'photos'> 
   const self = b.from.id === st.me.id;
   const friends = self ? st.friends : { ...st.friends, [b.from.id]: { name: b.from.name || 'חבר/ה', choices: b.choices ?? {}, at: b.at } };
   return {
-    state: { ...st, reviews: [...byId.values()].sort((a, c) => c.at - a.at), clips: [...st.clips, ...newClips], friends },
+    state: { ...st, reviews: [...byId.values()].sort((a, c) => c.at - a.at), clips: [...st.clips, ...newClips], friends, items: mergeItems(st.items ?? [], b.items ?? []) },
     added, updated, clips: newClips.length, friend: self ? '' : b.from.name || 'חבר/ה',
   };
 }
@@ -64,4 +65,12 @@ export function mergeData(st: AppState, b: Bundle): Omit<MergeResult, 'photos'> 
 /** "Dana: yes" chips — what the travel partners chose for a destination. */
 export function friendsChoices(s: AppState, id: string): { name: string; choice: Choice }[] {
   return Object.values(s.friends).filter((f) => f.choices[id]).map((f) => ({ name: f.name, choice: f.choices[id] }));
+}
+
+/** Union of two trip logs: for each id the newest version wins (tombstones included). */
+export function mergeItems(a: TripItem[], b: TripItem[]): TripItem[] {
+  const m = new Map(a.map((x) => [x.id, x]));
+  let changed = false;
+  for (const x of b) { const ex = m.get(x.id); if (!ex || x.updatedAt > ex.updatedAt) { m.set(x.id, x); changed = true; } }
+  return changed ? [...m.values()] : a;
 }
