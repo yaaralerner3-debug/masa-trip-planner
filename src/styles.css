@@ -1297,3 +1297,50 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .near .near-cats .chip.toggle { opacity: 1; color: var(--ink); background: var(--panel); }
 .near .near-cats .chip.toggle.on { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
 .near .near-radius button { white-space: nowrap; padding-inline: 6px; }
+
+/* חיפוש בבית */
+.home-search { position: relative; margin-bottom: 12px; }
+.home-search input { width: 100%; min-height: 48px; border-radius: 99px; padding: 0 18px; font-size: 16px; }
+.hs-list { list-style: none; margin: 6px 0 0; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.hs-list button { width: 100%; text-align: start; background: none; border: 0; padding: 10px 12px; border-radius: 12px; font-size: 15px; cursor: pointer; color: inherit; }
+.hs-list button:hover, .hs-list button:focus-visible { background: color-mix(in srgb, var(--brand) 10%, transparent); }
+.hs-list small { color: var(--muted); }
+
+/* המלצות ואירועים */
+.chips.scroll-x { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips.scroll-x::-webkit-scrollbar { display: none; }
+.chips.scroll-x .chip { flex: none; white-space: nowrap; }
+.recs .chip.toggle { padding: 6px 12px; min-height: 36px; }
+.recs .chip.toggle.on { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+.recs > .seg { margin-bottom: 12px; }
+.near-cta { display: flex; gap: 12px; align-items: center; width: 100%; text-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px; cursor: pointer; color: inherit; margin-bottom: 10px; }
+.near-cta > span:first-child { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 22px; flex: none; }
+.near-cta span:last-child { display: grid; }
+.near-cta small { color: var(--muted); }
+.near-cta.on { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 30%, transparent); }
+.recs-q { width: 100%; min-height: 46px; border-radius: 14px; padding: 0 14px; margin-bottom: 4px; font-size: 16px; }
+.recs-view { margin: 8px 0; }
+.rec-country { margin: 14px 0 6px; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; }
+.rec-country small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.rec-card { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
+.rec-badge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 12%, var(--panel)); font-size: 20px; flex: none; }
+.rk-heads .rec-badge { background: #fbe3d6; }
+.rk-skip .rec-badge { background: #eceef2; }
+.rk-book .rec-badge { background: #e4ecfb; }
+.rec-main { flex: 1; min-width: 0; }
+.rec-meta { font-size: 13px; color: var(--muted); }
+.rec-note { font-size: 14px; margin: 4px 0 0; }
+.recs-map { height: 420px; }
+.rec-pin { background: var(--brand); color: #fff; border: 2px solid #fff; border-radius: 50%; display: grid !important; place-items: center; font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.rec-pop { padding-inline-start: 16px; margin: 4px 0; max-width: 220px; }
+.ev-list { list-style: none; padding: 0; margin: 0; }
+.ev-month { font-weight: 700; color: var(--brand); margin: 14px 0 6px; }
+.ev { display: flex; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
+.ev.on-route { border-color: var(--brand); }
+.ev-date { display: grid; justify-items: center; align-content: start; min-width: 42px; }
+.ev-date b { font-size: 24px; line-height: 1; }
+.ev-date small { color: var(--muted); font-size: 12px; }
+.ev-main { flex: 1; min-width: 0; }
+.ev-when { font-size: 13px; margin-top: 2px; }
+.ev-when.c-month { color: #b4541f; }
+.ev-impact { color: var(--muted); }

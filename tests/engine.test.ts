@@ -217,3 +217,46 @@ describe('nearby (OpenStreetMap)', () => {
     expect(r[1].km).toBeGreaterThan(1);
   });
 });
+
+import { allRecs, filterRecs, routeIds, fullMoons, eventsBetween, searchPlaces } from '../src/engine/recs';
+import { EVENTS } from '../src/data/events';
+describe('recommendations and events', () => {
+  const recs = allRecs();
+  it('every rec points at a real place and country', () => {
+    expect(recs.length).toBeGreaterThan(300);
+    for (const r of recs) { expect(DEST[r.destId]).toBeTruthy(); expect(DEST[r.country]?.kind).toBe('country'); }
+    expect(new Set(recs.map((r) => r.id)).size).toBe(recs.length);
+  });
+  it('route scope keeps only route places; filters combine', () => {
+    const route = new Set(['bangkok']);
+    const f = filterRecs(recs, { scope: 'route', kinds: [], tags: [], q: '' }, route);
+    expect(f.length).toBeGreaterThan(0); expect(f.every((r) => r.destId === 'bangkok')).toBe(true);
+    const th = filterRecs(recs, { scope: 'thailand', kinds: ['do'], tags: ['food'], q: '' }, route);
+    expect(th.every((r) => r.country === 'thailand' && r.kind === 'do' && r.tags.includes('food'))).toBe(true);
+  });
+  it('routeIds adds day trips based in a stop', () => {
+    const base = PLACES.find((d) => d.base);
+    if (base) expect(routeIds({ stops: [{ id: base.base! }] } as never).has(base.id)).toBe(true);
+  });
+  it('full moons are about a synodic month apart and match a known date', () => {
+    const m = fullMoons('2026-01-01', '2026-12-31');
+    expect(m.length).toBeGreaterThanOrEqual(12);
+    // Known full moon: 3 Jan 2026 (UTC). Mean-month estimate may be a day off.
+    expect(Math.abs(Date.parse(m[0]) - Date.parse('2026-01-03')) / 864e5).toBeLessThanOrEqual(1);
+  });
+  it('events: fixed dates exact, lunar ones month only, all ids/places valid', () => {
+    for (const e of EVENTS) { expect(DEST[e.country]?.kind).toBe('country'); if (e.place) expect(DEST[e.place]).toBeTruthy(); }
+    const h = eventsBetween('2027-04-01', '2027-07-31', new Set(['chiang-mai']));
+    const song = h.find((x) => x.ev.id === 'songkran')!;
+    expect(song).toMatchObject({ from: '2027-04-13', to: '2027-04-15', certainty: 'fixed', onRoute: true });
+    expect(h.find((x) => x.ev.id === 'naadam')?.from).toBe('2027-07-11');
+    const holi = eventsBetween('2027-02-15', '2027-03-20', new Set()).find((x) => x.ev.id === 'holi')!;
+    expect(holi.certainty).toBe('month'); expect(holi.from).toBeUndefined();
+    expect(h.filter((x) => x.ev.id.startsWith('full-moon-party')).length).toBe(4);
+  });
+  it('place search finds Hebrew and English', () => {
+    expect(searchPlaces('בנגק')[0].id).toBe('bangkok');
+    expect(searchPlaces('hanoi')[0].id).toBe('hanoi');
+    expect(searchPlaces('x')).toEqual([]);
+  });
+});
