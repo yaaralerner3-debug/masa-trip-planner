@@ -12,6 +12,8 @@ const HOMES = [
   { name: 'Eilat', he: 'אילת (ETM)', lat: 29.7239, lng: 35.0114, iata: 'ETM' },
 ];
 
+const POPULAR_LANDINGS = ['bangkok', 'delhi', 'kathmandu', 'hanoi', 'ho-chi-minh-city', 'tokyo', 'seoul', 'taipei', 'ubud', 'bishkek', 'sydney', 'auckland'];
+
 export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: () => void; cloud?: Cloud }) {
   const font = useFont();
   const { s, setProfile, replace, reset, setMe, choose, clearChoice, setLock } = store;
@@ -19,11 +21,16 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
   const [sureQ, setSureQ] = useState('');
   const regions = p.regions ?? DEFAULT_REGIONS;
   const sure = Object.keys(s.choices).filter((id) => s.choices[id] === 'must' && DEST[id]);
-  const landings = ALL.filter((d) => d.kind !== 'country' && d.airport && regions.includes(d.region)).sort((a, b) => a.he.localeCompare(b.he, 'he'));
+  // Every place with an airport, whatever regions are selected; popular first landings from Israel on top.
+  const landings = ALL.filter((d) => d.kind !== 'country' && d.airport);
+  const popular = POPULAR_LANDINGS.map((id) => DEST[id]).filter(Boolean);
+  const byCountry = [...new Set(landings.map((d) => d.country))].map((c) => ({ c, list: landings.filter((d) => d.country === c).sort((a, b) => a.he.localeCompare(b.he, 'he')) }))
+    .sort((a, b) => (DEST[a.c]?.he ?? '').localeCompare(DEST[b.c]?.he ?? '', 'he'));
   // Landing = a must-visit stop locked to the departure date, so the optimizer starts there.
   const setLanding = (id: string) => {
     if (p.landing && p.landing !== id && s.locks[p.landing]?.start === p.startDate) setLock(p.landing, null);
-    setProfile({ landing: id || undefined });
+    const r = id ? DEST[id]?.region : undefined;
+    setProfile({ landing: id || undefined, ...(r && !regions.includes(r) ? { regions: [...regions, r] } : {}) });
     if (id) { choose(id, 'must'); setLock(id, { ...s.locks[id], start: p.startDate }); }
   };
   const file = useRef<HTMLInputElement>(null);
@@ -38,7 +45,7 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
       <p className="muted">המנוע משתמש בפרטים האלה כדי לדרג את כרטיסי הגילוי, לחשב עונות ותקציב ולבנות את המסלול.</p>
       <div className="grid2">
         <label>השם שלי<input id="p-name" value={s.me.name} onChange={(e) => setMe(e.target.value)} placeholder="יופיע ליד הביקורות והבחירות שלך" /></label>
-        <label>תאריך יציאה<input id="p-start" type="date" value={p.startDate} onChange={(e) => e.target.value && setProfile({ startDate: e.target.value })} /></label>
+        <label>תאריך יציאה<input id="p-start" type="date" value={p.startDate} onChange={(e) => { const v = e.target.value; if (!v) return; if (p.landing && s.locks[p.landing]?.start === p.startDate) setLock(p.landing, { ...s.locks[p.landing], start: v }); setProfile({ startDate: v }); }} /></label>
         <label>משך (ימים)<input id="p-days" type="number" min={14} max={540} value={p.tripDays} onChange={(e) => setProfile({ tripDays: Math.max(7, Number(e.target.value) || 7) })} />
           <small>חזרה משוערת: {heDate(addDays(p.startDate, p.tripDays))}</small></label>
         <label>תקציב לאדם, כולל טיסות (USD)<input id="p-budget" type="number" min={1000} step={500} value={p.budget} disabled={p.noBudget} onChange={(e) => setProfile({ budget: Number(e.target.value) || 0 })} />
@@ -48,7 +55,8 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
           {HOMES.map((h) => <option key={h.iata} value={h.iata}>{h.he}</option>)}</select></label>
         <label>נוחתים ב…<select id="p-landing" value={p.landing ?? ''} onChange={(e) => setLanding(e.target.value)}>
           <option value="">המנוע יבחר לפי המסלול</option>
-          {landings.map((d) => <option key={d.id} value={d.id}>{d.he} · {DEST[d.country]?.he}</option>)}</select>
+          <optgroup label="נחיתות נפוצות מישראל">{popular.map((d) => <option key={'p-' + d.id} value={d.id}>{d.he} · {DEST[d.country]?.he}</option>)}</optgroup>
+          {byCountry.map(({ c, list }) => <optgroup key={c} label={DEST[c]?.he ?? c}>{list.map((d) => <option key={d.id} value={d.id}>{d.he} ({d.airport})</option>)}</optgroup>)}</select>
           <small>{p.landing ? `הנחיתה תהיה בתחנה הראשונה, ב־${heDate(p.startDate)}` : 'אפשר להשאיר ריק'}</small></label>
         <label>הרכב<select id="p-party" value={p.party} onChange={(e) => setProfile({ party: e.target.value as Party })}>
           <option value="solo">לבד</option><option value="couple">זוג</option><option value="friends">חברים</option><option value="friends-solo">מתחילים עם חברים, ממשיכים לבד</option><option value="family">משפחה</option><option value="other">אחר</option></select>

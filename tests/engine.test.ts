@@ -145,3 +145,11 @@ describe('removed regions', () => {
     expect(Object.keys(p.locks)).toEqual([]);
   });
 });
+
+describe('landing', () => {
+  it('landing in Bangkok makes Bangkok the first stop', () => {
+    const start = DEFAULT_PROFILE.startDate;
+    const p = buildPlans(st({ choices: { bangkok: 'must', 'chiang-mai': 'like', hanoi: 'like', 'el-nido': 'like' }, locks: { bangkok: { start } as never }, profile: { ...DEFAULT_PROFILE, landing: 'bangkok', onboarded: true } }))[0];
+    expect(p.stops[0].id).toBe('bangkok');
+  });
+});
