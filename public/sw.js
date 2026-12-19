@@ -1,7 +1,7 @@
 /* Offline support: the app shell and everything the app already loaded keep working without a connection.
-   Same-origin files: cache first (build files have hashed names). Pages: network first, fall back to cache.
+   Same-origin files: cache first (build files have hashed names). Pages: network first (always revalidated, so a new deploy shows on the next open), fall back to cache.
    Other sites (maps, weather, AI, Firebase) are never cached here. */
-const VERSION = 'masa-v1';
+const VERSION = 'masa-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return r; }).catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return r; }).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {

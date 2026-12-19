@@ -7,5 +7,11 @@ createRoot(document.getElementById('root')!).render(<App />);
 
 // Offline support + installable app (production only, so development and tests are not affected)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* private mode or unsupported: the site still works online */ }); });
+  // A new deploy: the new worker takes over and the page reloads once, so nobody keeps an old version.
+  const hadWorker = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloaded) { reloaded = true; location.reload(); } });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => { /* private mode or unsupported: the site still works online */ });
+  });
 }
