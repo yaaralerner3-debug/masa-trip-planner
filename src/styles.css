@@ -1276,3 +1276,24 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .sched ul { margin: 0; padding-inline-start: 18px; }
 .exp-list li, .doc-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--line, #0002); }
 .doc-list li b { flex: 1; }
+
+/* מה יש סביבי */
+.near-where { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.near-where select { flex: 1; min-width: 160px; min-height: 44px; }
+.near-cats .chip.toggle { padding: 6px 12px; min-height: 36px; }
+.near-radius { margin: 6px 0 10px; }
+.near-map { height: 300px; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; margin-bottom: 10px; }
+.near-pin { font-size: 20px; line-height: 26px; text-align: center; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.near-friend { background: #2f7bf6; color: #fff; border-radius: 99px; padding: 2px 8px; font-size: 12px; white-space: nowrap; width: auto !important; height: auto !important; }
+.near-count { margin: 6px 0; }
+.near-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.near-item { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.near-emoji { font-size: 22px; line-height: 1.2; }
+.near-main { flex: 1; min-width: 0; }
+.near-main small { color: var(--muted); }
+.near-meta { font-size: 13px; color: var(--muted); }
+.near-hours { font-size: 12px; overflow-wrap: anywhere; }
+.near-links { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; margin-top: 4px; }
+.near .near-cats .chip.toggle { opacity: 1; color: var(--ink); background: var(--panel); }
+.near .near-cats .chip.toggle.on { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+.near .near-radius button { white-space: nowrap; padding-inline: 6px; }

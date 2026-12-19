@@ -195,3 +195,25 @@ describe('my trip log', () => {
     expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBe(plan.stops.length);
   });
 });
+
+import { buildQuery, parse } from '../src/services/nearby';
+describe('nearby (OpenStreetMap)', () => {
+  it('builds a bounded query for chosen categories only', () => {
+    const q = buildQuery(['atm', 'laundry'], 13.7563, 100.5018, 3);
+    expect(q).toContain('around:3000,13.75630,100.50180');
+    expect(q).toContain('"amenity"="atm"'); expect(q).toContain('laundry');
+    expect(q).not.toContain('restaurant');
+  });
+  it('parses OSM elements, sorts by distance, skips unknown kinds', () => {
+    const from = { lat: 13.75, lng: 100.5 };
+    const r = parse({ elements: [
+      { type: 'node', id: 1, lat: 13.76, lon: 100.5, tags: { amenity: 'pharmacy', name: 'Far' } },
+      { type: 'way', id: 2, center: { lat: 13.751, lon: 100.5 }, tags: { shop: 'laundry' } },
+      { type: 'node', id: 3, lat: 13.75, lon: 100.5, tags: { amenity: 'bench' } },
+    ] }, from);
+    expect(r.map((x) => x.cat)).toEqual(['laundry', 'pharmacy']);
+    expect(r[0].name).toContain('ללא שם');
+    expect(r[1].osm).toBe('https://www.openstreetmap.org/node/1');
+    expect(r[1].km).toBeGreaterThan(1);
+  });
+});
