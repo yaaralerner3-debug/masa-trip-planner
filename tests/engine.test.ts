@@ -21,7 +21,7 @@ describe('data', () => {
 
 describe('stay days follow chosen activities', () => {
   it('more activities → more days, within min/max', () => {
-    const d = DEST['cusco'];
+    const d = DEST['chiang-mai'];
     const few = stayDays(d, [d.activities[0].id], DEFAULT_PROFILE).days;
     const many = stayDays(d, d.activities.map((a) => a.id), DEFAULT_PROFILE).days;
     expect(many).toBeGreaterThanOrEqual(few);
@@ -31,7 +31,7 @@ describe('stay days follow chosen activities', () => {
 });
 
 describe('optimizer', () => {
-  const choices = { 'cusco': 'like', 'machu-picchu': 'must', 'la-paz': 'like', 'uyuni': 'like', 'lima': 'like', 'rainbow-mountain': 'maybe', 'torres-del-paine': 'like', 'bangkok': 'like' } as const;
+  const choices = { 'chiang-mai': 'like', 'annapurna-circuit': 'must', 'kathmandu': 'like', 'luang-prabang': 'like', 'hanoi': 'like', 'pai': 'maybe', 'el-nido': 'like', 'bangkok': 'like' } as const;
   const plans = buildPlans(st({ choices: { ...choices } }));
   it('returns at least 3 alternatives', () => { expect(plans.length).toBeGreaterThanOrEqual(3); });
   it('every liked place is either scheduled or explained', () => {
@@ -41,9 +41,9 @@ describe('optimizer', () => {
         const ex = p.excluded.find((x) => x.id === id);
         expect(inRoute || (ex && ex.reasons.length && ex.needs.length), `${p.key}:${id}`).toBeTruthy();
       }
-      expect(p.stops.some((s) => s.id === 'machu-picchu'), 'must').toBe(true);
+      expect(p.stops.some((s) => s.id === 'annapurna-circuit'), 'must').toBe(true);
       expect(p.legs.length).toBe(p.stops.length + 1);
-      expect(p.maybes.find((m) => m.id === 'rainbow-mountain')?.addDays).toBeGreaterThan(0);
+      expect(p.maybes.find((m) => m.id === 'pai')?.addDays).toBeGreaterThan(0);
       for (const s of p.stops) { expect(s.whyDates.length).toBeGreaterThan(10); expect(s.whyDays.length).toBeGreaterThan(10); }
     }
   });
@@ -53,8 +53,8 @@ describe('optimizer', () => {
     expect(switches).toBeLessThanOrEqual(new Set(cs).size + 1);
   });
   it('respects a locked start date', () => {
-    const p = buildPlans(st({ choices: { ...choices }, locks: { 'uyuni': { start: '2027-03-20', days: 3 } } }))[0];
-    const u = p.stops.find((s) => s.id === 'uyuni')!;
+    const p = buildPlans(st({ choices: { ...choices }, locks: { 'luang-prabang': { start: '2027-03-20', days: 3 } } }))[0];
+    const u = p.stops.find((s) => s.id === 'luang-prabang')!;
     expect(Math.abs(diffDays(u.arrive, '2027-03-20'))).toBeLessThanOrEqual(1);
     expect(u.days).toBe(3);
   });
@@ -64,7 +64,7 @@ describe('optimizer', () => {
     expect(p.totalDays).toBeLessThanOrEqual(26);
   });
   it('a liked country brings its core destinations', () => {
-    const p = buildPlans(st({ choices: { peru: 'like' } }))[0];
+    const p = buildPlans(st({ choices: { vietnam: 'like' } }))[0];
     expect(p.stops.length).toBeGreaterThanOrEqual(2);
   });
 });
@@ -132,5 +132,16 @@ describe('travel apps', () => {
   });
   it('Laos has no Grab link', () => {
     expect(placeAppLinks(D2['laos'], 'Laos').some((x) => x.app === 'grab')).toBe(false);
+  });
+});
+
+import { prune } from '../src/store';
+describe('removed regions', () => {
+  it('only Asia and Oceania remain, and saved picks of removed places are dropped', () => {
+    expect(new Set(PLACES.map((d) => d.region))).toEqual(new Set(['sea', 'sas', 'ea', 'ca', 'oc'].filter((r) => PLACES.some((d) => d.region === r))));
+    expect(PLACES.some((d) => (d.region as string) === 'sa' || (d.region as string) === 'eu')).toBe(false);
+    const p = prune({ ...EMPTY, choices: { cusco: 'like', hanoi: 'like' }, locks: { 'machu-picchu': { start: '2027-01-01' } as never } });
+    expect(Object.keys(p.choices)).toEqual(['hanoi']);
+    expect(Object.keys(p.locks)).toEqual([]);
   });
 });

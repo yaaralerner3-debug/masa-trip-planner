@@ -84,7 +84,7 @@ export function BloomHero({ onStart }: { onStart: () => void }) {
       <Daisy size={46} className="bh-f f3" petal="var(--fl-c)" />
       <Sprig size={60} className="bh-f f4" />
       <Tulip size={60} className="bh-f f5" color="var(--fl-d)" />
-      <p className="bh-kicker">דרום אמריקה · אסיה · הודו ונפאל</p>
+      <p className="bh-kicker">דרום־מזרח אסיה · מזרח אסיה · הודו ונפאל · אוקיאניה</p>
       <Wobbly as="h1" text="מסע" className="bh-title" />
       <p className="bh-sub">מתכננים את הטיול הגדול, בקטנה.</p>
       <ol className="bh-steps">

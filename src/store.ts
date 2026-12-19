@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AppState, Choice, Clip, Lock, LegLock, Profile, Review } from './types';
+import { DEST, REGION_HE } from './data';
 
 const KEY = 'trip-planner-state-v1';
 
@@ -19,8 +20,20 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY);
     if (!raw) return withMe(EMPTY);
     const s = JSON.parse(raw);
-    return withMe({ ...EMPTY, ...s, profile: { ...DEFAULT_PROFILE, ...s.profile } });
+    return withMe(prune({ ...EMPTY, ...s, profile: { ...DEFAULT_PROFILE, ...s.profile } }));
   } catch { return withMe(EMPTY); }
+}
+/** Drop saved data that points at destinations no longer in the app (South America and Europe were removed). */
+export function prune(s: AppState): AppState {
+  const keep = <T,>(o: Record<string, T> = {}) => Object.fromEntries(Object.entries(o).filter(([k]) => !!DEST[k])) as Record<string, T>;
+  const regions = s.profile.regions?.filter((r) => r in REGION_HE);
+  return {
+    ...s, choices: keep(s.choices), activities: keep(s.activities), locks: keep(s.locks), notes: keep(s.notes),
+    legLocks: Object.fromEntries(Object.entries(s.legLocks ?? {}).filter(([k]) => k.split('>').every((id) => !!DEST[id] || id === 'home'))),
+    history: (s.history ?? []).filter((h) => !!DEST[h.id]),
+    profile: { ...s.profile, regions: regions?.length ? regions : undefined, landing: s.profile.landing && DEST[s.profile.landing] ? s.profile.landing : undefined },
+    friends: Object.fromEntries(Object.entries(s.friends ?? {}).map(([k, f]) => [k, { ...f, choices: keep(f.choices) }])),
+  };
 }
 const newId = () => (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36));
 function withMe(s: AppState): AppState {

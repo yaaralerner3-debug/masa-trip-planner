@@ -79,10 +79,6 @@ interface Special { a: string; b: string; opt: Omit<LegOption, 'bookUrl'> & { bo
 const SPECIALS: Special[] = [
   // Gulf of Thailand islands: direct high-speed catamarans. Typical published ranges — verify on 12Go.
   { a: 'koh-phangan', b: 'koh-tao', opt: { mode: 'boat', hours: 1.5, price: 20, operators: ['Lomprayah', 'Seatran Discovery', 'Songserm'], bookUrl: 'https://12go.asia/en/travel/koh-phangan/koh-tao', note: 'מעבורת מהירה ישירה בין האיים (בערך 1–2 שעות, לפי החברה והים).' } },
-  { a: 'cusco', b: 'machu-picchu', opt: { mode: 'train', hours: 3.8, price: 75, operators: ['PeruRail', 'Inca Rail'], bookUrl: 'https://www.perurail.com/', note: 'רכבת מפוראי/אויאנטייטמבו לאגואס קליינטס. החלופה הזולה: ואן להידרואלקטריקה + 2.5 שע׳ הליכה (~$20).' } },
-  { a: 'cusco', b: 'machu-picchu', opt: { mode: 'bus', hours: 9, price: 22, operators: ['ואנים מקומיים לאידרואלקטריקה'], note: 'ואן 6–7 שעות + הליכה לאורך המסילה. זול מאוד, מתיש.' } },
-  { a: 'sacred-valley', b: 'machu-picchu', opt: { mode: 'train', hours: 1.6, price: 60, operators: ['PeruRail', 'Inca Rail'], bookUrl: 'https://www.perurail.com/' } },
-  { a: 'san-pedro-atacama', b: 'uyuni', opt: { mode: 'jeep', hours: 14, price: 230, operators: ['סוכנויות ג׳יפים בסן פדרו'], note: 'סיור ג׳יפים של 3 ימים דרך הלגונות שמסתיים באויוני — כולל לינה ואוכל. הזמינו דרך סוכנות מקומית.' } },
   { a: 'bangkok', b: 'chiang-mai', opt: { mode: 'train', hours: 12.5, price: 35, operators: ['State Railway of Thailand'], bookUrl: 'https://www.dticket.railway.co.th/', note: 'רכבת לילה עם מיטות — חוסכת לילה במלון.' } },
   { a: 'vang-vieng', b: 'luang-prabang', opt: { mode: 'train', hours: 1.3, price: 22, operators: ['Laos–China Railway (LCR)'], bookUrl: 'https://12go.asia/en/travel/vang-vieng/luang-prabang', note: 'כרטיסים נמכרים מהר; הזמינו כמה ימים מראש.' } },
   { a: 'hanoi', b: 'lan-ha-bay', opt: { mode: 'boat', hours: 4, price: 18, operators: ['Daiichi / Hoang Long (אוטובוס+מעבורת לקאט בה)'], bookUrl: 'https://12go.asia/en/travel/hanoi/cat-ba-island' } },
@@ -207,10 +203,9 @@ function addIsland(opts: LegOption[], a: Point, b: Point): LegOption[] {
 
 function longhaulOps(a: Point, b: Point): string[] {
   const r = a.region === 'home' ? b.region : b.region === 'home' ? a.region : 'x';
-  if (r === 'sa') return ['LATAM', 'Iberia', 'Air Europa', 'TAP (קונקשן באירופה)'];
   if (r === 'sea') return ['El Al (ישיר לבנגקוק)', 'Etihad', 'flydubai', 'Turkish Airlines'];
   if (r === 'sas') return ['El Al / Air India (ישיר לדלהי ומומבאי)', 'flydubai', 'Qatar Airways'];
-  return ['Emirates', 'Qatar Airways', 'Turkish Airlines', 'LATAM'];
+  return ['Emirates', 'Qatar Airways', 'Turkish Airlines', 'flydubai'];
 }
 
 /** Pick the best option given how much the traveller values an hour. */

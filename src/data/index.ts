@@ -1,15 +1,12 @@
 import type { Destination, Kind, Interest, Region, Party } from '../types';
-import { southAmerica } from './southAmerica';
 import { seAsia } from './seAsia';
 import { southAsia } from './southAsia';
 import { eastAsia } from './eastAsia';
 import { centralAsia } from './centralAsia';
 import { oceania } from './oceania';
-import { europeWest } from './europeWest';
-import { europeNorth } from './europeNorth';
 import type { Comfort } from '../types';
 
-export const ALL: Destination[] = [...seAsia, ...southAsia, ...eastAsia, ...centralAsia, ...oceania, ...europeWest, ...europeNorth, ...southAmerica];
+export const ALL: Destination[] = [...seAsia, ...southAsia, ...eastAsia, ...centralAsia, ...oceania];
 export const DEST: Record<string, Destination> = Object.fromEntries(ALL.map((d) => [d.id, d]));
 export const COUNTRIES = ALL.filter((d) => d.kind === 'country');
 export const PLACES = ALL.filter((d) => d.kind !== 'country');
@@ -47,7 +44,7 @@ export function personDayCost(d: Destination, p: { comfort: Comfort; party: Part
 export const COMFORT_HE: Record<Comfort, string> = { budget: 'תרמילאי', mix: 'שילוב', mid: 'בינוני', comfort: 'נוח' };
 
 export const REGION_HE: Record<Region, string> = {
-  sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוסטרליה וניו זילנד', eu: 'אירופה (טרקים)', sa: 'דרום אמריקה',
+  sea: 'דרום־מזרח אסיה', sas: 'הודו, נפאל וסרי לנקה', ea: 'מזרח אסיה', ca: 'מרכז אסיה', oc: 'אוסטרליה וניו זילנד',
 };
 // Europe and South America stay in the data but are hidden from discovery by default (can be enabled in the profile).
 export const DEFAULT_REGIONS: Region[] = ['sea', 'sas', 'ea', 'ca', 'oc'];

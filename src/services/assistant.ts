@@ -47,7 +47,7 @@ const TOOLS: BetaTool[] = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Free text matched against Hebrew/English names, country, blurb and vibe tags. Optional.' },
-        region: { type: 'string', enum: ['sa', 'sea', 'sas'], description: 'sa = South America, sea = South-East Asia, sas = India & Nepal' },
+        region: { type: 'string', enum: ['sea', 'sas', 'ea', 'ca', 'oc'], description: 'sea = South-East Asia, sas = South Asia (India, Nepal, Sri Lanka), ea = East Asia, ca = Central Asia, oc = Australia & New Zealand' },
         kind: { type: 'string', enum: Object.keys(KIND_HE) },
         interest: { type: 'string', enum: Object.keys(INTEREST_HE) },
         month: { type: 'integer', minimum: 1, maximum: 12, description: 'Only places whose best or shoulder season includes this month' },
@@ -135,7 +135,7 @@ function runTool(nameT: string, raw: unknown, ctx: ToolCtx): { out: unknown; lab
     case 'search_destinations': {
       onlyKeys(i, ['query', 'region', 'kind', 'interest', 'month', 'limit']);
       const q = str(i.query, 'query', true)?.toLowerCase();
-      const region = oneOf(i.region, 'region', ['sa', 'sea', 'sas'] as const, true);
+      const region = oneOf(i.region, 'region', ['sea', 'sas', 'ea', 'ca', 'oc'] as const, true);
       const kind = oneOf(i.kind, 'kind', Object.keys(KIND_HE), true);
       const interest = oneOf(i.interest, 'interest', Object.keys(INTEREST_HE), true);
       const month = int(i.month, 'month', 1, 12);
@@ -226,7 +226,7 @@ function runTool(nameT: string, raw: unknown, ctx: ToolCtx): { out: unknown; lab
 
 // ---------------------------------------------------------------- prompt
 
-const SYSTEM_STATIC = `את/ה "מסעי" — עוזר/ת התכנון בתוך אפליקציית "מסע", שעוזרת לשני חברים לגלות יעדים ולבנות את המסלול האידיאלי לטיול הגדול (דרום אמריקה, דרום־מזרח אסיה, הודו ונפאל).
+const SYSTEM_STATIC = `את/ה "מסעי" — עוזר/ת התכנון בתוך אפליקציית "מסע", שעוזרת לשני חברים לגלות יעדים ולבנות את המסלול האידיאלי לטיול הגדול (אסיה ואוקיאניה).
 
 איך לעבוד:
 - ענה/י תמיד בעברית, בגובה העיניים, קצר ומעשי. תבליטים קצרים כשזה עוזר. בלי הקדמות.

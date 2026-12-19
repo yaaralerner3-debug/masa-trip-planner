@@ -19,7 +19,7 @@ describe('parseClipUrl', () => {
     expect((parseClipUrl('https://www.tiktok.com/@a.b/video/7301234567890123456') as any).embed).toContain('7301234567890123456');
   });
   it('nearest place snaps a map click to a destination', () => {
-    expect(nearestPlace(-13.52, -71.97)?.id).toBe('cusco');
+    expect(nearestPlace(18.79, 98.98)?.id).toBe('chiang-mai');
     expect(nearestPlace(0, -150)).toBeNull();
   });
 });

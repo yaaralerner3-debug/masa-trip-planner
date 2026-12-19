@@ -9,7 +9,7 @@ export type Interest =
   | 'surf' | 'cooking' | 'courses' | 'motorbike' | 'unique';
 
 // South America, Southeast Asia, South Asia (India/Nepal/Sri Lanka), East Asia, Central Asia, Oceania, Europe (treks)
-export type Region = 'sa' | 'sea' | 'sas' | 'ea' | 'ca' | 'oc' | 'eu';
+export type Region = 'sea' | 'sas' | 'ea' | 'ca' | 'oc';
 
 export interface Activity {
   id: string;            // unique inside the destination
@@ -85,7 +85,7 @@ export interface Profile {
   partyNote?: string;  // free text when party === 'other'
   interestsOther?: string; // free text: other things I love
   landing?: string;    // destination id where the trip starts (first landing)
-  regions?: Region[];  // regions in this trip (undefined = all except South America)
+  regions?: Region[];  // regions in this trip (undefined = all)
   party: Party;
   comfort: Comfort;
   pace: Pace;
