@@ -102,6 +102,30 @@ export async function watchTrip(tripId: string, onTrip: (t: { name: string; memb
   return () => { u1(); u2(); };
 }
 
+// ---------- Personal save: users/{uid} holds this person's whole app state, readable only by them ----------
+const PUSHED_KEY = 'trip-planner-cloud-pushed';
+const rulesErr = (e: unknown): never => { if (String((e as { code?: string }).code ?? '').includes('permission-denied')) throw new Error('users-rules'); throw e; };
+export interface SavedState { state: string; at: number }
+
+export async function loadMine(): Promise<SavedState | null> {
+  const { m, auth, db } = await boot();
+  const uid = auth.currentUser?.uid; if (!uid) return null;
+  const d = await m.fs.getDoc(m.fs.doc(db, 'users', uid)).catch(rulesErr);
+  return d.exists() ? (d.data() as SavedState) : null;
+}
+
+/** Saves the state as one JSON string (Firestore documents are capped at 1 MB; photos are not in the state). */
+export async function saveMine(state: string): Promise<number> {
+  const { m, auth, db } = await boot();
+  const uid = auth.currentUser?.uid; if (!uid) throw new Error('not-signed-in');
+  if (state.length > 900_000) throw new Error('too-big');
+  const at = Date.now();
+  await m.fs.setDoc(m.fs.doc(db, 'users', uid), { state, at, v: 1 }).catch(rulesErr);
+  try { localStorage.setItem(PUSHED_KEY, String(at)); } catch { /* private mode */ }
+  return at;
+}
+export const lastPushed = (): number => { try { return Number(localStorage.getItem(PUSHED_KEY)) || 0; } catch { return 0; } };
+
 export function inviteLink(tripId: string): string {
   return `${location.origin}${location.pathname}?join=${tripId}`;
 }
@@ -111,6 +135,8 @@ export const CLOUD_ERR_HE = (e: unknown): string => {
   if (code.includes('permission-denied')) return 'אין הרשאה: או שהקוד לא נכון, או שהטיול כבר מלא (עד 7 אנשים), או שכללי האבטחה עוד לא פורסמו בפיירבייס.';
   if (code.includes('not-found')) return 'לא נמצא טיול עם הקוד הזה.';
   if (code.includes('unauthorized-domain')) return 'הכתובת של האתר לא מאושרת בפיירבייס (Authorized domains).';
+  if (code.includes('users-rules')) return 'השמירה בחשבון עוד לא הופעלה: צריך לפרסם בפיירבייס את כללי האבטחה המעודכנים (Firestore → Rules).';
+  if (code.includes('too-big')) return 'יש יותר מדי נתונים לשמירה אחת בחשבון. גיבוי לקובץ עדיין עובד.';
   if (code.includes('bad-code')) return 'הקוד קצר מדי. הדביקו את כל הקישור או הקוד.';
   if (code.includes('network') || code.includes('unavailable')) return 'אין חיבור לאינטרנט כרגע. השינויים יישלחו כשיחזור.';
   return 'משהו השתבש: ' + code;

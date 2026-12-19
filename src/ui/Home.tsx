@@ -40,6 +40,9 @@ function Garden() {
 
 type Tool = { icon: LineName; label: string; sub?: string; act: () => void; warn?: boolean };
 
+/** Opened inside another app's built-in browser, which may not keep saved data (and Google blocks sign-in there). */
+const IN_APP = typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\//i.test(navigator.userAgent);
+
 /** The bottom drawer with every other screen, grouped by when you need it. */
 function ToolsSheet({ groups, onClose }: { groups: [string, Tool[]][]; onClose: () => void }) {
   const [leaving, setLeaving] = useState(false);
@@ -172,6 +175,18 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
         )}
         {q.trim().length >= 2 && !hits.length && <p className="fine">לא נמצא במאגר. אפשר לנסות שם באנגלית.</p>}
       </div>
+
+      {IN_APP && (
+        <p className="h2-card h2-inapp" style={at()} role="note"><b>נפתח מתוך אפליקציה אחרת</b>בדפדפן הפנימי של אינסטגרם, פייסבוק או טיקטוק הנתונים לא נשמרים וגם אי אפשר להתחבר עם Google. פתחי את הקישור בספארי או בכרום (⋯ ← "פתיחה בדפדפן").</p>
+      )}
+      {cloud.ready && !cloud.user && s.profile.onboarded && (
+        <button type="button" className="h2-card h2-row h2-save" style={at()} onClick={cloud.signInSave}>
+          <span className="h2-ib"><Line name="user" /></span>
+          <span className="h2-st"><b>לשמור הכל בחשבון Google</b><small>כדי שכלום לא יימחק, ולפתוח מכל טלפון ודפדפן</small></span>
+          <Line name="chev" size={18} />
+        </button>
+      )}
+      {cloud.err && !cloud.user && <p className="fine h2-err" style={at()}>{cloud.err}</p>}
 
       <div className="h2-hero-wrap" style={at()}>
         <div className="h2-hero" style={{ backgroundImage: `url("${cover.url}")` }}>

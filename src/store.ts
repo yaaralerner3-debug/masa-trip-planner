@@ -21,7 +21,11 @@ function load(): AppState {
     if (!raw) return withMe(EMPTY);
     const s = JSON.parse(raw);
     return withMe(prune({ ...EMPTY, ...s, profile: { ...DEFAULT_PROFILE, ...s.profile } }));
-  } catch { return withMe(EMPTY); }
+  } catch {
+    // Never let a read error wipe the data: keep the unreadable copy aside before the app saves over it.
+    try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(`${KEY}-unreadable-${Date.now()}`, raw); } catch { /* full or private */ }
+    return withMe(EMPTY);
+  }
 }
 /** Drop saved data that points at destinations no longer in the app (South America and Europe were removed). */
 export function prune(s: AppState): AppState {

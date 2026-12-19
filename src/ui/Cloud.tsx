@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Store } from '../store';
+import type { AppState } from '../types';
 import { buildBundle, mergeData } from '../services/share';
 import {
-  CLOUD_ERR_HE, MAX_MEMBERS, createTrip, inviteLink, joinTrip, leaveLocal, pushMine, savedTrip, signIn, signOutCloud,
-  watchTrip, watchUser, type CloudUser, type Loc, type Member,
+  CLOUD_ERR_HE, MAX_MEMBERS, createTrip, inviteLink, joinTrip, lastPushed, leaveLocal, loadMine, pushMine, saveMine, savedTrip, signIn, signOutCloud,
+  watchTrip, watchUser, type CloudUser, type Loc, type Member, type SavedState,
 } from '../services/cloud';
 
 export interface Cloud {
@@ -11,11 +12,17 @@ export interface Cloud {
   err: string; syncedAt: number; pendingJoin: string;
   setErr: (e: string) => void; setTripId: (id: string | null) => void; turnOn: () => void;
   shareLoc: boolean; setShareLoc: (v: boolean) => void; myLoc: Loc | null; locErr: string;
+  /** Personal save in the Google account. */
+  savedAt: number; offer: SavedState | null; note: string; acceptOffer: () => void; keepLocal: () => void; signInSave: () => void;
 }
+
+/** What goes into the account: everything except the emergency card (medical / insurance details stay on the phone). */
+const personalJSON = (s: AppState) => JSON.stringify({ ...s, sos: undefined });
 
 /** App-wide sync: runs whatever tab is open. */
 export function useCloud(store: Store): Cloud {
-  const { s, apply } = store;
+  const { s, apply, replace } = store;
+  const sRef = useRef(s); sRef.current = s;
   const [user, setUser] = useState<CloudUser | null>(null);
   const [ready, setReady] = useState(false);
   const [tripId, setTripId] = useState<string | null>(savedTrip);
@@ -89,7 +96,46 @@ export function useCloud(store: Store): Cloud {
     return () => clearTimeout(t);
   }, [user, tripId, s, shareLoc, myLoc]);
 
-  return { user, ready, tripId, tripName, members, err, syncedAt, pendingJoin, setErr, setTripId, turnOn, shareLoc, setShareLoc, myLoc, locErr };
+  // ---- Personal save: restore on sign-in, then keep the account up to date ----
+  const [checked, setChecked] = useState(false);
+  const [savedAt, setSavedAt] = useState(0);
+  const [offer, setOffer] = useState<SavedState | null>(null);
+  const [note, setNote] = useState('');
+  const lastSaved = useRef('');
+  const restore = (c: SavedState) => {
+    try { const st = JSON.parse(c.state) as AppState; replace({ ...st, sos: sRef.current.sos }); lastSaved.current = c.state; setNote('הנתונים שלך נטענו מהחשבון ✓'); }
+    catch { setErr('הגיבוי בחשבון לא תקין.'); }
+  };
+  useEffect(() => {
+    setChecked(false); setOffer(null);
+    if (!user) return;
+    let on = true;
+    loadMine().then((c) => {
+      if (!on) return;
+      const cur = sRef.current;
+      if (c) {
+        setSavedAt(c.at);
+        if (!cur.profile.onboarded) restore(c);                                     // a new or wiped browser: just bring everything back
+        else if (c.at > lastPushed() && c.state !== personalJSON(cur)) setOffer(c);  // both have data: let the person choose
+        else lastSaved.current = c.state;
+      } else if (!cur.profile.onboarded) setNote('אין עדיין נתונים שמורים בחשבון הזה. מתחילים, והכל יישמר בו.');
+      setChecked(true);
+    }).catch((e) => on && setErr(CLOUD_ERR_HE(e)));  // not checked: never overwrite the account when it could not be read
+    return () => { on = false; };
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!user || !checked || offer || !s.profile.onboarded) return;
+    const json = personalJSON(s);
+    if (json === lastSaved.current) return;
+    const t = setTimeout(() => { saveMine(json).then((at) => { lastSaved.current = json; setSavedAt(at); }).catch((e) => setErr(CLOUD_ERR_HE(e))); }, 2500);
+    return () => clearTimeout(t);
+  }, [user, checked, offer, s]);
+  const acceptOffer = () => { if (offer) restore(offer); setOffer(null); };
+  const keepLocal = () => setOffer(null);   // the next autosave puts this phone's data in the account
+  const signInSave = () => { turnOn(); setErr(''); signIn().catch((e) => setErr(CLOUD_ERR_HE(e))); };
+
+  return { user, ready, tripId, tripName, members, err, syncedAt, pendingJoin, setErr, setTripId, turnOn, shareLoc, setShareLoc, myLoc, locErr,
+    savedAt, offer, note, acceptOffer, keepLocal, signInSave };
 }
 
 export function CloudBox({ cloud }: { cloud: Cloud }) {
@@ -102,16 +148,17 @@ export function CloudBox({ cloud }: { cloud: Cloud }) {
 
   return (
     <fieldset className="share cloud">
-      <legend>טיול משותף בענן</legend>
-      <p className="fine">מתחברים עם Google, ורק מי שקיבל ממך קוד הזמנה רואה את הטיול (עד {MAX_MEMBERS} אנשים). כל אחד שומר על ההחלקות שלו ורואה מה האחרים בחרו; ביקורות וסרטונים מתמזגים אוטומטית. התמונות והמסמכים עצמם נשארים בטלפון.</p>
+      <legend>החשבון שלי וטיול משותף</legend>
+      <p className="fine">כשמתחברים עם Google, כל מה ששמרת באפליקציה נשמר בחשבון: אפשר לפתוח מכל טלפון ודפדפן וכלום לא יימחק. בנוסף, מתחברים עם Google, ורק מי שקיבל ממך קוד הזמנה רואה את הטיול (עד {MAX_MEMBERS} אנשים). כל אחד שומר על ההחלקות שלו ורואה מה האחרים בחרו; ביקורות וסרטונים מתמזגים אוטומטית. התמונות והמסמכים עצמם נשארים בטלפון.</p>
       {!user ? (
         <button type="button" className="pill like" id="cloud-signin" disabled={busy}
-          onClick={() => { cloud.turnOn(); run(signIn); }}>
+          onClick={() => { cloud.turnOn(); run(signIn); }}>{/* signs in and turns on the personal save */}
           {busy ? 'מתחבר…' : 'התחברות עם Google'}
         </button>
       ) : (
         <>
           <p>מחובר/ת: <b>{user.name || user.email}</b> <button type="button" className="linkish" onClick={() => run(signOutCloud)}>התנתקות</button></p>
+          <p className="fine cloud-saved">{cloud.savedAt ? `✓ כל הנתונים שלך נשמרים בחשבון (עדכון אחרון ${new Date(cloud.savedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}). כרטיס החירום נשאר רק בטלפון.` : 'הנתונים יישמרו בחשבון בעוד רגע…'}</p>
           {!tripId ? (
             <div className="cloud-start">
               <label>יצירת טיול חדש <input id="cloud-name" value={name} onChange={(e) => setName(e.target.value)} /></label>

@@ -159,7 +159,8 @@ export function App() {
     return (
       <div className="app onboarding">
         {POND_OPENING ? (
-          <PondHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
+          <PondHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} onLogin={cloud.signInSave}
+            status={cloud.err || cloud.note || (cloud.user ? 'בודק אם יש נתונים שמורים בחשבון…' : '')} />
         ) : skin === 'bloom' ? (
           <BloomHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
         ) : skin === 'nature' ? (
@@ -221,6 +222,13 @@ export function App() {
       </div>}
       {skin === 'bloom' && <div className="garden" aria-hidden><Tulip size={70} className="g1" /><Daisy size={44} className="g2" /><Tulip size={52} className="g3" color="var(--fl-d)" /><Daisy size={30} className="g4" petal="var(--fl-c)" /></div>}
       <DueBanner store={store} plan={plan} onTod={() => setTod(true)} />
+      {cloud.offer && (
+        <div className="wrap cloud-offer" role="alertdialog" aria-label="נתונים שמורים בחשבון">
+          <p><b>יש בחשבון שלך נתונים שמורים מ־{new Date(cloud.offer.at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</b><br />והם שונים ממה שיש בטלפון הזה. מה להשאיר?</p>
+          <div><button type="button" className="pq-main" onClick={cloud.acceptOffer}>לטעון מהחשבון</button>
+            <button type="button" className="pq-link" onClick={cloud.keepLocal}>להשאיר את מה שבטלפון</button></div>
+        </div>
+      )}
       {tod && <TruthOrDare store={store} plan={plan} onClose={() => setTod(false)} />}
       <main className="wrap main">
         {(tab === 'explore' || tab === 'discover') && !country && (

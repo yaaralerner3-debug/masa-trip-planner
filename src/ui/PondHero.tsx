@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { pondScene } from './pondArt';
 
 /** Opening screen: a koi pond at golden hour, seen from above. All artwork is drawn in code. */
-export function PondHero({ onStart }: { onStart: () => void }) {
+export function PondHero({ onStart, onLogin, status }: { onStart: () => void; onLogin?: () => void; status?: string }) {
   const svg = useMemo(() => pondScene('eve', 'pd'), []);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -32,7 +32,8 @@ export function PondHero({ onStart }: { onStart: () => void }) {
         <h1 className="pond-logo">מסע</h1>
         <p className="pond-sub">הטיול הגדול שלנו, צעד אחר צעד.</p>
         <button type="button" className="pond-cta" onClick={onStart}>יוצאים לדרך</button>
-        <button type="button" className="pond-ghost" onClick={onStart}>כבר התחלנו? כניסה</button>
+        <button type="button" className="pond-ghost" onClick={onLogin ?? onStart}>כבר התחלנו? כניסה עם Google</button>
+        {status && <p className="pond-status" role="status">{status}</p>}
       </div>
     </header>
   );
