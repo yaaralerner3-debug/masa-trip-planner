@@ -1930,3 +1930,24 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 @media (prefers-reduced-motion: reduce) { .pond-art *, .pond-txt > * { animation: none !important; } }
 .app.onboarding:has(.pond-hero) { padding-top: 0; }
 .pond-hero.paused *, .pond-hero.paused .pond-txt > * { animation-play-state: paused !important; }
+
+/* ===== Ready-made route (day-by-day energy) ===== */
+.journey { margin: 8px 0 26px; }
+.jr-head h2 { margin-bottom: 4px; }
+.jr-head p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.jr-legend { display: flex; gap: 16px; list-style: none; padding: 0; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.jr-legend li { display: flex; align-items: center; gap: 6px; }
+.en-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; flex: none; }
+.en-dot.e-low { background: #7DA96F; } .en-dot.e-mid { background: #E7A93F; } .en-dot.e-high { background: #CF5B3C; }
+.en-dot.tr { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--ink); }
+.jr-list { list-style: none; margin: 0; padding: 0; position: relative; }
+.jr-item { position: relative; padding-inline-start: 14px; }
+.jr-item::before { content: ''; position: absolute; inset-inline-start: 4px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.jr-leg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); padding: 8px 0 8px 4px; }
+.jr-leg small { opacity: .8; }
+.jr-stop { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; background: var(--panel); color: var(--ink); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; }
+.jr-n { min-width: 38px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.jr-name { display: grid; flex: 1; min-width: 0; }
+.jr-name b { font-size: 17px; line-height: 1.2; }
+.jr-name small { color: var(--muted); font-size: 12.5px; }
+.jr-dots { display: flex; flex-wrap: wrap; gap: 5px; max-width: 42%; justify-content: flex-end; }

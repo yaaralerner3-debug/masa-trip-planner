@@ -1,6 +1,6 @@
 import { destPoint, legOptions, pickOption } from '../src/engine/transport';
 import { describe, it, expect } from 'vitest';
-import { validateData, DEST, PLACES } from '../src/data';
+import { validateData, DEST, PLACES, ALL } from '../src/data';
 import { buildPlans, stayDays } from '../src/engine/optimizer';
 import { EMPTY, DEFAULT_PROFILE } from '../src/store';
 import type { AppState } from '../src/types';
@@ -437,5 +437,30 @@ describe('GetYourGuide partner links', () => {
     expect(u.searchParams.get('q')).toBe('Chiang Rai & more');
     expect(u.searchParams.get('partner_id')).toBe('RRN7O6C');
     expect(u.searchParams.get('cmp')).toBe('masa-app');
+  });
+});
+
+describe('ready-made route: day by day energy', () => {
+  it('rates journeys, never gives more than two tiring days in a row, and numbers days', async () => {
+    const { journey, numbered, travelEnergy } = await import('../src/engine/itinerary');
+    expect(travelEnergy(1)).toBe('low'); expect(travelEnergy(5)).toBe('mid'); expect(travelEnergy(12)).toBe('high');
+    const trek = ALL.find((d) => d.kind === 'trek')!;
+    const city = ALL.find((d) => d.kind === 'city')!;
+    const leg = (from: string, to: string, h: number) => ({ from, to, km: 100, chosen: { mode: 'bus' as const, hours: h, price: 10, operators: [], bookUrl: '' }, alternatives: [] });
+    const plan = {
+      key: 'x', name: 'x', tagline: '', totalDays: 9, travelHours: 9, cost: { stay: 0, transport: 0, total: 0 }, seasonScore: 80, flights: 0, excluded: [], maybes: [], warnings: [],
+      stops: [
+        { id: city.id, arrive: '2027-02-01', leave: '2027-02-03', days: 2, cost: 0, season: 'best', why: [], whyDates: '', whyDays: '', dayTrips: [] },
+        { id: trek.id, arrive: '2027-02-03', leave: '2027-02-10', days: 7, cost: 0, season: 'best', why: [], whyDates: '', whyDays: '', dayTrips: [] },
+      ],
+      legs: [leg('home', city.id, 1), leg(city.id, trek.id, 9)],
+    } as never;
+    const out = numbered(journey(plan));
+    expect(out.total).toBe(9);
+    expect(out.rows[0].days[0].travel).toBe(true);
+    expect(out.rows[1].days[0].energy).toBe('high');          // 9 hours on the road
+    expect(out.longestHighRun).toBeLessThanOrEqual(2);       // a rest day is inserted
+    expect(out.counts.low + out.counts.mid + out.counts.high).toBe(9);
+    expect(out.rows[1].days[0].date).toBe('2027-02-03');
   });
 });
