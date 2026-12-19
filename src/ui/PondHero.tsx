@@ -12,7 +12,17 @@ export function PondHero({ onStart }: { onStart: () => void }) {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const apply = () => { try { if (mq.matches) el.pauseAnimations(); else el.unpauseAnimations(); } catch { /* old browsers */ } ref.current?.classList.toggle('calm', mq.matches); };
     apply(); mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    // Stop all motion while the pond is off-screen or the tab is hidden (saves battery and keeps the form smooth).
+    let seen = true;
+    const sync = () => {
+      const run = seen && !document.hidden && !mq.matches;
+      try { if (run) el.unpauseAnimations(); else el.pauseAnimations(); } catch { /* old browsers */ }
+      ref.current?.parentElement?.classList.toggle('paused', !run);
+    };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: 0.05 });
+    io.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    return () => { mq.removeEventListener('change', apply); io.disconnect(); document.removeEventListener('visibilitychange', sync); };
   }, []);
   return (
     <header className="pond-hero">

@@ -1929,3 +1929,4 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .pond-hero.calm *, .pond-hero.calm .pond-txt > * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .pond-art *, .pond-txt > * { animation: none !important; } }
 .app.onboarding:has(.pond-hero) { padding-top: 0; }
+.pond-hero.paused *, .pond-hero.paused .pond-txt > * { animation-play-state: paused !important; }
