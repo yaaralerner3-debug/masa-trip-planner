@@ -276,7 +276,7 @@ describe('event photos', () => {
 });
 
 import { occurrences, dueNow, upcoming, remindersICS, localKey } from '../src/engine/reminders';
-import { pick, dareOptions } from '../src/engine/tod';
+import { pick, dareOptions, dares, pickCard } from '../src/engine/tod';
 import { TRUTHS, DARES } from '../src/data/truthDare';
 import type { Reminder } from '../src/types';
 describe('reminders', () => {
@@ -324,5 +324,20 @@ describe('truth or dare', () => {
     expect(dareOptions(bkk, true).some((t) => t.includes('ארוחה לבד'))).toBe(true);
     expect(dareOptions(DEST['koh-phangan'], false).some((t) => t.includes('בים'))).toBe(true);
     expect(TRUTHS.length).toBeGreaterThan(20);
+  });
+  it('bigger missions: sizes, 7-Eleven only where it exists, trek without phone with a safety note', () => {
+    const bkk = DEST['bangkok'], ktm = DEST['kathmandu'];
+    const seven = (d: typeof bkk | null, route: string[] = []) => dares(d, false, 'day', route).some((x) => x.text.includes('סבן אילבן'));
+    expect(seven(bkk)).toBe(true);
+    expect(seven(ktm)).toBe(false);
+    expect(seven(null, ['nepal'])).toBe(false);
+    expect(seven(null, ['nepal', 'japan'])).toBe(true);
+    const trek = dares(bkk, false, 'multi').find((x) => x.text.includes('בלי טלפון'));
+    expect(trek?.safety).toMatch(/חירום/);
+    expect(dares(bkk, false, 'multi').every((x) => x.size === 'multi')).toBe(true);
+    expect(dares(bkk, false, 'quick').every((x) => !x.size || x.size === 'quick')).toBe(true);
+    const c = pickCard('dare', '2027-02-03', 0, bkk, false, 'day');
+    expect(c.size).toBe('day'); expect(c.text).not.toMatch(/\{|\}/);
+    expect(TRUTHS[0]).toContain('לעומת החיים בבית');
   });
 });

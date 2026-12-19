@@ -1716,3 +1716,19 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 :root[data-skin="tech"] .tod-flip.t-dare .tod-face { background: linear-gradient(160deg, #0c3045, #0a1d33); color: #e0f7ff; border-color: #22d3ee66; }
 :root[data-skin="tech"] .tod-face textarea { background: #0a1224; color: var(--ink); border-color: #1e3a66; }
 @media (prefers-reduced-motion: reduce) { .hh-tod span, .due-emoji, .tod-face, .due-card { animation: none; } }
+
+/* truth or dare: sizes, lists, open missions */
+.tod-sizes { margin: 0 0 10px; gap: 6px; }
+.tod-sizes .chip { white-space: nowrap; }
+.tod-safety { margin: -4px 0 12px; padding: 8px 10px; border-radius: 12px; background: #ffffffa8; font-size: 14px; line-height: 1.45; }
+:root[data-skin="tech"] .tod-safety { background: #0a1224aa; }
+.tod-list { margin: 0 0 10px; padding-inline-start: 0; list-style: none; display: grid; gap: 6px; counter-reset: t; }
+.tod-list input { width: 100%; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 16px; border: 1.5px solid #0002; background: #fffc; color: #222; }
+:root[data-skin="tech"] .tod-list input { background: #0a1224; color: var(--ink); border-color: #1e3a66; }
+.tod-open { margin-top: 12px; }
+.tod-open h3 { margin: 0 0 6px; font-size: 17px; }
+.tod-open ul { list-style: none; padding: 0; display: grid; gap: 8px; margin: 0; }
+.tod-open li { padding: 12px; border-radius: 16px; background: var(--panel); border: 2px dashed var(--accent, #f59e0b); display: grid; gap: 4px; }
+.tod-open li p { margin: 0; white-space: pre-line; }
+.tod-open li small { color: var(--muted); }
+.tod-journal li p { white-space: pre-line; }
