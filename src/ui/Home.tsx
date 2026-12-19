@@ -5,7 +5,7 @@ import { DEST, flagEmoji } from '../data';
 import { bookingChecklist, km, readiness, tripStatus } from '../engine/trip';
 import { forecast, wxEmoji, type DayForecast } from '../services/weather';
 import type { Cloud } from './Cloud';
-import { Ring, type TripTab } from './Trip';
+import type { TripTab } from './Trip';
 import type { RecsTab } from './Recs';
 import { searchPlaces } from '../engine/recs';
 import { KINDS, upcoming } from '../engine/reminders';
@@ -14,6 +14,25 @@ import { KIND_HE } from '../data';
 export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos' | 'journal' | 'mine', sub?: TripTab | RecsTab) => void;
 const heDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short' });
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'עכשיו' : m < 60 ? `לפני ${m} דק'` : m < 1440 ? `לפני ${Math.round(m / 60)} שע'` : `לפני ${Math.round(m / 1440)} ימים`; };
+
+const hello = () => { const h = new Date().getHours(); return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 18 ? 'צהריים טובים' : 'ערב טוב'; };
+const heDate = () => new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** Leaf sprigs and blooms, drawn here (illustration, not a photo). */
+function Garden() {
+  return (
+    <svg className="hg-garden" viewBox="0 0 390 250" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+      <defs>
+        <g id="hg-sprig"><path d="M4 120C30 90 50 60 70 8" stroke="#6E8F68" strokeWidth="3" fill="none" strokeLinecap="round" /><path d="M22 96c-14-2-22-12-24-24 14 1 23 10 24 24zM36 74c0-13 7-24 19-28 1 13-6 24-19 28zM48 52c-12-4-19-14-18-27 12 4 19 14 18 27zM15 108c10 5 22 4 30-3-10-5-22-5-30 3z" fill="#8FB08A" /></g>
+        <g id="hg-bloom">{[0, 72, 144, 216, 288].map((a, i) => <ellipse key={a} cy="-14" rx="8" ry="16" fill={i % 2 ? '#EBA1B4' : '#F2B8C6'} transform={`rotate(${a})`} />)}<circle r="6" fill="#F3CF6A" /></g>
+      </defs>
+      <use href="#hg-sprig" transform="translate(338 -6) scale(1.2)" />
+      <use href="#hg-sprig" transform="translate(110 50) scale(-1.3 1.3)" opacity=".55" />
+      <use href="#hg-bloom" transform="translate(60 150) scale(.9)" />
+      <use href="#hg-bloom" transform="translate(130 70) scale(.5)" opacity=".9" />
+    </svg>
+  );
+}
 
 export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: Plan | null; cloud: Cloud; go: Go; onOpen: (id: string) => void }) {
   const { s } = store;
@@ -32,13 +51,10 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
 
   const tiles: { icon: string; label: string; sub?: string; act: () => void }[] = [
     { icon: '🗓️', label: 'מה עושים היום', sub: here?.he, act: () => (here ? onOpen(here.id) : go('explore')) },
-    { icon: '🛏️', label: 'איפה ישנים', act: () => go('trip', 'bookings') },
     { icon: '✈️', label: 'טיסות והזמנות', act: () => go('trip', 'bookings') },
     { icon: '🚌', label: 'איך מגיעים', sub: next?.he, act: () => go('route') },
     { icon: '⏰', label: 'תזכורות', sub: nextRem ? `${KINDS[nextRem.r.kind].emoji} ${nextRem.occ.key.slice(5, 10).split('-').reverse().join('.')}` : 'ימי הולדת, פרחים…', act: () => go('remind') },
     { icon: '📌', label: 'המקומות שלי', sub: s.myPlaces.length ? `${s.myPlaces.length} שמורים` : 'ייבוא מאינסטגרם', act: () => go('mine') },
-    { icon: '📔', label: 'יומן מסע', sub: s.journal.some((j) => j.type === 'note') ? `${s.journal.filter((j) => j.type === 'note').length} ימים כתובים` : 'מה קרה היום?', act: () => go('journal') },
-    { icon: '🧳', label: 'ציוד ותיקים', sub: s.gear.length ? `${s.gear.filter((g) => g.packed).length}/${s.gear.length} ארוז` : 'רשימה לפי המסלול', act: () => go('gear') },
     { icon: '🆘', label: 'כרטיס חירום', sub: 'מספרים, ביטוח, אנשי קשר', act: () => go('sos') },
     { icon: '🎲', label: 'אמת או חובה', sub: 'אתגר של היום', act: () => window.dispatchEvent(new Event('masa-tod')) },
     { icon: '💡', label: 'המלצות לפי אזור', sub: 'בערים של המסלול', act: () => go('recs', 'recs') },
@@ -47,7 +63,6 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
     { icon: '🕒', label: 'לו"ז', act: () => go('trip', 'schedule') },
     { icon: '💸', label: 'הוצאות', act: () => go('trip', 'expenses') },
     { icon: '📄', label: 'מסמכים', act: () => go('trip', 'docs') },
-    { icon: '🧭', label: 'המסלול', act: () => go('route') },
     { icon: '🗺️', label: 'מפה', act: () => go('picks') },
     { icon: '🌏', label: 'מדינות ומקומות', act: () => go('explore') },
     { icon: '📲', label: 'אפליקציות', act: () => go('tools') },
@@ -58,7 +73,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
   ];
 
   return (
-    <section className="home">
+    <section className="home hg">
       <div className="home-search">
         <div className="hs-row">
         <input id="home-q" type="search" placeholder="🔎 לאן? מדינה, עיר או מקום" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש יעד" />
@@ -71,24 +86,41 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
         )}
         {q.trim().length >= 2 && !hits.length && <p className="fine">לא נמצא במאגר. אפשר לנסות שם באנגלית.</p>}
       </div>
-      <div className="home-hero">
-        {st.phase === 'before' && <><p className="hh-big">עוד <b>{st.daysTo}</b> ימים</p><p>{here ? <>נוחתים ב{here.he} {flagEmoji(here.country)}</> : 'בחרו יעדים כדי לבנות מסלול'}</p></>}
-        {st.phase === 'during' && <><p className="hh-big">יום <b>{st.dayN}</b>{st.totalDays ? ` מתוך ${st.totalDays}` : ''}</p><p>{here ? <>אתם ב{here.he} {flagEmoji(here.country)}{next ? ` · הבא: ${next.he}` : ''}</> : ''}</p></>}
-        {st.phase === 'after' && <p className="hh-big">הטיול הסתיים 🌼</p>}
-        {plan && <button className="hh-ring" onClick={() => go('trip', 'bookings')} aria-label="מוכנות ההזמנות"><Ring pct={r.pct} /></button>}
+      <Garden />
+      <div className="hg-hello">
+        <small>{heDate()}</small>
+        <h1>{hello()}{s.me.name ? `,` : ''}{s.me.name ? <><br />{s.me.name}</> : ''}</h1>
+      </div>
+      <div className="hg-card">
+        {st.phase === 'before' && <div className="hg-row"><div><p className="hg-num">{st.daysTo}</p><p className="hg-cap">ימים לטיסה</p></div>{here && <div className="hg-first"><small>תחנה ראשונה</small><b>{here.he}</b><small>{DEST[here.country]?.he ?? ''} {flagEmoji(here.country)}</small></div>}</div>}
+        {st.phase === 'during' && <div className="hg-row"><div><p className="hg-num">{st.dayN}</p><p className="hg-cap">{st.totalDays ? `ימים מתוך ${st.totalDays}` : 'ימים בדרך'}</p></div>{here && <div className="hg-first"><small>עכשיו ב</small><b>{here.he}</b><small>{next ? `הבא: ${next.he}` : ''} {flagEmoji(here.country)}</small></div>}</div>}
+        {st.phase === 'after' && <p className="hg-cap">הטיול הסתיים 🌼 תודה שהיית שם.</p>}
+        {!here && st.phase === 'before' && <p className="fine">בחרו יעדים כדי לבנות מסלול.</p>}
+        {plan && <button type="button" className="hg-prog" onClick={() => go('trip', 'bookings')} aria-label="מוכנות ההזמנות">
+          <span className="hg-bar"><i style={{ width: `${Math.max(3, r.pct)}%` }} /></span>
+          <span className="hg-pl"><span>מוכנים: {r.pct}%</span><span>{r.missing.length ? `נשארו ${r.missing.length} דברים` : 'הכל סגור'}</span></span>
+        </button>}
       </div>
 
       {r.missing[0] && st.phase !== 'after' ? (
-        <button className="suggest" onClick={() => go('trip', 'bookings')}>
-          <span className="sg-ic" aria-hidden>✨</span>
-          <span><small>מה הבא</small><b>חסר: {r.missing[0].title}</b><small>{r.missing.length > 1 ? `ועוד ${r.missing.length - 1} דברים לסגור` : 'הדבר האחרון ברשימה'}</small></span>
+        <button className="hg-next" onClick={() => go('trip', 'bookings')}>
+          <span className="hg-dot" aria-hidden>✈️</span>
+          <span><small>הצעד הבא</small><b>חסר: {r.missing[0].title}</b></span>
+          <i aria-hidden>‹</i>
         </button>
       ) : next ? (
-        <button className="suggest" onClick={() => onOpen(next.id)}>
-          <span className="sg-ic" aria-hidden>✨</span>
-          <span><small>הבא במסלול</small><b>{next.he}</b><small>מה עושים שם ואיפה ישנים</small></span>
+        <button className="hg-next" onClick={() => onOpen(next.id)}>
+          <span className="hg-dot" aria-hidden>🧭</span>
+          <span><small>הבא במסלול</small><b>{next.he}</b></span>
+          <i aria-hidden>‹</i>
         </button>
       ) : null}
+
+      <div className="hg-quick">
+        {([['🧭', 'מסלול', () => go('route')], ['🛏️', 'לינות', () => go('trip', 'bookings')], ['🧳', 'ציוד', () => go('gear')], ['📔', 'יומן', () => go('journal')]] as [string, string, () => void][]).map(([ic, lb, fn]) => (
+          <button key={lb} type="button" onClick={fn}><span aria-hidden>{ic}</span><b>{lb}</b></button>
+        ))}
+      </div>
 
       {here && (
         <div className="wx-card">
@@ -99,6 +131,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
         </div>
       )}
 
+      <h2 className="hg-h2">עוד בכלים שלכם</h2>
       <div className="tiles">
         {tiles.map((t) => <button key={t.label} className="tile" onClick={t.act}><span className="t-ic" aria-hidden>{t.icon}</span><b>{t.label}</b>{t.sub && <small>{t.sub}</small>}</button>)}
       </div>
