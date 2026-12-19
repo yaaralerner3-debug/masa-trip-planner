@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import type { Plan } from '../types';
 import { DEST, flagEmoji } from '../data';
 import outlines from '../data/outlines.json';
-import { journey, numbered, ENERGY_HE, type Energy, type StopRow } from '../engine/itinerary';
-import { hours } from '../engine/geo';
+import { journey, numbered, type StopRow } from '../engine/itinerary';
+import { hours, money } from '../engine/geo';
+import { MODE_HE } from '../engine/transport';
+import type { Leg, LegOption } from '../types';
 
 const OUT = outlines as unknown as Record<string, number[][][]>;
 const MODE_EMOJI: Record<string, string> = { bus: '🚌', train: '🚆', boat: '⛴️', jeep: '🚙', flight: '✈️', longhaul: '✈️' };
@@ -87,19 +89,52 @@ function Flow({ cid, rows, onOpen }: { cid: string; rows: StopRow[]; onOpen: (id
           );
         })}
       </svg>
-      <ul className="cf-days">
+      <ol className="cf-trip">
         {rows.map((r, i) => (
           <li key={r.stop}>
-            <button type="button" onClick={() => onOpen(r.stop)}>
-              <span className="cf-n" dir="ltr">{r.days[0].n}{r.days.length > 1 ? '–' + r.days[r.days.length - 1].n : ''}</span>
-              <span className="cf-dots">{r.days.map((d) => <i key={d.n} className={`en-dot e-${d.energy as Energy}${d.travel ? ' tr' : ''}`} title={`יום ${d.n}: ${ENERGY_HE[d.energy]}`} />)}</span>
-              <b>{i + 1}. {DEST[r.stop].he}{r.legIn && i > 0 && r.legIn.from === rows[i - 1].stop && <small> · {MODE_EMOJI[r.legIn.chosen.mode] ?? ''} {hours(r.legIn.chosen.hours)} מ{DEST[r.legIn.from]?.he}</small>}</b>
+            {r.legIn && <LegCard leg={r.legIn} cid={cid} />}
+            <button type="button" className="cf-stop" onClick={() => onOpen(r.stop)}>
+              <span className="cf-num">{i + 1}</span><b>{DEST[r.stop].he}</b><small>{r.nights} {r.nights === 1 ? 'לילה' : 'לילות'}</small>
             </button>
           </li>
         ))}
-      </ul>
+      </ol>
       {!hasOutline && <p className="fine">אין לי קו מתאר למדינה הזו, ולכן מוצגות התחנות בלבד.</p>}
-      <p className="fine">הקווים בין התחנות ישרים לצורך המחשה ולא מראים את הכביש או המסילה. משכי הנסיעה, האנרגיה והלילות הם הערכה של המנוע. קווי המתאר: Natural Earth (נחלת הכלל).</p>
+      <p className="fine">הקווים בין התחנות ישרים לצורך המחשה ולא מראים את הכביש או המסילה. משכי הנסיעה, המחירים והלילות הם הערכה של המנוע, לא נתון מאומת. מחיר וזמינות אמיתיים רואים רק באתר ההזמנה. קווי המתאר: Natural Earth (נחלת הכלל).</p>
     </div>
+  );
+}
+
+/** Countries where the Grab app operates (to my knowledge: check the app for your city). */
+const GRAB = new Set(['singapore', 'malaysia', 'indonesia', 'thailand', 'vietnam', 'philippines', 'cambodia', 'myanmar']);
+/** Sleeper buses are common on long routes in these countries. Availability and price still need checking on the booking site. */
+const SLEEPER = new Set(['vietnam', 'laos', 'cambodia', 'thailand']);
+
+function LegCard({ leg, cid }: { leg: Leg; cid: string }) {
+  const from = leg.from === 'home' ? 'הבית' : DEST[leg.from]?.he ?? leg.from;
+  const opts: LegOption[] = [leg.chosen, ...leg.alternatives.filter((o) => !(o.mode === leg.chosen.mode && o.operators.join() === leg.chosen.operators.join()))];
+  const bus = opts.find((o) => o.mode === 'bus'), fl = opts.find((o) => o.mode === 'flight');
+  const sleeper = bus && bus.hours >= 6 && SLEEPER.has(DEST[leg.to]?.country ?? '') && !/שינה|לילה/.test(bus.note ?? '') ? bus : null;
+  const worth = bus && fl && fl.hours <= bus.hours - 5 ? `שווה לשקול: הטיסה חוסכת בערך ${Math.round(bus.hours - fl.hours)} שעות, תמורת ${money(Math.max(0, fl.price - bus.price))} יותר (הערכה).` : '';
+  const grab = GRAB.has(cid) && leg.from !== 'home';
+  return (
+    <details className="cf-leg" open={false}>
+      <summary><span className="cf-leg-ic">{MODE_EMOJI[leg.chosen.mode] ?? ''}</span><span>מ{from}: {MODE_HE[leg.chosen.mode]} · {hours(leg.chosen.hours)} · {money(leg.chosen.price)}</span><i aria-hidden>▾</i></summary>
+      <ul>
+        {opts.map((o, i) => (
+          <li key={o.mode + i}>
+            <span aria-hidden>{MODE_EMOJI[o.mode] ?? ''}</span>
+            <span><b>{MODE_HE[o.mode]}</b> · {hours(o.hours)} · {money(o.price)}{i === 0 ? ' · ההצעה של המנוע' : ''}
+              {o.operators.length > 0 && <small>{o.operators.join(', ')}</small>}
+              {o.note && <small>{o.note}</small>}</span>
+            <a href={o.bookUrl} target="_blank" rel="noreferrer">{o.mode === 'flight' || o.mode === 'longhaul' ? 'טיסות' : 'להזמנה'} ↗</a>
+          </li>
+        ))}
+        {sleeper && <li><span aria-hidden>🛏️🚌</span><span><b>אוטובוס שינה</b> · בערך {hours(sleeper.hours)}<small>בקווים ארוכים כאן יש לרוב אוטובוסי שינה עם מיטות. המחיר והזמינות לא ידועים לי, בדקו באתר.</small></span><a href={sleeper.bookUrl} target="_blank" rel="noreferrer">לבדיקה ↗</a></li>}
+        {grab && <li><span aria-hidden>🚕</span><span><b>Grab</b> · הסעה בעיר<small>לתחנה או לשדה. לא בטוח שנסיעה בין־עירונית זמינה באפליקציה, בדקו שם.</small></span><a href="https://www.grab.com/" target="_blank" rel="noreferrer">Grab ↗</a></li>}
+        <li className="cf-all"><a href={`https://www.rome2rio.com/map/${encodeURIComponent((leg.from === 'home' ? 'Tel Aviv' : DEST[leg.from]?.en ?? '').replace(/ /g, '-'))}/${encodeURIComponent((DEST[leg.to]?.en ?? '').replace(/ /g, '-'))}`} target="_blank" rel="noreferrer">כל האפשרויות ב־Rome2rio ↗</a></li>
+      </ul>
+      {worth && <p className="cf-worth">{worth}</p>}
+    </details>
   );
 }

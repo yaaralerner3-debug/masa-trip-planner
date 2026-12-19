@@ -2037,3 +2037,17 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .cf-days button { display: grid; grid-template-columns: 56px auto 1fr; gap: 10px; align-items: center; width: 100%; text-align: start; padding: 8px 4px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-bottom: 1px solid var(--line); }
 .cf-n { font: 700 .95rem 'Fredoka', sans-serif; color: #C0603A; } .cf-dots { display: flex; gap: 4px; }
 .cf-days b small { font: 400 .8rem 'Assistant', sans-serif; color: var(--muted); }
+.cf-trip { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.cf-stop { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 12px; border: 0; border-radius: 16px; background: var(--bg2, #F6F1E7); font: inherit; color: inherit; cursor: pointer; }
+.cf-stop b { font: 600 1.05rem 'Fredoka', 'Assistant', sans-serif; flex: 1; } .cf-stop small { color: var(--muted); }
+.cf-num { width: 26px; height: 26px; border-radius: 50%; background: #C0603A; color: #fff; display: grid; place-items: center; font: 700 .85rem 'Fredoka', sans-serif; flex: none; }
+.cf-leg { margin: 0 0 6px 0; border: 1.5px dashed #C0603A66; border-radius: 16px; background: var(--panel); }
+.cf-leg summary { list-style: none; display: flex; gap: 8px; align-items: center; padding: 10px 12px; cursor: pointer; font-size: .92rem; min-height: 44px; }
+.cf-leg summary::-webkit-details-marker { display: none; } .cf-leg summary i { margin-inline-start: auto; color: #C0603A; font-style: normal; }
+.cf-leg[open] summary i { transform: rotate(180deg); }
+.cf-leg ul { list-style: none; margin: 0; padding: 0 12px 8px; display: grid; gap: 2px; }
+.cf-leg li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.cf-leg li small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.cf-leg li a { align-self: center; background: #4E6A50; color: #fff !important; text-decoration: none; padding: 7px 12px; border-radius: 99px; font-weight: 700; font-size: .82rem; white-space: nowrap; }
+.cf-leg li.cf-all { grid-template-columns: 1fr; } .cf-leg li.cf-all a { background: none; color: #4E6A50 !important; padding: 4px 0; text-decoration: underline; justify-self: start; }
+.cf-worth { margin: 0; padding: 8px 12px 12px; font-size: .86rem; color: #4E6A50; font-weight: 600; }
