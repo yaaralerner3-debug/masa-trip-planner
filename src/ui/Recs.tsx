@@ -6,6 +6,7 @@ import type { Store } from '../store';
 import { newId } from '../store';
 import { DEST, INTEREST_EMOJI, INTEREST_HE, flagEmoji } from '../data';
 import { EVENT_TYPE_HE, type EventType } from '../data/events';
+import { EVENT_PHOTOS } from '../data/eventPhotos';
 import { REC_KIND_EMOJI, REC_KIND_HE, allRecs, eventsBetween, filterRecs, routeIds, tripWindow, type Rec, type RecKind } from '../engine/recs';
 import { directions, fmtKm } from '../services/nearby';
 import { km } from '../engine/trip';
@@ -202,16 +203,19 @@ function Events({ store, plan, onOpen }: { store: Store; plan: Plan | null; onOp
         {hits.map((h) => {
           const head = h.month !== lastMonth ? (lastMonth = h.month, <li key={'m' + h.ev.id} className="ev-month">{MONTH_HE[h.month - 1]}</li>) : null;
           const place = h.ev.place ? DEST[h.ev.place] : null;
+          const photo = EVENT_PHOTOS[h.ev.id.split(':')[0]];
           const when = h.certainty === 'fixed' ? (h.from === h.to ? dHe(h.from!) : `${dHe(h.from!)}–${dHe(h.to!)}`) : h.certainty === 'calc' ? `בערך ${dHe(h.from!)}` : `${h.ev.months.map((m) => MONTH_HE[m - 1]).join(' / ')}`;
           return [head, (
             <li key={h.ev.id} className={'ev' + (h.onRoute ? ' on-route' : '')}>
               <div className="ev-date"><b>{h.from ? +h.from.slice(8, 10) : '?'}</b><small>{h.from ? MONTH_HE[+h.from.slice(5, 7) - 1].slice(0, 3) : 'לבדוק'}</small></div>
+              {photo && <a className="ev-photo" href={photo.page} target="_blank" rel="noopener" aria-label={`תמונה של ${h.ev.he} בוויקישיתוף`}><img src={photo.url} alt={h.ev.he} loading="lazy" decoding="async" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} /></a>}
               <div className="ev-main">
                 <b>{h.ev.he}</b>
                 <div className="rec-meta">{flagEmoji(h.ev.country)} {place?.he ?? DEST[h.ev.country]?.he} · {EVENT_TYPE_HE[h.ev.type]}{h.onRoute && ' · 🧭 במסלול'}</div>
                 <div className={'ev-when c-' + h.certainty}>{when} · {h.certainty === 'fixed' ? 'תאריך קבוע כל שנה' : h.certainty === 'calc' ? 'מחושב לפי הירח, יכול לזוז ביום' : 'התאריך המדויק משתנה כל שנה, לבדוק'}</div>
                 <p className="rec-note">{h.ev.what}</p>
                 {h.ev.impact && <p className="rec-note ev-impact">💡 {h.ev.impact}</p>}
+                {photo && <a className="ev-credit" href={photo.page} target="_blank" rel="noopener">צילום: {photo.author} · {photo.license}</a>}
                 <div className="near-links">
                   <a href={google(`${h.ev.search} ${h.from?.slice(0, 4) ?? from.slice(0, 4)}`)} target="_blank" rel="noopener">לבדוק תאריכים ↗</a>
                   {place && <button type="button" className="linkish" onClick={() => onOpen(place.id)}>על המקום</button>}

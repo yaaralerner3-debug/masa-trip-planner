@@ -10,7 +10,8 @@ import { Clips } from './ui/Clips';
 import { Chat } from './ui/Chat';
 import { Duo, type DuoName } from './ui/DuoIcons';
 import { CinemaHero, HeroArt, Logo, NatureHero } from './ui/Art';
-import { useSkin, SKINS, SKIN_HE } from './ui/skin';
+import { useSkin, SKINS, SKIN_HE, SKIN_ICON } from './ui/skin';
+import { installFx } from './ui/fx';
 import { DEST } from './data';
 import { Explore } from './ui/Explore';
 import { Nearby } from './ui/Nearby';
@@ -100,6 +101,7 @@ export function App() {
   // pushState (not replaceState) so the phone/browser back button walks back through tabs and countries
   useEffect(() => { const h = '#' + tab + (tab === 'explore' && country ? '/' + country : ''); if (location.hash !== h) history.pushState(null, '', h); }, [tab, country]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab, country, s.profile.onboarded]);
+  useEffect(() => installFx(), []);
   useEffect(() => { const h = () => { const [t, c] = fromHash(); setTab(t); setCountry(c); }; window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -155,7 +157,7 @@ export function App() {
         <button className="skin-btn" onClick={() => setTab('profile')} aria-label="הגדרות הטיול ושותפים" title="הגדרות הטיול ושותפים">👤</button>
         {(() => { const next = SKINS[(SKINS.indexOf(skin) + 1) % SKINS.length]; return (
           <button className="skin-btn" onClick={() => setSkin(next)} aria-label={`מעבר לעיצוב ${SKIN_HE[next]}`} title={`מעבר לעיצוב ${SKIN_HE[next]}`}>
-            {skin === 'bloom' ? '🌼' : skin === 'nature' ? '🌿' : skin === 'cinema' ? '☾' : '☀'}
+            {SKIN_ICON[skin]}
           </button>); })()}
       </header>
       {!(tab === 'explore' && country) && <div className={`greet wrap g-${tab}`}>

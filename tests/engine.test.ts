@@ -260,3 +260,17 @@ describe('recommendations and events', () => {
     expect(searchPlaces('x')).toEqual([]);
   });
 });
+
+import { EVENT_PHOTOS } from '../src/data/eventPhotos';
+import { MOON_EVENTS } from '../src/data/events';
+describe('event photos', () => {
+  it('every event has a real Commons photo with credit', () => {
+    for (const e of [...EVENTS, ...MOON_EVENTS]) {
+      const p = EVENT_PHOTOS[e.id];
+      expect(p, e.id).toBeTruthy();
+      expect(p.url).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+      expect(p.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(p.author.length).toBeGreaterThan(1); expect(p.license.length).toBeGreaterThan(1);
+    }
+  });
+});

@@ -1,3 +1,4 @@
+import { SkinPicker } from './SkinPicker';
 import { useRef, useState } from 'react';
 import type { Comfort, Interest, Pace, Party } from '../types';
 import type { Store } from '../store';
@@ -97,6 +98,7 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
         </div>
       </fieldset>
 
+      <SkinPicker />
       {cloud && <CloudBox cloud={cloud} />}
       <ShareBox store={store} />
       <fieldset className="data">

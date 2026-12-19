@@ -46,6 +46,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
     { icon: '👥', label: 'שותפים', sub: cloud.tripId ? `${cloud.members.length} בטיול` : undefined, act: () => go('profile') },
     { icon: '🎬', label: 'סרטונים', act: () => go('clips') },
     { icon: '💬', label: 'לשאול את העוזר', act: () => chat('') },
+    { icon: '🎨', label: 'עיצוב', sub: 'פרחוני או טכני', act: () => go('profile') },
   ];
 
   return (
