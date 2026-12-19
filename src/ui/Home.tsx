@@ -8,9 +8,10 @@ import type { Cloud } from './Cloud';
 import { Ring, type TripTab } from './Trip';
 import type { RecsTab } from './Recs';
 import { searchPlaces } from '../engine/recs';
+import { KINDS, upcoming } from '../engine/reminders';
 import { KIND_HE } from '../data';
 
-export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs', sub?: TripTab | RecsTab) => void;
+export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind', sub?: TripTab | RecsTab) => void;
 const heDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short' });
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'עכשיו' : m < 60 ? `לפני ${m} דק'` : m < 1440 ? `לפני ${Math.round(m / 60)} שע'` : `לפני ${Math.round(m / 1440)} ימים`; };
 
@@ -24,6 +25,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
   const [wx, setWx] = useState<DayForecast[] | null>(null);
   useEffect(() => { setWx(null); if (!here) return; let on = true; forecast(here.lat, here.lng).then((f) => on && setWx(f)); return () => { on = false; }; }, [here]);
   const [q, setQ] = useState('');
+  const nextRem = useMemo(() => upcoming(s.reminders, new Date(), plan, 60)[0], [s.reminders, plan]);
   const hits = useMemo(() => searchPlaces(q), [q]);
   const chat = (q: string) => window.dispatchEvent(new CustomEvent('masa-chat', { detail: q }));
   const others = cloud.members.filter((m) => m.uid !== cloud.user?.uid && m.loc);
@@ -33,6 +35,8 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
     { icon: '🛏️', label: 'איפה ישנים', act: () => go('trip', 'bookings') },
     { icon: '✈️', label: 'טיסות והזמנות', act: () => go('trip', 'bookings') },
     { icon: '🚌', label: 'איך מגיעים', sub: next?.he, act: () => go('route') },
+    { icon: '⏰', label: 'תזכורות', sub: nextRem ? `${KINDS[nextRem.r.kind].emoji} ${nextRem.occ.key.slice(5, 10).split('-').reverse().join('.')}` : 'ימי הולדת, פרחים…', act: () => go('remind') },
+    { icon: '🎲', label: 'אמת או חובה', sub: 'אתגר של היום', act: () => window.dispatchEvent(new Event('masa-tod')) },
     { icon: '💡', label: 'המלצות לפי אזור', sub: 'בערים של המסלול', act: () => go('recs', 'recs') },
     { icon: '🎉', label: 'חגים ואירועים', sub: 'בתאריכים שלכם', act: () => go('recs', 'events') },
     { icon: '📍', label: 'מה יש סביבי', sub: 'אוכל, כספומט, מכבסה…', act: () => go('near') },
@@ -52,7 +56,10 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
   return (
     <section className="home">
       <div className="home-search">
+        <div className="hs-row">
         <input id="home-q" type="search" placeholder="🔎 לאן? מדינה, עיר או מקום" value={q} onChange={(e) => setQ(e.target.value)} aria-label="חיפוש יעד" />
+        <button type="button" className="hh-tod" id="home-tod" onClick={() => window.dispatchEvent(new Event('masa-tod'))} aria-label="אמת או חובה" title="אמת או חובה"><span aria-hidden>🎲</span></button>
+        </div>
         {hits.length > 0 && (
           <ul className="hs-list">
             {hits.map((d) => <li key={d.id}><button type="button" onClick={() => { setQ(''); onOpen(d.id); }}>{flagEmoji(d.country)} <b>{d.he}</b> <small>{KIND_HE[d.kind]}{d.kind !== 'country' ? ` · ${DEST[d.country]?.he ?? ''}` : ''}</small></button></li>)}

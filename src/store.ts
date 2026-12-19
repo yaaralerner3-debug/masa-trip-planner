@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AppState, Choice, Clip, Lock, LegLock, Profile, Review, TripItem } from './types';
+import type { AppState, Choice, Clip, JournalEntry, Lock, LegLock, Profile, Reminder, Review, TripItem } from './types';
 import { DEST } from './data';
 
 const KEY = 'trip-planner-state-v1';
@@ -12,7 +12,7 @@ export const DEFAULT_PROFILE: Profile = {
 
 export const EMPTY: AppState = {
   profile: DEFAULT_PROFILE, choices: {}, history: [], activities: {}, locks: {}, legLocks: {}, notes: {}, selectedPlan: 0, clips: [],
-  me: { id: '', name: '' }, reviews: [], friends: {}, items: [],
+  me: { id: '', name: '' }, reviews: [], friends: {}, items: [], reminders: [], journal: [],
 };
 
 function load(): AppState {
@@ -87,8 +87,12 @@ export function useAppState() {
   const apply = useCallback((fn: (st: AppState) => AppState) => set(fn), []);
   const putItem = useCallback((it: TripItem) => set((st) => ({ ...st, items: [...st.items.filter((x) => x.id !== it.id), { ...it, updatedAt: Date.now() }] })), []);
   const removeItem = useCallback((id: string) => set((st) => ({ ...st, items: st.items.map((x) => (x.id === id ? { ...x, deleted: true, updatedAt: Date.now() } : x)) })), []);
+  const putReminder = useCallback((r: Reminder) => set((st) => ({ ...st, reminders: [...st.reminders.filter((x) => x.id !== r.id), r] })), []);
+  const removeReminder = useCallback((id: string) => set((st) => ({ ...st, reminders: st.reminders.filter((x) => x.id !== id) })), []);
+  const addJournal = useCallback((e: JournalEntry) => set((st) => ({ ...st, journal: [e, ...st.journal.filter((x) => x.id !== e.id)] })), []);
+  const removeJournal = useCallback((id: string) => set((st) => ({ ...st, journal: st.journal.filter((x) => x.id !== id) })), []);
   const reset = useCallback(() => set((st) => ({ ...EMPTY, me: st.me })), []);
 
-  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply, putItem, removeItem };
+  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply, putItem, removeItem, putReminder, removeReminder, addJournal, removeJournal };
 }
 export type Store = ReturnType<typeof useAppState>;

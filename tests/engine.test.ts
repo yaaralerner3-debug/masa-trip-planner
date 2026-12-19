@@ -274,3 +274,55 @@ describe('event photos', () => {
     }
   });
 });
+
+import { occurrences, dueNow, upcoming, remindersICS, localKey } from '../src/engine/reminders';
+import { pick, dareOptions } from '../src/engine/tod';
+import { TRUTHS, DARES } from '../src/data/truthDare';
+import type { Reminder } from '../src/types';
+describe('reminders', () => {
+  const R = (x: Partial<Reminder>): Reminder => ({ id: 'r', kind: 'custom', title: 't', repeat: 'once', date: '2027-02-01', time: '12:00', on: true, createdAt: 0, ...x });
+  it('daily, weekly, monthly, yearly with lead days', () => {
+    expect(occurrences(R({ repeat: 'daily' }), '2027-02-03T00:00', '2027-02-05T23:59', null).map((o) => o.key)).toEqual(['2027-02-03T12:00', '2027-02-04T12:00', '2027-02-05T12:00']);
+    // 1 Feb 2027 is a Monday; weekly on Friday (5)
+    expect(occurrences(R({ repeat: 'weekly', weekdays: [5] }), '2027-02-01T00:00', '2027-02-14T23:59', null).map((o) => o.key)).toEqual(['2027-02-05T12:00', '2027-02-12T12:00']);
+    expect(occurrences(R({ repeat: 'monthly', date: '2027-01-31' }), '2027-02-01T00:00', '2027-03-31T23:59', null).map((o) => o.key)).toEqual(['2027-02-28T12:00', '2027-03-31T12:00']);
+    const b = occurrences(R({ kind: 'birthday', repeat: 'yearly', date: '1965-03-10', time: '09:00', leadDays: 3 }), '2027-03-01T00:00', '2027-03-31T23:59', null);
+    expect(b).toEqual([{ key: '2027-03-07T09:00', lead: 3 }, { key: '2027-03-10T09:00' }]);
+  });
+  it('before leaving each stop follows the plan', () => {
+    const plan = { stops: [{ id: 'a', arrive: '2027-02-01', leave: '2027-02-05' }, { id: 'b', arrive: '2027-02-05', leave: '2027-02-09' }, { id: 'c', arrive: '2027-02-09', leave: '2027-02-12' }] } as never;
+    expect(occurrences(R({ repeat: 'beforeLeave', time: '17:00' }), '2027-01-01T00:00', '2027-12-31T00:00', plan).map((o) => o.key)).toEqual(['2027-02-04T17:00', '2027-02-08T17:00']);
+  });
+  it('due now: latest missed occurrence, respects done, snooze and off', () => {
+    const now = new Date(2027, 1, 3, 12, 30);
+    const r = R({ repeat: 'daily' });
+    expect(dueNow([r], now, null)[0].occ.key).toBe('2027-02-03T12:00');
+    expect(dueNow([{ ...r, doneUntil: '2027-02-03T12:00' }], now, null)).toEqual([]);
+    expect(dueNow([{ ...r, snoozeUntil: now.getTime() + 1000 }], now, null)).toEqual([]);
+    expect(dueNow([{ ...r, on: false }], now, null)).toEqual([]);
+    expect(dueNow([R({ date: '2027-02-04' })], now, null)).toEqual([]);
+    expect(upcoming([R({ date: '2027-02-04' })], now, null)[0].occ.key).toBe('2027-02-04T12:00');
+    expect(localKey(now)).toBe('2027-02-03T12:30');
+  });
+  it('calendar file: repeating events with alarms, floating time', () => {
+    const ics = remindersICS([R({ kind: 'birthday', repeat: 'yearly', date: '1965-03-10', time: '09:00', leadDays: 3, title: 'יום הולדת, אמא' }), R({ id: 'w', repeat: 'weekly', weekdays: [5] }), R({ id: 'x', on: false })], null);
+    expect(ics).toContain('RRULE:FREQ=YEARLY'); expect(ics).toContain('TRIGGER:-P3D'); expect(ics).toContain('DTSTART:19650310T090000');
+    expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=FR'); expect(ics).toContain('DTSTART:20270205T120000');
+    expect(ics).toContain('יום הולדת\\, אמא');
+    expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBe(2);
+  });
+});
+describe('truth or dare', () => {
+  it('same pick all day, "another" changes it, place and language filled', () => {
+    const bkk = DEST['bangkok'];
+    const a = pick('dare', '2027-02-03', 0, bkk, false);
+    expect(pick('dare', '2027-02-03', 0, bkk, false)).toBe(a);
+    expect(pick('dare', '2027-02-03', 1, bkk, false)).not.toBe(a);
+    for (let n = 0; n < 40; n++) { const t = pick('dare', '2027-02-03', n, bkk, false); expect(t).not.toMatch(/\{|\}/); }
+    expect(DARES.some((d) => d.text.includes('{lang}'))).toBe(true);
+    expect(dareOptions(bkk, false).some((t) => t.includes('ארוחה לבד'))).toBe(false);
+    expect(dareOptions(bkk, true).some((t) => t.includes('ארוחה לבד'))).toBe(true);
+    expect(dareOptions(DEST['koh-phangan'], false).some((t) => t.includes('בים'))).toBe(true);
+    expect(TRUTHS.length).toBeGreaterThan(20);
+  });
+});

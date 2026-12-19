@@ -112,6 +112,38 @@ export interface AppState {
   reviews: Review[];
   friends: Record<string, { name: string; choices: Record<string, Choice>; at: number }>;
   items: TripItem[];                          // shared trip log: bookings, schedule, expenses, documents
+  reminders: Reminder[];                      // personal, this device only (not synced)
+  journal: JournalEntry[];                    // personal, this device only (not synced)
+}
+
+export type ReminderKind = 'facetime' | 'call' | 'letter' | 'flowers' | 'birthday' | 'gifts' | 'laundry' | 'gear' | 'visa' | 'booking' | 'backup' | 'tod' | 'custom';
+export type Repeat = 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'beforeLeave';
+export interface Reminder {
+  id: string;
+  kind: ReminderKind;
+  title: string;
+  note?: string;
+  repeat: Repeat;
+  date: string;          // YYYY-MM-DD: the date (once), the first date (daily/weekly/monthly), the birthday (yearly)
+  time: string;          // HH:MM, phone's local time (abroad = local time there)
+  weekdays?: number[];   // weekly: 0 = Sunday … 6 = Saturday
+  leadDays?: number;     // yearly (birthdays): also remind this many days before
+  person?: string;       // birthdays
+  on: boolean;
+  doneUntil?: string;    // 'YYYY-MM-DDTHH:MM' of the last occurrence marked done
+  snoozeUntil?: number;  // epoch ms
+  createdAt: number;
+}
+
+export interface JournalEntry {
+  id: string;
+  at: number;
+  date: string;          // YYYY-MM-DD
+  type: 'truth' | 'dare' | 'note';
+  prompt?: string;       // the question / challenge
+  text: string;          // what you wrote
+  place?: string;        // destination id
+  done?: boolean;        // dare completed
 }
 
 /** One entry in the shared trip log. Merged between partners by id, newest updatedAt wins; deleted = tombstone. */

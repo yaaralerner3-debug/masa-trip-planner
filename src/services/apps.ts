@@ -41,7 +41,7 @@ export const TRAVEL_APPS: TravelApp[] = [
 // Grab's markets as known to us; availability changes, so the UI says to check in the app.
 const GRAB = new Set(['singapore', 'malaysia', 'indonesia', 'thailand', 'vietnam', 'philippines', 'cambodia']);
 
-const LANG: Record<string, [string, string]> = {
+export const LANG: Record<string, [string, string]> = {
   thailand: ['th', 'תאית'], laos: ['lo', 'לאית'], vietnam: ['vi', 'וייטנאמית'], cambodia: ['km', 'חמרית'],
   philippines: ['tl', 'פיליפינית'], indonesia: ['id', 'אינדונזית'], malaysia: ['ms', 'מלאית'],
   japan: ['ja', 'יפנית'], 'south-korea': ['ko', 'קוריאנית'], taiwan: ['zh-TW', 'סינית מסורתית'], china: ['zh-CN', 'סינית'],

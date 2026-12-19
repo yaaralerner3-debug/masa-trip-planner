@@ -16,6 +16,8 @@ import { DEST } from './data';
 import { Explore } from './ui/Explore';
 import { Nearby } from './ui/Nearby';
 import { Recs, type RecsTab } from './ui/Recs';
+import { Reminders, DueBanner } from './ui/Reminders';
+import { TruthOrDare } from './ui/TruthOrDare';
 import { Tools } from './ui/Tools';
 import { Home } from './ui/Home';
 import { TripLog, type TripTab } from './ui/Trip';
@@ -23,13 +25,14 @@ import { useCloud } from './ui/Cloud';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
-type Tab = 'home' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
+type Tab = 'home' | 'remind' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
 const TABS: [Tab, string, string, DuoName][] = [
   ['home', 'היום שלי', 'בית', 'sun'],
   ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
   ['route', 'המסלול', 'מסלול', 'route'],
   ['picks', 'הבחירות והמפה', 'מפה', 'map'],
   ['trip', 'המסע שלי', 'המסע שלי', 'calendar'],
+  ['remind', 'תזכורות', 'תזכורות', 'calendar'],
   ['recs', 'המלצות ואירועים', 'המלצות', 'compass'],
   ['near', 'מה יש סביבי', 'סביבי', 'map'],
   ['clips', 'סרטוני השראה', 'סרטונים', 'clips'],
@@ -48,6 +51,7 @@ const FEATURES = [
 ] as const;
 const SUB: Record<Tab, string> = {
   home: 'מה קורה בטיול עכשיו, ומה הדבר הבא',
+  remind: 'ימי הולדת, פרחים, שיחות הביתה, כביסה ועוד: בזמן המקומי, גם ביומן של הטלפון',
   recs: 'מה שווה לעשות לאורך המסלול, ממה להיזהר, ומה קורה בתאריכים שלכם',
   near: 'אוכל, כספומטים, מכבסות, בתי מרקחת ועוד סביבכם: נתונים אמיתיים מ־OpenStreetMap',
   trip: 'הזמנות, לו"ז, הוצאות ומסמכים: משותף לכל הקבוצה',
@@ -68,13 +72,15 @@ export function App() {
   const { s } = store;
   const fromHash = (): [Tab, string | null] => {
     const [t, c] = location.hash.slice(1).split('/');
-    return [(['home', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
+    return [(['home', 'remind', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
   };
   const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('join') ? 'profile' : fromHash()[0]));
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
   const [detail, setDetail] = useState<string | null>(null);
   const [tripSub, setTripSub] = useState<TripTab>('bookings');
   const [recsSub, setRecsSub] = useState<RecsTab>('recs');
+  const [tod, setTod] = useState(false);
+  useEffect(() => { const h = () => setTod(true); window.addEventListener('masa-tod', h); return () => window.removeEventListener('masa-tod', h); }, []);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [busy, setBusy] = useState(false);
   const worker = useRef<Worker | null>(null);
@@ -174,6 +180,8 @@ export function App() {
         )}
       </div>}
       {skin === 'bloom' && <div className="garden" aria-hidden><Tulip size={70} className="g1" /><Daisy size={44} className="g2" /><Tulip size={52} className="g3" color="var(--fl-d)" /><Daisy size={30} className="g4" petal="var(--fl-c)" /></div>}
+      <DueBanner store={store} plan={plan} onTod={() => setTod(true)} />
+      {tod && <TruthOrDare store={store} plan={plan} onClose={() => setTod(false)} />}
       <main className="wrap main">
         {(tab === 'explore' || tab === 'discover') && !country && (
           <div className="seg top-seg" role="tablist" aria-label="איך לגלות">
@@ -188,6 +196,7 @@ export function App() {
         {tab === 'clips' && <Clips store={store} plan={plan} onOpen={setDetail} />}
         {tab === 'home' && <Home store={store} plan={plan} cloud={cloud} onOpen={setDetail} go={(t, sub) => { if (sub === 'recs' || sub === 'events') setRecsSub(sub); else if (sub) setTripSub(sub); setTab(t); if (t === 'explore') setCountry(null); }} />}
         {tab === 'trip' && <TripLog store={store} plan={plan} people={cloud.members.filter((m) => m.uid !== cloud.user?.uid).map((m) => m.name)} sub={tripSub} setSub={setTripSub} />}
+        {tab === 'remind' && <Reminders store={store} plan={plan} />}
         {tab === 'recs' && <Recs store={store} plan={plan} onOpen={setDetail} sub={recsSub} setSub={setRecsSub} />}
         {tab === 'near' && <Nearby store={store} plan={plan} cloud={cloud} />}
         {tab === 'tools' && <Tools />}
