@@ -78,7 +78,7 @@ export async function fetchLayers(layers: LayerId[], b: BBox, signal?: AbortSign
   let last: unknown = new Error('failed');
   for (const url of ENDPOINTS) {
     try {
-      const r = await fetch(url, { method: 'POST', body, signal });
+      const r = await fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal });
       if (!r.ok) { last = new Error(r.status === 429 || r.status === 504 ? 'busy' : 'http ' + r.status); continue; }
       return parseLayers(await r.json(), layers);
     } catch (e) {

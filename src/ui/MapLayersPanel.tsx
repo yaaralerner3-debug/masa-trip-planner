@@ -20,7 +20,7 @@ export function MapLayersPanel({ map, s, onOpen, start }: { map: L.Map | null; s
   const [warn, setWarn] = useState(false);
   const [open, setOpen] = useState(false);
   const [places, setPlaces] = useState<MapPlace[]>([]);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'zoom' | 'busy' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'zoom' | 'busy' | 'error' | 'geo'>('idle');
   const [view, setView] = useState(0); // bumps on every moveend so the list follows the map
   const group = useRef<L.LayerGroup | null>(null);
   const markers = useRef(new Map<string, L.Marker>());
@@ -105,10 +105,10 @@ export function MapLayersPanel({ map, s, onOpen, start }: { map: L.Map | null; s
   };
   const here = () => {
     if (!map || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((p) => { map.setView([p.coords.latitude, p.coords.longitude], 16); setSat(true); if (!on.length) setOn(['hostel', 'hotel']); }, () => setStatus('error'), { enableHighAccuracy: true, timeout: 12000 });
+    navigator.geolocation.getCurrentPosition((p) => { map.setView([p.coords.latitude, p.coords.longitude], 16); setSat(true); if (!on.length) setOn(['hostel', 'hotel']); }, () => setStatus('geo'), { enableHighAccuracy: true, timeout: 12000 });
   };
   const jump = (r: Row) => { map?.setView([r.lat, r.lng], Math.max(map.getZoom(), 17)); setTimeout(() => markers.current.get(r.id)?.openPopup(), 250); };
-  const msg = status === 'zoom' ? 'קרבו את המפה (עד רמת שכונה) כדי לראות מקומות' : status === 'loading' ? 'טוען מקומות…' : status === 'busy' ? 'השרת של OpenStreetMap עמוס כרגע. נסו שוב עוד רגע' : status === 'error' ? 'לא הצלחתי לטעון. בדקו חיבור או אישור מיקום' : '';
+  const msg = status === 'zoom' ? 'קרבו את המפה (עד רמת שכונה) כדי לראות מקומות' : status === 'loading' ? 'טוען מקומות…' : status === 'busy' ? 'השרת של OpenStreetMap עמוס כרגע. נסו שוב עוד רגע' : status === 'error' ? 'לא הצלחתי לטעון מקומות. בדקו חיבור ונסו שוב עוד רגע' : status === 'geo' ? 'אין אישור מיקום. אפשר לאשר בהגדרות הדפדפן או להזיז את המפה ידנית' : '';
 
   return (
     <div className="lay">
