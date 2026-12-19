@@ -117,6 +117,25 @@ export interface AppState {
   gear: GearItem[];                           // personal packing list, this device only
   sos: SosInfo;                               // emergency card + backpack tag, this device only (never synced)
   myPlaces: MyPlace[];                        // the traveller's own saved places (imported list), this device only
+  persona?: Persona;                          // "getting to know you" questionnaire, this device only (never synced)
+}
+
+export type Fear = 'heights' | 'water' | 'flying' | 'crowds' | 'animals' | 'dark';
+/** Answers to the personality questionnaire. Every field is optional: any question can be skipped. */
+export interface Persona {
+  ratings: Partial<Record<Interest, number>>; // 0–5 how much you want this
+  fitness?: number;                           // 0–5
+  swim?: 'no' | 'basic' | 'strong';
+  licenses?: ('car' | 'moto' | 'dive')[];
+  fears?: Fear[];
+  social?: 'quiet' | 'mix' | 'party';
+  maxLeg?: number;                            // hours you are willing to sit on one bus/train
+  surf?: 'never' | 'tried' | 'surfer';
+  moto?: 'ride' | 'passenger' | 'no';
+  step: number;                               // where to continue from
+  skipped: string[];                          // question ids skipped
+  done: boolean;
+  at?: number;
 }
 
 export type MyPlaceType = 'sight' | 'nature' | 'cafe' | 'food' | 'shop' | 'stay' | 'other';

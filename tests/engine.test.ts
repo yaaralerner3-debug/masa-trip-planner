@@ -498,3 +498,32 @@ describe('lookup links', () => {
     expect(lookupLinks({ name: 'Wat', lat: 1, lng: 2, layer: 'chabad' })).toHaveLength(1);
   });
 });
+
+describe('personality questionnaire', () => {
+  it('ratings move the ranking: a 5 pulls a beach place up, a 0 pushes it down', async () => {
+    const { rankDeck } = await import('../src/engine/discover');
+    const beaches = PLACES.filter((d) => d.interests.includes('beach') && !d.interests.includes('trekking'));
+    const treks = PLACES.filter((d) => d.interests.includes('trekking') && !d.interests.includes('beach'));
+    const pool = [...beaches.slice(0, 5), ...treks.slice(0, 5)];
+    const pos = (s: AppState) => { const r = rankDeck(s, pool); return beaches.slice(0, 5).reduce((a, d) => a + r.indexOf(d), 0); };
+    const love = st({ persona: { ratings: { beach: 5, trekking: 0 }, step: 0, skipped: [], done: true } });
+    const hate = st({ persona: { ratings: { beach: 0, trekking: 5 }, step: 0, skipped: [], done: true } });
+    expect(pos(love)).toBeLessThan(pos(hate));
+  });
+  it('without a questionnaire the ranking is unchanged', async () => {
+    const { rankDeck } = await import('../src/engine/discover');
+    const { interestWeight } = await import('../src/engine/persona');
+    const s = st();
+    expect(interestWeight(s, s.profile.interests[0])).toBe(1.2);
+    expect(rankDeck(s).length).toBe(ALL.length);
+  });
+  it('notes come only from real fields', async () => {
+    const { personaNotes, lovedInterests } = await import('../src/engine/persona');
+    const diving = PLACES.find((d) => d.interests.includes('diving'))!;
+    const notes = personaNotes(diving, { ratings: { diving: 5 }, swim: 'no', step: 0, skipped: [], done: true });
+    expect(notes.some((n) => n.tone === 'warn')).toBe(true);
+    expect(notes.some((n) => n.tone === 'ok')).toBe(true);
+    expect(personaNotes(diving, undefined)).toEqual([]);
+    expect(lovedInterests({ ratings: { surf: 4, food: 3, city: 5 }, step: 0, skipped: [], done: false }).sort()).toEqual(['city', 'surf']);
+  });
+});

@@ -25,12 +25,13 @@ import { MyPlaces } from './ui/MyPlaces';
 import { Sos } from './ui/Sos';
 import { Tools } from './ui/Tools';
 import { Home } from './ui/Home';
+import { PersonaQuiz } from './ui/Persona';
 import { TripLog, type TripTab } from './ui/Trip';
 import { useCloud } from './ui/Cloud';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
-type Tab = 'home' | 'mine' | 'journal' | 'gear' | 'sos' | 'remind' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
+type Tab = 'home' | 'mine' | 'journal' | 'gear' | 'sos' | 'remind' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile' | 'persona';
 const TABS: [Tab, string, string, DuoName][] = [
   ['home', 'היום שלי', 'בית', 'sun'],
   ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
@@ -47,6 +48,7 @@ const TABS: [Tab, string, string, DuoName][] = [
   ['clips', 'סרטוני השראה', 'סרטונים', 'clips'],
   ['tools', 'כלים לטיול', 'כלים', 'wallet'],
   ['profile', 'הטיול שלי', 'הטיול', 'backpack'],
+  ['persona', 'להכיר אתכם', 'שאלון', 'people'],
 ];
 /** Opening screen shared by every skin (the older per-skin heroes are kept below). */
 const POND_OPENING = true;
@@ -77,6 +79,7 @@ const SUB: Record<Tab, string> = {
   clips: 'סרטונים מהרשת, מסומנים על המפה',
   tools: 'אפליקציות, קישורים ודברים שכדאי להכין',
   profile: 'תאריכים, תקציב, סגנון — ושיתוף עם החבר',
+  persona: 'כמה שאלות קצרות כדי שההמלצות יתאימו לכם',
 };
 
 export function App() {
@@ -87,7 +90,7 @@ export function App() {
   const { s } = store;
   const fromHash = (): [Tab, string | null] => {
     const [t, c] = location.hash.slice(1).split('/');
-    return [(['home', 'mine', 'journal', 'gear', 'sos', 'remind', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
+    return [(['home', 'mine', 'journal', 'gear', 'sos', 'remind', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile', 'persona'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
   };
   const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('join') ? 'profile' : fromHash()[0]));
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
@@ -200,7 +203,7 @@ export function App() {
             {SKIN_ICON[skin]}
           </button>); })()}
       </header>
-      {!(tab === 'explore' && country) && tab !== 'home' && <div className={`greet wrap g-${tab}`}>
+      {!(tab === 'explore' && country) && tab !== 'home' && tab !== 'persona' && <div className={`greet wrap g-${tab}`}>
         <div>
           <p className="hello">{hello} 👋 <span className="sec-n">{String(TABS.indexOf(cur) + 1).padStart(2, '0')}<small>/0{TABS.length}</small></span></p>
           {skin === 'bloom' ? <h2><Wobbly text={cur[1]} /></h2> : <h2><Duo name={cur[3]} size={30} /> {cur[1]}</h2>}
@@ -238,6 +241,7 @@ export function App() {
         {tab === 'recs' && <Recs store={store} plan={plan} onOpen={setDetail} sub={recsSub} setSub={setRecsSub} />}
         {tab === 'near' && <Nearby store={store} plan={plan} cloud={cloud} />}
         {tab === 'tools' && <Tools />}
+        {tab === 'persona' && <PersonaQuiz store={store} onExit={() => { setTab(store.s.persona?.done ? 'explore' : 'home'); setCountry(null); }} />}
         {tab === 'profile' && <ProfileForm store={store} cloud={cloud} />}
       </main>
       <nav className="bottom-nav" aria-label="ניווט">

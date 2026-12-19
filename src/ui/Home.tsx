@@ -13,8 +13,9 @@ import { KINDS, upcoming } from '../engine/reminders';
 import { KIND_HE } from '../data';
 import { COVER_PHOTOS } from '../data/covers';
 import { Line, type LineName } from './LineIcons';
+import { personaInvite } from './Persona';
 
-export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos' | 'journal' | 'mine', sub?: TripTab | RecsTab) => void;
+export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos' | 'journal' | 'mine' | 'persona', sub?: TripTab | RecsTab) => void;
 const heDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short' });
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'עכשיו' : m < 60 ? `לפני ${m} דק'` : m < 1440 ? `לפני ${Math.round(m / 60)} שע'` : `לפני ${Math.round(m / 1440)} ימים`; };
 
@@ -111,6 +112,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
   ];
   const nowIdx = steps.findIndex((x) => !x.done);
   const showPath = st.phase === 'before';
+  const invite = personaInvite(s.persona);
 
   // One photo: where you are or start, else the first country you picked.
   const coverId = here ? (here.kind === 'country' ? here.id : here.country) : countries[0]?.id ?? places[0]?.country ?? 'laos';
@@ -139,6 +141,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
     ['ביחד ובשבילי', [
       { icon: 'users', label: cloud.tripId ? `שותפים (${cloud.members.length})` : 'שותפים', act: () => go('profile') },
       { icon: 'heart', label: 'המקומות שלי', act: () => go('mine') },
+      { icon: 'user', label: 'להכיר אותי', act: () => go('persona') },
       { icon: 'video', label: 'סרטונים', act: () => go('clips') },
       { icon: 'chat', label: 'לשאול את העוזר', act: () => chat('') },
       { icon: 'globe', label: 'מדינות ומקומות', act: () => go('explore') },
@@ -206,6 +209,14 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
             })}
           </ol>
         </>
+      )}
+
+      {invite && (
+        <button type="button" className="h2-card h2-row h2-invite" style={at()} onClick={() => go('persona')}>
+          <span className="h2-ib t"><Line name="heart" /></span>
+          <span className="h2-st"><b>{invite.title}</b><small>{invite.sub}</small></span>
+          <Line name="chev" size={18} />
+        </button>
       )}
 
       {st.phase === 'during' && next && (

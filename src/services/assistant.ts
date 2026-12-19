@@ -3,6 +3,7 @@ import type { AppState, Choice, Destination, Plan } from '../types';
 import { ALL, DEST, KIND_HE, INTEREST_HE, REGION_HE } from '../data';
 import { money } from '../engine/geo';
 import { flowCheck } from '../engine/flow';
+import { personaLine } from '../engine/persona';
 
 /**
  * AI travel assistant ("מסעי") — Claude via the official SDK.
@@ -257,6 +258,7 @@ function contextBlock(s: AppState, plans: Plan[]): string {
     `היום: ${new Date().toISOString().slice(0, 10)}`,
     `המשתמש: ${s.me?.name || 'לא ידוע'}${Object.values(s.friends).length ? ` · חברים מחוברים: ${Object.values(s.friends).map((f) => f.name).join(', ')}` : ''}`,
     `פרופיל: יציאה ${p.startDate}, ${p.tripDays} ימים, תקציב ${money(p.budget)} לאדם, מ-${p.home.name}, הרכב ${p.party}, נוחות ${p.comfort}, קצב ${p.pace}, תחומי עניין: ${p.interests.map((x) => INTEREST_HE[x]).join(', ') || '—'}`,
+    personaLine(s.persona),
     `חובה: ${by('must').join(', ') || '—'}`,
     `אהבתי: ${by('like').join(', ') || '—'}`,
     `אולי: ${by('maybe').join(', ') || '—'}`,
@@ -264,7 +266,7 @@ function contextBlock(s: AppState, plans: Plan[]): string {
     plan ? `מסלול נבחר: ${plan.name} — ${plan.stops.length} עצירות, ${plan.totalDays} ימים, ${money(plan.cost.total)}: ${plan.stops.map((x) => name(x.id)).join(' → ')}` : 'מסלול: עוד לא חושב',
     `ביקורות שלנו: ${s.reviews.length}`,
   ];
-  return `<app_state>\n${lines.join('\n')}\n</app_state>`;
+  return `<app_state>\n${lines.filter(Boolean).join('\n')}\n</app_state>`;
 }
 
 // ---------------------------------------------------------------- loop

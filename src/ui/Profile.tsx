@@ -66,6 +66,7 @@ export function ProfileForm({ store, onDone, cloud }: { store: Store; onDone?: (
             <button type="button" key={i} className={`chip toggle ${p.interests.includes(i) ? 'on' : ''}`} aria-pressed={p.interests.includes(i)} onClick={() => toggle(i)}>{INTEREST_EMOJI[i]} {INTEREST_HE[i]}</button>
           ))}
         </div>
+        <a className="pq-link-card" href="#persona">🌼 {s.persona?.done ? 'עדכון השאלון האישי' : 'שאלון קצר: כמה כל דבר מעניין אתכם, כושר, שחייה ועוד'} ←</a>
         <label className="full">אחר<input id="p-int-other" value={p.interestsOther ?? ''} onChange={(e) => setProfile({ interestsOther: e.target.value })} placeholder="למשל: יוגה, צילום לילה, פסטיבלים…" /></label>
       </fieldset>
       <fieldset>

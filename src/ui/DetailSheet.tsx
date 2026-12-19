@@ -8,6 +8,7 @@ import { articleImages, experienceImages, videos, youtubeSearch, type Media } fr
 import { heWikivoyage, reviewLinks, wikivoyage, mizrahnikLinks, type SourceBlock } from '../services/sources';
 import { defaultActs, selectedActs, stayDays } from '../engine/optimizer';
 import { seasonFitInWindow, windowMonths } from '../engine/discover';
+import { personaNotes } from '../engine/persona';
 import { money, monthName } from '../engine/geo';
 import { ClipEmbed, ClipQuickAdd } from './Clips';
 import { OurReviews, Photo, Lightbox, reviewsFor } from './OurReviews';
@@ -75,6 +76,12 @@ function Overview({ d, onOpen, store }: { d: Destination; onOpen: (id: string) =
   return (
     <section id="sec-ov">
       <p className="lead">{d.blurb}</p>
+      {(() => { const notes = personaNotes(d, store.s.persona); return notes.length > 0 && (
+        <div className="pq-notes" aria-label="בשבילכם">
+          <h4>בשבילכם</h4>
+          <ul>{notes.map((n) => <li key={n.text} className={n.tone}>{n.text}</li>)}</ul>
+        </div>
+      ); })()}
       <div className="chips">{d.vibe.map((v) => <span key={v} className="chip">{v}</span>)}</div>
       <div className="why-love">
         <h4>למה אוהבים את {d.he}</h4>

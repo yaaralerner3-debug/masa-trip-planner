@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AppState, Choice, Clip, GearItem, MyPlace, JournalEntry, SosInfo, Lock, LegLock, Profile, Reminder, Review, TripItem } from './types';
+import type { AppState, Choice, Clip, GearItem, MyPlace, Persona, JournalEntry, SosInfo, Lock, LegLock, Profile, Reminder, Review, TripItem } from './types';
 import { DEST } from './data';
 
 const KEY = 'trip-planner-state-v1';
@@ -93,9 +93,10 @@ export function useAppState() {
   const removeJournal = useCallback((id: string) => set((st) => ({ ...st, journal: st.journal.filter((x) => x.id !== id) })), []);
   const setGear = useCallback((fn: (g: GearItem[]) => GearItem[]) => set((st) => ({ ...st, gear: fn(st.gear) })), []);
   const setSos = useCallback((patch: Partial<SosInfo>) => set((st) => ({ ...st, sos: { ...st.sos, ...patch } })), []);
+  const setPersona = useCallback((patch: Partial<Persona>) => set((st) => ({ ...st, persona: { ratings: {}, step: 0, skipped: [], done: false, ...st.persona, ...patch, at: Date.now() } })), []);
   const setMyPlaces = useCallback((fn: (p: MyPlace[]) => MyPlace[]) => set((st) => ({ ...st, myPlaces: fn(st.myPlaces) })), []);
   const reset = useCallback(() => set((st) => ({ ...EMPTY, me: st.me })), []);
 
-  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply, putItem, removeItem, putReminder, removeReminder, addJournal, removeJournal, setGear, setSos, setMyPlaces };
+  return { s, choose, clearChoice, undo, setProfile, setActivities, setLock, setLegLock, addNote, removeNote, selectPlan, replace, reset, addClip, updateClip, removeClip, setMe, saveReview, deleteReview, apply, putItem, removeItem, putReminder, removeReminder, addJournal, removeJournal, setGear, setSos, setMyPlaces, setPersona };
 }
 export type Store = ReturnType<typeof useAppState>;
