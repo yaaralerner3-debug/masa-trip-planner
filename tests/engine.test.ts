@@ -464,3 +464,28 @@ describe('ready-made route: day by day energy', () => {
     expect(out.rows[1].days[0].date).toBe('2027-02-03');
   });
 });
+
+import { buildLayerQuery, classify, parseLayers } from '../src/services/mapLayers';
+describe('map layers (OpenStreetMap)', () => {
+  it('builds a bbox query for the chosen layers only', () => {
+    const q = buildLayerQuery(['hostel'], { south: 1, west: 2, north: 3, east: 4 });
+    expect(q).toContain('["tourism"="hostel"]');
+    expect(q).toContain('(1.00000,2.00000,3.00000,4.00000)');
+    expect(q).not.toContain('nightclub');
+  });
+  it('classifies tags into layers', () => {
+    expect(classify({ tourism: 'hostel' })).toEqual(['hostel']);
+    expect(classify({ name: 'Chabad House Pai', amenity: 'place_of_worship', religion: 'jewish' })).toContain('chabad');
+    expect(classify({ amenity: 'restaurant', cuisine: 'israeli;hummus' })).toContain('israeli');
+    expect(classify({ amenity: 'bar' })).toEqual([]);
+  });
+  it('drops unnamed places except trailheads, and uses the center of ways', () => {
+    const r = parseLayers({ elements: [
+      { type: 'node', id: 1, lat: 1, lon: 2, tags: { tourism: 'hostel' } },
+      { type: 'way', id: 2, center: { lat: 3, lon: 4 }, tags: { tourism: 'hostel', name: 'Nice Hostel' } },
+      { type: 'node', id: 3, lat: 5, lon: 6, tags: { highway: 'trailhead' } },
+    ] }, ['hostel', 'trek']);
+    expect(r.map((p) => p.name)).toEqual(['Nice Hostel', 'נקודת התחלה של מסלול']);
+    expect(r[0].lat).toBe(3);
+  });
+});

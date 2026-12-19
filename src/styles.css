@@ -1997,3 +1997,23 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 :root[data-skin="tech"] .hg { --hg-sage: #22d3ee; --hg-sage-l: #ffffff14; }
 :root[data-skin="tech"] .hg .wx-card { color: var(--ink); }
 :root[data-skin="tech"] .hg-garden { opacity: .25; }
+
+/* ===== Map layers ===== */
+.layer-wrap { position: relative; }
+.lay { position: absolute; inset: 0; pointer-events: none; z-index: 1100; }
+.lay > * { pointer-events: auto; }
+.lay-chips { position: absolute; top: 10px; inset-inline: 10px 56px; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.lay-chips::-webkit-scrollbar { display: none; }
+.lay-chip { flex: none; border: 0; border-radius: 99px; padding: 8px 13px; min-height: 40px; background: rgba(251,248,242,.95); color: #263427; font: 600 .86rem 'Assistant', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.22); cursor: pointer; white-space: nowrap; }
+.lay-chip.on { background: #4E6A50; color: #fff; }
+.lay-chip.warn.on { background: #C0603A; }
+.lay-note, .lay-status { position: absolute; inset-inline: 10px 56px; top: 62px; padding: 10px 14px; border-radius: 16px; background: rgba(251,248,242,.97); color: #263427; font-size: .88rem; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.lay-note + .lay-status { top: 150px; }
+.lay-sheet { position: absolute; inset-inline: 0; bottom: 0; background: rgba(251,248,242,.98); color: #263427; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 22px rgba(0,0,0,.2); max-height: 56%; display: flex; flex-direction: column; }
+.lay-handle { border: 0; background: none; padding: 8px 16px 10px; font: 700 .95rem 'Assistant', sans-serif; color: inherit; cursor: pointer; display: grid; justify-items: center; gap: 6px; min-height: 44px; }
+.lay-handle i { width: 40px; height: 4px; border-radius: 4px; background: #c9c1b0; }
+.lay-sheet ul { list-style: none; margin: 0; padding: 0 12px 12px; overflow-y: auto; }
+.lay-sheet li button { display: grid; grid-template-columns: 28px 1fr; gap: 0 8px; width: 100%; text-align: start; border: 0; background: none; padding: 9px 4px; border-bottom: 1px solid #e3dacb; font: inherit; color: inherit; cursor: pointer; }
+.lay-sheet li button small { grid-column: 2; color: #706B60; }
+.lay-sheet li.fine { padding: 8px 4px; }
+.lay-pin span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }

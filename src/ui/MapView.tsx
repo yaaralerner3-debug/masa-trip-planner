@@ -37,10 +37,10 @@ const CLIP_ICON = L.divIcon({
 });
 const PICK_ICON = L.divIcon({ className: 'pick-pin', iconSize: [22, 22], iconAnchor: [11, 11] });
 
-export function MapView({ s, plan, onOpen, onLegLock, focusLeg, showAll, pickMode, onPick, picked, focusClip }: {
+export function MapView({ s, plan, onOpen, onLegLock, focusLeg, showAll, pickMode, onPick, picked, focusClip, onReady }: {
   s: AppState; plan: Plan | null; onOpen: (id: string) => void; onLegLock: (key: string, mode: string, price: number) => void;
   focusLeg?: number | null; showAll?: boolean; pickMode?: boolean; onPick?: (lat: number, lng: number) => void;
-  picked?: [number, number] | null; focusClip?: string | null;
+  picked?: [number, number] | null; focusClip?: string | null; onReady?: (m: L.Map | null) => void;
 }) {
   const clipMarkers = useRef(new Map<string, L.Marker>());
   const pickLayer = useRef<L.LayerGroup | null>(null);
@@ -53,16 +53,18 @@ export function MapView({ s, plan, onOpen, onLegLock, focusLeg, showAll, pickMod
   const fitted = useRef('');
   const cb = useRef({ onOpen, onLegLock, onPick, pickMode });
   cb.current = { onOpen, onLegLock, onPick, pickMode };
+  const onReadyRef = useRef(onReady); onReadyRef.current = onReady;
 
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { worldCopyJump: true, zoomControl: true }).setView([0, 20], 2);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     pickLayer.current = L.layerGroup().addTo(m);
     map.current = m;
+    onReadyRef.current?.(m);
     m.on('click', (e) => { if (cb.current.pickMode) cb.current.onPick?.(e.latlng.lat, e.latlng.lng); });
     m.on('popupopen', (e) => {
       const node = e.popup.getElement();
@@ -75,7 +77,7 @@ export function MapView({ s, plan, onOpen, onLegLock, focusLeg, showAll, pickMod
     });
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
-    return () => { ro.disconnect(); m.remove(); map.current = null; };
+    return () => { ro.disconnect(); onReadyRef.current?.(null); m.remove(); map.current = null; };
   }, []);
 
   useEffect(() => {
