@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>מסע · שלושה כיוונים עיצוביים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Assistant:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+/* ===== Shared design system (tokens) ===== */
+:root {
+  --cream: #F6F1E7; --paper: #FBF8F2; --sand: #E8DAC0; --sand-d: #CDB893;
+  --sage: #8FA68A; --sage-l: #DCE5D6; --sage-d: #4E6A50; --forest: #263427;
+  --terra: #C0603A; --terra-l: #F0D3C2; --ink: #2A2925; --muted: #706B60; --line: #E3DACB;
+  --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-xl: 34px;
+  --sh-1: 0 1px 2px rgba(38,52,39,.06), 0 4px 14px rgba(38,52,39,.08);
+  --sh-2: 0 2px 6px rgba(38,52,39,.08), 0 18px 40px rgba(38,52,39,.16);
+  --head: 'Fredoka', 'Assistant', sans-serif; --body: 'Assistant', sans-serif; --serif: 'Frank Ruhl Libre', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #E9E4DA; font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.ic { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 18px; height: 18px; } .ic.l { width: 26px; height: 26px; }
+
+/* boards */
+.board { padding: 56px 64px 64px; width: fit-content; background: #EDE8DE; }
+.board > header { display: flex; align-items: baseline; gap: 22px; margin-bottom: 34px; }
+.board > header .tag { font-family: var(--head); font-weight: 700; font-size: 22px; background: var(--forest); color: var(--cream); border-radius: 99px; padding: 4px 18px; }
+.board > header h2 { font-family: var(--head); font-weight: 700; font-size: 44px; color: var(--forest); }
+.board > header p { font-size: 20px; color: var(--muted); max-width: 900px; }
+.row { display: flex; gap: 44px; align-items: flex-start; }
+.cap { text-align: center; margin-top: 16px; font-family: var(--head); font-weight: 500; font-size: 19px; color: var(--muted); }
+
+/* phone */
+.ph { width: 390px; height: 844px; border-radius: 48px; overflow: hidden; position: relative; background: var(--paper); box-shadow: 0 0 0 10px #1d1d1b, 0 30px 70px rgba(0,0,0,.28); }
+.sb { position: absolute; top: 0; inset-inline: 0; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0; font: 600 16px/1 -apple-system, 'Assistant'; z-index: 30; direction: ltr; }
+.sb.w { color: #fff; } .sb i { display: inline-block; width: 26px; height: 12px; border: 1.6px solid currentColor; border-radius: 4px; position: relative; }
+.sb i::after { content: ''; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1.5px; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #000; border-radius: 20px; z-index: 31; }
+.scroll { position: absolute; inset: 0; overflow: hidden; }
+.credit { position: absolute; font-size: 10px; color: #ffffffb0; letter-spacing: .02em; z-index: 5; }
+
+/* nav (shared) */
+.nav { position: absolute; bottom: 22px; inset-inline: 16px; height: 66px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; z-index: 20;
+  background: rgba(251,248,242,.9); backdrop-filter: blur(18px); box-shadow: var(--sh-2); }
+.nav a { display: grid; justify-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: #8A8478; min-width: 56px; }
+.nav a.on { color: var(--sage-d); } .nav a.on .ic { stroke-width: 2.2; }
+.nav a.on::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--terra); margin-top: 1px; }
+.nav.dark { background: rgba(30,40,31,.72); } .nav.dark a { color: #CFC8BA; } .nav.dark a.on { color: #fff; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 18px; font: 700 18px var(--body); border: 0; }
+.glass { background: rgba(255,255,255,.22); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.35); color: #fff; }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+
+/* ===== Direction A: immersive ("כמו לצלול לתוך התמונה") ===== */
+.A .hero { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.A .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,32,24,.9) 0%, rgba(22,32,24,.55) 40%, rgba(22,32,24,0) 60%), linear-gradient(to bottom, rgba(22,32,24,.35), rgba(22,32,24,0) 18%); }
+.A .open-body { position: absolute; bottom: 44px; inset-inline: 26px; color: #fff; }
+.A .eyebrow { font-size: 14px; letter-spacing: .14em; font-weight: 700; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.A .logo-xl { font-family: var(--head); font-weight: 700; font-size: 112px; line-height: .9; margin: 10px 0 14px; letter-spacing: -.01em; text-shadow: 0 6px 30px rgba(0,0,0,.25); }
+.A .lede { font-size: 19px; line-height: 1.45; font-weight: 400; opacity: .95; max-width: 310px; }
+.A .cta { margin-top: 28px; background: var(--cream); color: var(--forest); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.A .ghost { text-align: center; margin-top: 16px; font-size: 16px; font-weight: 600; opacity: .9; }
+.ripple { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); transform: translate(50%, -50%); }
+
+.A .sheet { position: absolute; inset-inline: 0; bottom: 0; background: var(--paper); border-radius: 30px 30px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.12); }
+.A .handle { width: 40px; height: 5px; border-radius: 3px; background: #D8CFBF; margin: 10px auto 0; }
+.A .h-title { font-family: var(--head); font-weight: 700; color: #fff; }
+.A .next { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--sage-l); border-radius: var(--r-m); }
+.A .next .dot { width: 44px; height: 44px; border-radius: 14px; background: var(--sage-d); color: #fff; display: grid; place-items: center; }
+.A .sec { font-family: var(--head); font-weight: 600; font-size: 21px; color: var(--forest); display: flex; justify-content: space-between; align-items: baseline; }
+.A .sec small { font-family: var(--body); font-size: 14px; color: var(--terra); font-weight: 600; }
+.A .strip { display: flex; gap: 12px; margin-inline-end: -22px; }
+.A .tile { width: 150px; height: 190px; border-radius: 22px; background-size: cover; background-position: center; position: relative; overflow: hidden; flex: none; box-shadow: var(--sh-1); }
+.A .tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.6), transparent 55%); }
+.A .tile b { position: absolute; bottom: 12px; inset-inline-start: 14px; color: #fff; z-index: 2; font-family: var(--head); font-weight: 600; font-size: 19px; }
+.A .tile span { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 2; font-size: 12px; font-weight: 700; color: var(--forest); background: var(--cream); padding: 3px 9px; border-radius: 99px; }
+
+.A .ctitle { font-family: var(--head); font-weight: 700; font-size: 44px; color: var(--forest); line-height: 1; }
+.A .search { height: 50px; border-radius: 16px; background: #fff; box-shadow: var(--sh-1); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: #9A9384; font-size: 16px; }
+.A .tabs { display: flex; gap: 22px; font-weight: 600; font-size: 16px; color: #9A9384; border-bottom: 1px solid var(--line); padding-bottom: 10px; white-space: nowrap; }
+.A .tabs b { color: var(--forest); position: relative; } .A .tabs b::after { content: ''; position: absolute; bottom: -11px; inset-inline: 0; height: 2.5px; background: var(--terra); border-radius: 2px; }
+.A .ccard { height: 238px; border-radius: 28px; background-size: cover; background-position: center; position: relative; overflow: hidden; box-shadow: var(--sh-1); }
+.A .ccard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(18,28,20,.78), rgba(18,28,20,0) 55%); }
+.A .ccard .in { position: absolute; bottom: 18px; inset-inline: 20px; color: #fff; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; }
+.A .ccard h3 { font-family: var(--head); font-weight: 700; font-size: 34px; line-height: 1; }
+.A .ccard p { font-size: 14px; opacity: .9; margin-top: 6px; font-weight: 500; }
+.A .ccard .fav { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+.A .pill { font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.2); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.35); padding: 5px 11px; border-radius: 99px; }
+
+.A .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.A .fact { background: var(--cream); border-radius: 16px; padding: 12px 12px; }
+.A .fact .ic { color: var(--sage-d); } .A .fact b { display: block; font-size: 16px; margin-top: 6px; } .A .fact small { color: var(--muted); font-size: 12.5px; }
+.A .tip { border-inline-start: 3px solid var(--terra); padding: 4px 14px; font-size: 16.5px; line-height: 1.5; }
+.A .tip small { display: block; color: var(--terra); font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+.choice { position: absolute; bottom: 26px; inset-inline: 20px; display: flex; gap: 10px; z-index: 20; }
+.choice .c { height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; }
+
+/* ===== Direction B: editorial magazine ===== */
+.B .ph { background: var(--cream); }
+.B .mast { display: flex; justify-content: space-between; font-size: 12.5px; letter-spacing: .12em; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.B .logo-xxl { font-family: var(--head); font-weight: 700; font-size: 150px; line-height: .82; color: var(--terra); letter-spacing: -.02em; }
+.B .ph-img { border-radius: 20px; background-size: cover; background-position: center; }
+.B .fig { font-family: var(--serif); font-size: 14px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; }
+.B .h-serif { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.25; color: var(--ink); }
+.B .steps div { display: flex; gap: 16px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); font-size: 17px; }
+.B .steps em { font-family: var(--head); font-style: normal; font-weight: 600; color: var(--terra); font-size: 15px; width: 22px; }
+.B .cta { background: var(--forest); color: var(--cream); }
+.B .big-n { font-family: var(--head); font-weight: 700; font-size: 128px; line-height: .8; color: var(--terra); }
+.B .story { position: relative; height: 300px; border-radius: 24px; background-size: cover; background-position: center; overflow: hidden; }
+.B .story::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,18,.7), transparent 55%); }
+.B .story .in { position: absolute; bottom: 18px; inset-inline: 20px; color: #fff; z-index: 2; }
+.B .kick { font-size: 12.5px; letter-spacing: .14em; font-weight: 700; color: var(--terra); }
+.B .story .kick { color: #F6D9C6; }
+.B .list-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+.B .list-row .th { width: 58px; height: 58px; border-radius: 14px; background-size: cover; background-position: center; flex: none; }
+.B .list-row b { font-family: var(--head); font-weight: 600; font-size: 20px; color: var(--forest); display: block; line-height: 1.1; }
+.B .list-row small { color: var(--muted); font-size: 13.5px; }
+.B .list-row .m { margin-inline-start: auto; text-align: left; font-size: 13px; color: var(--muted); }
+.B .cover { width: 262px; height: 360px; border-radius: 24px; background-size: cover; background-position: center; position: relative; overflow: hidden; flex: none; box-shadow: var(--sh-2); }
+.B .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,24,18,.75), transparent 50%); }
+.B .cover .in { position: absolute; bottom: 18px; inset-inline: 18px; z-index: 2; color: #fff; }
+.B .cover h3 { font-family: var(--head); font-weight: 700; font-size: 40px; line-height: 1; }
+.B .cover .no { position: absolute; top: 16px; inset-inline-start: 18px; z-index: 2; color: #fff; font-family: var(--serif); font-size: 15px; }
+.B .lede { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: #3A3832; }
+.B .quote { font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--forest); padding: 14px 0; border-top: 2px solid var(--terra); border-bottom: 1px solid var(--line); }
+.B .spec div { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+.B .spec span { color: var(--muted); }
+
+/* ===== Direction C: travel journal ===== */
+.C .ph { background-color: #EFE6D4; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.C .print { position: absolute; background: #fff; padding: 9px 9px 34px; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 12px 26px rgba(60,45,20,.18); }
+.C .print .im { width: 100%; height: 100%; background-size: cover; background-position: center; }
+.C .print figcaption { position: absolute; bottom: 8px; inset-inline: 12px; font-family: var(--head); font-size: 15px; color: var(--muted); font-weight: 500; }
+.C .tape { position: absolute; width: 86px; height: 26px; background: rgba(192,96,58,.32); transform: rotate(-8deg); z-index: 3; mix-blend-mode: multiply; }
+.C .tape.g { background: rgba(143,166,138,.5); }
+.C .logo-j { font-family: var(--head); font-weight: 700; font-size: 104px; color: var(--forest); line-height: .9; position: relative; }
+.C .swash { display: block; margin-top: -4px; }
+.C .hand { font-family: var(--head); font-weight: 500; font-size: 19px; color: var(--sage-d); }
+.C .cta { background: var(--sage-d); color: #fff; box-shadow: 0 8px 20px rgba(78,106,80,.35); }
+.C .stamp { width: 104px; height: 104px; border-radius: 50%; border: 2.5px dashed var(--terra); display: grid; place-items: center; text-align: center; color: var(--terra); transform: rotate(-10deg); font-family: var(--head); line-height: 1; }
+.C .stamp b { font-size: 40px; font-weight: 700; display: block; } .C .stamp small { font-size: 13px; font-weight: 600; }
+.C .note { background: #FBF3D9; padding: 16px 18px; box-shadow: 0 6px 16px rgba(60,45,20,.14); transform: rotate(1.2deg); font-size: 16px; line-height: 1.45; }
+.C .check { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1.5px dashed #D6C8AC; font-size: 16.5px; }
+.C .box { width: 22px; height: 22px; border: 2px solid var(--forest); border-radius: 6px; flex: none; display: grid; place-items: center; color: var(--terra); }
+.C .label { position: absolute; z-index: 4; background: var(--paper); padding: 5px 12px; font-family: var(--head); font-weight: 700; font-size: 19px; color: var(--forest); box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+.C .label small { font-family: var(--body); font-weight: 600; font-size: 12px; color: var(--muted); margin-inline-start: 6px; }
+.C .postcard { background: var(--paper); border-radius: 6px; box-shadow: 0 12px 28px rgba(60,45,20,.2); }
+.C .chipline { display: flex; gap: 8px; flex-wrap: wrap; }
+.C .chipline span { border: 1.5px solid var(--forest); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 600; color: var(--forest); }
+.C .chipline span.on { background: var(--forest); color: var(--cream); }
+
+/* ===== design system board ===== */
+.ds { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 28px; width: 1640px; }
+.ds section { background: var(--paper); border-radius: 26px; padding: 28px 30px; box-shadow: var(--sh-1); }
+.ds h3 { font-family: var(--head); font-weight: 600; font-size: 24px; color: var(--forest); margin-bottom: 18px; }
+.sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.sw div { border-radius: 16px; height: 92px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12.5px; font-weight: 700; }
+.sw small { font-weight: 500; opacity: .8; direction: ltr; text-align: right; }
+.type-row { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--line); padding: 10px 0; }
+.type-row small { color: var(--muted); font-size: 13px; direction: ltr; }
+.space { display: flex; align-items: flex-end; gap: 14px; }
+.space div { background: var(--sage-l); border: 1.5px solid var(--sage); border-radius: 4px; }
+.space span { display: block; font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; color: var(--forest); }
+.icons div { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.notes li { margin-inline-start: 18px; margin-bottom: 7px; font-size: 16px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.4A4.7 4.7 0 0 1 12 7.3a4.7 4.7 0 0 1 9 3.3C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-maybe" viewBox="0 0 24 24"><path d="M9.3 9a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.2 1-1.2 1.8v.6"/><circle cx="12" cy="17.6" r=".4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M15.5 14.5h2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4c.8-.8 2.2-.8 2.5 0 .3.3.3 1.7-.5 2.5l-4 4 .5 7L13.5 21 11 14.5l-3 3V20l-1.5 1-1-3.5L2 16.5 3 15h2.5z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.7 9l5.3 1.7-5.3 1.8L12 18l-1.7-5.5L5 10.7 10.3 9z"/><path d="M18.5 16.5 19 18l1.5.5L19 19l-.5 1.5L18 19l-1.5-.5L18 18z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19 13 11"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+</svg>
+
+<!-- ========================== DESIGN SYSTEM ========================== -->
+<div class="board" id="ds">
+  <header><span class="tag">בסיס משותף</span><h2>שפה עיצובית: מסע</h2><p>אותם צבעים, כתב, מרווחים ואייקונים בשלושת הכיוונים. הכיוונים נבדלים באופן שבו התמונה והטקסט נפגשים.</p></header>
+  <div class="ds">
+    <section>
+      <h3>צבעים: טבע חם</h3>
+      <div class="sw">
+        <div style="background:#F6F1E7;border:1px solid #E3DACB">שמנת<small>#F6F1E7</small></div>
+        <div style="background:#E8DAC0">חול<small>#E8DAC0</small></div>
+        <div style="background:#8FA68A;color:#fff">מרווה<small>#8FA68A</small></div>
+        <div style="background:#4E6A50;color:#fff">מרווה עמוק<small>#4E6A50</small></div>
+        <div style="background:#263427;color:#F6F1E7">יער (טקסט)<small>#263427</small></div>
+        <div style="background:#FBF8F2;border:1px solid #E3DACB">נייר<small>#FBF8F2</small></div>
+        <div style="background:#DCE5D6">מרווה בהיר<small>#DCE5D6</small></div>
+        <div style="background:#F0D3C2">טרקוטה בהיר<small>#F0D3C2</small></div>
+        <div style="background:#C0603A;color:#fff">טרקוטה (פעולה)<small>#C0603A</small></div>
+        <div style="background:#706B60;color:#fff">אפור חם<small>#706B60</small></div>
+      </div>
+      <h3 style="margin-top:26px">כתב</h3>
+      <div class="type-row"><span style="font-family:var(--head);font-weight:700;font-size:56px;color:var(--forest);line-height:1">מסע</span><small>Fredoka 700 · כותרות ראשיות (הכתב הבולט שנשמר)</small></div>
+      <div class="type-row"><span style="font-family:var(--head);font-weight:600;font-size:26px;color:var(--forest)">צ'יאנג ראי</span><small>Fredoka 600 · 22–34</small></div>
+      <div class="type-row"><span style="font-family:var(--serif);font-size:21px">עיר צפונית רגועה, שידועה במקדש הלבן</span><small>Frank Ruhl Libre · ציטוטים ומגזין</small></div>
+      <div class="type-row"><span style="font-size:17px">טקסט רץ קריא ונקי, 16–17 פיקסל</span><small>Assistant 400/600/700 · תוכן</small></div>
+    </section>
+    <section>
+      <h3>מרווחים ופינות</h3>
+      <div class="space">
+        <div><div style="width:8px;height:8px"></div><span>8</span></div>
+        <div><div style="width:12px;height:12px"></div><span>12</span></div>
+        <div><div style="width:16px;height:16px"></div><span>16</span></div>
+        <div><div style="width:24px;height:24px"></div><span>24</span></div>
+        <div><div style="width:32px;height:32px"></div><span>32</span></div>
+        <div><div style="width:48px;height:48px"></div><span>48</span></div>
+      </div>
+      <p style="color:var(--muted);font-size:15px;margin:10px 0 20px">שוליים לצדדים 22 · בין אזורים 32 · פינות 12 / 18 / 26 / 34</p>
+      <h3>כפתורים</h3>
+      <div style="display:grid;gap:12px">
+        <div class="btn" style="background:var(--forest);color:var(--cream)">פעולה ראשית</div>
+        <div class="btn" style="background:var(--cream);color:var(--forest);box-shadow:inset 0 0 0 1.5px var(--line)">פעולה משנית</div>
+        <div style="display:flex;gap:10px">
+          <div class="btn" style="flex:1;background:#fff;color:var(--ink);box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-x"/></svg>לא</div>
+          <div class="btn" style="flex:1;background:var(--sand);color:var(--ink)"><svg class="ic"><use href="#i-maybe"/></svg>אולי</div>
+          <div class="btn" style="flex:1.3;background:var(--terra);color:#fff"><svg class="ic"><use href="#i-heart"/></svg>כן</div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:15px;margin-top:12px">גובה מינימלי 48–58 לאגודל. פעולה אחת בולטת בכל מסך.</p>
+    </section>
+    <section>
+      <h3>אייקונים: קו אחיד במקום אימוג'י</h3>
+      <div class="icons">
+        <div><svg class="ic l"><use href="#i-home"/></svg>בית</div><div><svg class="ic l"><use href="#i-compass"/></svg>גילוי</div><div><svg class="ic l"><use href="#i-route"/></svg>מסלול</div><div><svg class="ic l"><use href="#i-map"/></svg>מפה</div>
+        <div><svg class="ic l"><use href="#i-cal"/></svg>הזמנות</div><div><svg class="ic l"><use href="#i-spark"/></svg>עוזר</div><div><svg class="ic l"><use href="#i-book"/></svg>יומן</div><div><svg class="ic l"><use href="#i-user"/></svg>פרופיל</div>
+        <div><svg class="ic l"><use href="#i-heart"/></svg>כן</div><div><svg class="ic l"><use href="#i-star"/></svg>חובה</div><div><svg class="ic l"><use href="#i-pin"/></svg>מקום</div><div><svg class="ic l"><use href="#i-plane"/></svg>טיסה</div>
+        <div><svg class="ic l"><use href="#i-sun"/></svg>עונה</div><div><svg class="ic l"><use href="#i-clock"/></svg>זמן</div><div><svg class="ic l"><use href="#i-wallet"/></svg>תקציב</div><div><svg class="ic l"><use href="#i-leaf"/></svg>טבע</div>
+      </div>
+      <h3 style="margin-top:24px">ניווט תחתון</h3>
+      <div style="position:relative;height:90px;background:#E8DAC0;border-radius:20px;overflow:hidden">
+        <nav class="nav" style="bottom:12px;inset-inline:12px">
+          <a class="on"><svg class="ic"><use href="#i-home"/></svg>בית</a><a><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a>
+        </nav>
+      </div>
+      <ul class="notes" style="margin-top:20px">
+        <li>תמונה אמיתית אחת גדולה בכל מסך, לא עשר קטנות</li>
+        <li>בלי מסגרות בתוך מסגרות: קווים דקים ומרווח</li>
+        <li>תנועה רכה (250–350ms), בלי קפיצות</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<!-- ========================== DIRECTION A ========================== -->
+<div class="board A" id="dirA">
+  <header><span class="tag">כיוון א</span><h2>צוללים לתוך התמונה</h2><p>הכי קרוב להשראה ששלחת: נוף על כל המסך, הטקסט יושב על התמונה, והמידע עולה מלמטה בגיליון שמנת רך.</p></header>
+  <div class="row">
+    <!-- A1 opening -->
+    <div><div class="ph" id="A1">
+      <div class="island"></div><div class="sb w"><span>9:41</span><i></i></div>
+      <div class="hero" style="background-image:url(img/ks1920.jpg);background-position:42% center"></div>
+      <div class="ripple" style="width:70px;height:70px;top:560px;right:205px"></div>
+      <div class="ripple" style="width:130px;height:130px;top:560px;right:205px;opacity:.55"></div>
+      <div class="ripple" style="width:200px;height:200px;top:560px;right:205px;opacity:.25"></div>
+      <div class="shade"></div>
+      <div class="open-body">
+        <div class="eyebrow">אסיה · אוקיאניה · יערה וזיו</div>
+        <div class="logo-xl">מסע</div>
+        <p class="lede">הטיול הגדול מתחיל כאן. מגלים מקומות, בוחרים יחד, ויוצאים לדרך.</p>
+        <div class="btn cta">יוצאים לדרך</div>
+        <div class="ghost">כבר התחלנו? כניסה</div>
+      </div>
+      <div class="credit" style="top:58px;left:22px">צילום: BerryJ · CC BY-SA 4.0</div>
+    </div><div class="cap">פתיחה</div></div>
+
+    <!-- A2 home -->
+    <div><div class="ph" id="A2">
+      <div class="island"></div><div class="sb w"><span>9:41</span><i></i></div>
+      <div class="hero" style="height:470px;background-image:url(img/wrk-hi.jpg);background-position:center 40%"></div>
+      <div class="shade" style="height:470px"></div>
+      <div style="position:absolute;top:62px;inset-inline:22px;display:flex;justify-content:space-between;color:#fff">
+        <span style="font-weight:600;font-size:16px;opacity:.95">בוקר טוב, יערה</span>
+        <span style="display:flex;gap:10px"><span class="round glass" style="width:40px;height:40px"><svg class="ic s"><use href="#i-spark"/></svg></span><span class="round glass" style="width:40px;height:40px"><svg class="ic s"><use href="#i-user"/></svg></span></span>
+      </div>
+      <div style="position:absolute;top:258px;inset-inline:22px;color:#fff">
+        <div class="h-title" style="font-size:62px;line-height:.95">עוד 44 ימים</div>
+        <div style="font-size:17px;margin-top:8px;display:flex;align-items:center;gap:6px;opacity:.95"><svg class="ic s"><use href="#i-pin"/></svg>תחנה ראשונה: צ'יאנג ראי, תאילנד</div>
+      </div>
+      <div class="sheet" style="top:440px;padding:0 22px">
+        <div class="handle"></div>
+        <div class="next" style="margin-top:18px">
+          <span class="dot"><svg class="ic"><use href="#i-plane"/></svg></span>
+          <div style="flex:1"><small style="color:var(--sage-d);font-weight:700;font-size:13px">הצעד הבא</small><div style="font-weight:700;font-size:17px">להזמין טיסה לצ'יאנג ראי</div></div>
+          <svg class="ic" style="color:var(--sage-d)"><use href="#i-chev"/></svg>
+        </div>
+        <div class="sec" style="margin:26px 0 14px">המסלול שלכם <small>הכל ←</small></div>
+        <div class="strip">
+          <div class="tile" style="background-image:url(img/wrk-hi.jpg)"><span>2 ימים</span><b>צ'יאנג ראי</b></div>
+          <div class="tile" style="background-image:url(img/la-hi.jpg)"><span>3 ימים</span><b>לואנג פרבאנג</b></div>
+          <div class="tile" style="background-image:url(img/vn-hi.jpg)"><span>אולי</span><b>באן זיוק</b></div>
+        </div>
+      </div>
+      <nav class="nav"><a class="on"><svg class="ic"><use href="#i-home"/></svg>בית</a><a><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">מסך הבית</div></div>
+
+    <!-- A3 countries -->
+    <div><div class="ph" id="A3">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:66px;inset-inline:22px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="ctitle">לאן?</div><span style="font-size:14px;color:var(--muted);font-weight:600">31 מדינות</span></div>
+        <div class="search" style="margin-top:16px"><svg class="ic s"><use href="#i-search"/></svg>מדינה, עיר או חוויה</div>
+        <div class="tabs" style="margin-top:20px"><b>הכל</b><span>דרום־מזרח אסיה</span><span>מזרח אסיה</span><span>אוקיאניה</span></div>
+        <div style="display:grid;gap:16px;margin-top:20px">
+          <div class="ccard" style="background-image:url(img/ks1920.jpg)"><span class="fav round glass" style="width:40px;height:40px"><svg class="ic s" style="fill:#fff"><use href="#i-heart"/></svg></span>
+            <div class="in"><div><h3>תאילנד</h3><p>16 מקומות · כ־$30 ליום</p></div><span class="pill">בעונה</span></div></div>
+          <div class="ccard" style="background-image:url(img/vn-hi.jpg)"><span class="fav round glass" style="width:40px;height:40px"><svg class="ic s"><use href="#i-heart"/></svg></span>
+            <div class="in"><div><h3>וייטנאם</h3><p>15 מקומות · כ־$25 ליום</p></div><span class="pill">בעונה</span></div></div>
+          <div class="ccard" style="background-image:url(img/la-hi.jpg)"></div>
+        </div>
+      </div>
+      <nav class="nav"><a><svg class="ic"><use href="#i-home"/></svg>בית</a><a class="on"><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">גילוי מדינות</div></div>
+
+    <!-- A4 attraction -->
+    <div><div class="ph" id="A4">
+      <div class="island"></div><div class="sb w"><span>9:41</span><i></i></div>
+      <div class="hero" style="height:450px;background-image:url(img/wrk-hi.jpg);background-position:58% center"></div>
+      <div class="shade" style="height:450px;background:linear-gradient(to bottom, rgba(22,32,24,.4), rgba(22,32,24,0) 30%)"></div>
+      <div style="position:absolute;top:60px;inset-inline:20px;display:flex;justify-content:space-between">
+        <span class="round glass"><svg class="ic"><use href="#i-back"/></svg></span><span class="round glass"><svg class="ic"><use href="#i-heart"/></svg></span>
+      </div>
+      <div class="sheet" style="top:410px;padding:0 22px">
+        <div class="handle"></div>
+        <div style="margin-top:16px;font-size:13px;font-weight:700;color:var(--terra);letter-spacing:.06em">עיר · צפון תאילנד</div>
+        <div style="font-family:var(--head);font-weight:700;font-size:40px;color:var(--forest);line-height:1.05">צ'יאנג ראי</div>
+        <p style="font-size:16.5px;line-height:1.5;color:#45423B;margin:10px 0 16px">עיר צפונית רגועה, כשלוש שעות מצ'יאנג מאי, שידועה במקדש הלבן, במקדש הכחול ובבית השחור. <b style="color:var(--sage-d)">עוד</b></p>
+        <div class="facts">
+          <div class="fact"><svg class="ic s"><use href="#i-sun"/></svg><b>נוב׳–פבר׳</b><small>עונה מומלצת</small></div>
+          <div class="fact"><svg class="ic s"><use href="#i-clock"/></svg><b>יומיים</b><small>זמן אידיאלי</small></div>
+          <div class="fact"><svg class="ic s"><use href="#i-wallet"/></svg><b><bdi dir="ltr">$25–90</bdi></b><small>ליום</small></div>
+        </div>
+        <div class="tip" style="margin-top:16px"><small>שווה</small>המקדש הלבן מיד בפתיחה בבוקר</div>
+      </div>
+      <div class="choice">
+        <div class="c" style="flex:1;background:#fff;box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-x"/></svg>לא</div>
+        <div class="c" style="flex:1;background:var(--sand)"><svg class="ic"><use href="#i-maybe"/></svg>אולי</div>
+        <div class="c" style="flex:1.4;background:var(--terra);color:#fff"><svg class="ic"><use href="#i-heart"/></svg>רוצים</div>
+        <div class="c" style="width:58px;background:var(--forest);color:#F3D08A"><svg class="ic"><use href="#i-star"/></svg></div>
+      </div>
+    </div><div class="cap">כרטיס מקום</div></div>
+  </div>
+</div>
+
+<!-- ========================== DIRECTION B ========================== -->
+<div class="board B" id="dirB">
+  <header><span class="tag">כיוון ב</span><h2>מגזין טיולים</h2><p>נייר שמנת, כותרות ענק, תמונות גדולות עם כיתוב, קווים דקים במקום מסגרות. מרגיש כמו לדפדף בגיליון שנכתב בשבילכם.</p></header>
+  <div class="row">
+    <div><div class="ph" id="B1">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:64px;inset-inline:22px">
+        <div class="mast"><span>גיליון 01</span><span>אסיה ואוקיאניה</span></div>
+        <div class="logo-xxl" style="margin-top:16px">מסע</div>
+        <div class="ph-img" style="height:300px;margin-top:14px;background-image:url(img/nz-hi.jpg);background-position:55% center"></div>
+        <div class="fig"><span>מילפורד סאונד, ניו זילנד</span><span style="font-size:11px">Maros Mraz · CC BY-SA 3.0</span></div>
+        <div class="h-serif" style="margin:16px 0 8px">הטיול הגדול, בקטנה.</div>
+        <div class="steps"><div><em>01</em>בוחרים מדינות</div><div><em>02</em>מסמנים מקומות</div><div><em>03</em>מקבלים מסלול</div></div>
+        <div class="btn cta" style="margin-top:14px">יוצאים לדרך</div>
+      </div>
+    </div><div class="cap">פתיחה</div></div>
+
+    <div><div class="ph" id="B2">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:64px;inset-inline:22px">
+        <div class="mast"><span>שבת, 19 בדצמבר</span><span>יערה וזיו</span></div>
+        <div style="display:flex;align-items:flex-end;gap:12px;margin-top:18px"><span class="big-n">44</span><span style="font-family:var(--head);font-weight:600;font-size:26px;color:var(--forest);line-height:1.1;padding-bottom:6px">ימים<br>לטיסה</span></div>
+        <div class="story" style="margin-top:20px;background-image:url(img/wrk-hi.jpg)"><div class="in"><div class="kick">הפרק הראשון</div><div style="font-family:var(--head);font-weight:700;font-size:34px">צ'יאנג ראי</div><div style="font-family:var(--serif);font-size:16px;opacity:.95">מקדשים, תה, ושקט של צפון</div></div></div>
+        <div class="kick" style="margin:22px 0 4px">לפני שיוצאים</div>
+        <div class="list-row" style="padding:11px 0"><svg class="ic" style="color:var(--terra)"><use href="#i-plane"/></svg><span style="font-size:17px;font-weight:600">להזמין טיסה לצ'יאנג ראי</span><svg class="ic s m" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+        <div class="list-row" style="padding:11px 0"><svg class="ic" style="color:var(--terra)"><use href="#i-book"/></svg><span style="font-size:17px">ביטוח נסיעות</span><svg class="ic s m" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+      </div>
+      <nav class="nav"><a class="on"><svg class="ic"><use href="#i-home"/></svg>בית</a><a><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">מסך הבית</div></div>
+
+    <div><div class="ph" id="B3">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:64px;inset-inline:22px">
+        <div class="mast"><span>המדינות</span><span>31 יעדים</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div style="font-family:var(--head);font-weight:700;font-size:46px;color:var(--forest);line-height:1">לאן השנה?</div><span class="round" style="background:#fff;box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-search"/></svg></span></div>
+        <div style="display:flex;gap:14px;margin:18px -22px 0 0;overflow:hidden">
+          <div class="cover" style="background-image:url(img/ks1920.jpg)"><span class="no">01</span><div class="in"><div class="kick" style="color:#F6D9C6">בעונה עכשיו</div><h3>תאילנד</h3><div style="font-family:var(--serif);font-size:15px">איים, ג'ונגל ושווקי לילה</div></div></div>
+          <div class="cover" style="background-image:url(img/vn-hi.jpg)"><span class="no">02</span><div class="in"><h3>וייטנאם</h3></div></div>
+        </div>
+        <div class="kick" style="margin:20px 0 2px">האינדקס</div>
+        <div class="list-row"><span class="th" style="background-image:url(img/la-hi.jpg)"></span><div><b>לאוס</b><small>7 מקומות · כ־$22 ליום</small></div><span class="m">בעונה</span></div>
+        <div class="list-row"><span class="th" style="background-image:url(img/jp-hi.jpg)"></span><div><b>יפן</b><small>11 מקומות · כ־$50 ליום</small></div><span class="m">מרץ–מאי</span></div>
+      </div>
+      <nav class="nav"><a><svg class="ic"><use href="#i-home"/></svg>בית</a><a class="on"><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">גילוי מדינות</div></div>
+
+    <div><div class="ph" id="B4">
+      <div class="island"></div><div class="sb w"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:0;inset-inline:0;height:380px;background:url(img/wrk-hi.jpg) 58% center/cover"></div>
+      <div style="position:absolute;top:60px;inset-inline:20px;display:flex;justify-content:space-between"><span class="round glass"><svg class="ic"><use href="#i-back"/></svg></span><span class="round glass"><svg class="ic"><use href="#i-heart"/></svg></span></div>
+      <div style="position:absolute;top:340px;inset-inline:0;bottom:0;background:var(--cream);border-radius:28px 28px 0 0;padding:24px 22px 0">
+        <div class="kick">צפון תאילנד · עיר</div>
+        <div style="font-family:var(--head);font-weight:700;font-size:48px;color:var(--forest);line-height:1;margin:4px 0 10px">צ'יאנג ראי</div>
+        <p class="lede">עיר צפונית רגועה, שידועה במקדש הלבן, במקדש הכחול ובבית השחור. בסיס למשולש הזהב ולכפרי התה.</p>
+        <div class="quote" style="margin-top:14px">״המקדש הלבן, מיד בפתיחה בבוקר.״<div style="font-family:var(--body);font-size:13px;color:var(--muted);margin-top:4px">טיפ מטיילים · מתוך מסע</div></div>
+        <div class="spec"><div><span>עונה</span><b>נובמבר–פברואר</b></div><div><span>כמה זמן</span><b>יומיים</b></div></div>
+      </div>
+      <div class="choice">
+        <div class="c" style="flex:1;background:#fff;box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-x"/></svg>לא</div>
+        <div class="c" style="flex:1;background:var(--sand)"><svg class="ic"><use href="#i-maybe"/></svg>אולי</div>
+        <div class="c" style="flex:1.4;background:var(--forest);color:var(--cream)"><svg class="ic"><use href="#i-heart"/></svg>רוצים</div>
+        <div class="c" style="width:58px;background:var(--terra);color:#fff"><svg class="ic"><use href="#i-star"/></svg></div>
+      </div>
+    </div><div class="cap">כרטיס מקום</div></div>
+  </div>
+</div>
+
+<!-- ========================== DIRECTION C ========================== -->
+<div class="board C" id="dirC">
+  <header><span class="tag">כיוון ג</span><h2>יומן מסע</h2><p>נייר עם מרקם, תמונות כמו הדפסות שהודבקו בסלוטייפ, חותמות ואיורי עלים עדינים. אישי וחם, כמו המחברת שלכם מהטיול.</p></header>
+  <div class="row">
+    <div><div class="ph" id="C1">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <figure class="print" style="width:232px;height:268px;top:92px;right:22px;transform:rotate(-5deg)"><div class="im" style="background-image:url(img/ks1920.jpg);background-position:40% center"></div><figcaption>חאו סוק, תאילנד</figcaption></figure>
+      <span class="tape" style="top:84px;right:96px"></span>
+      <figure class="print" style="width:178px;height:206px;top:212px;left:24px;transform:rotate(6deg)"><div class="im" style="background-image:url(img/vn-hi.jpg)"></div><figcaption>באן זיוק</figcaption></figure>
+      <span class="tape g" style="top:202px;left:70px;transform:rotate(10deg)"></span>
+      <svg style="position:absolute;top:396px;right:30px;width:92px;height:92px;color:var(--sage-d)" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 90C40 60 55 40 85 15"/><path d="M38 64c-10-2-18-10-20-20 10 1 18 8 20 20zM50 48c0-10 6-19 15-23 1 10-5 19-15 23zM62 36c-9-3-15-11-15-21 9 3 15 11 15 21zM30 76c8 4 18 4 24-2-8-4-18-4-24 2z"/></svg>
+      <div style="position:absolute;top:500px;inset-inline:26px">
+        <div class="logo-j">מסע</div>
+        <svg class="swash" width="190" height="20" viewBox="0 0 190 20" fill="none"><path d="M4 12C50 3 120 2 186 10" stroke="#C0603A" stroke-width="5" stroke-linecap="round"/></svg>
+        <p style="font-size:19px;line-height:1.45;margin-top:12px;color:#3A3730">היומן של הטיול הגדול שלכם.<br>לגלות, לבחור, לזכור.</p>
+        <div class="btn cta" style="margin-top:24px">פותחים את היומן</div>
+      </div>
+    </div><div class="cap">פתיחה</div></div>
+
+    <div><div class="ph" id="C2">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:66px;inset-inline:22px">
+        <div class="hand">שבת, 19 בדצמבר</div>
+        <div style="font-family:var(--head);font-weight:700;font-size:40px;color:var(--forest);line-height:1.05">בוקר טוב, יערה</div>
+      </div>
+      <div class="stamp" style="position:absolute;top:388px;left:20px;z-index:6;background:#EFE6D4"><div><b>44</b><small>ימים לטיסה</small></div></div>
+      <figure class="print" style="width:300px;height:250px;top:190px;right:40px;transform:rotate(-2.5deg)"><div class="im" style="background-image:url(img/wrk-hi.jpg)"></div><figcaption>התחנה הראשונה: צ'יאנג ראי</figcaption></figure>
+      <span class="tape g" style="top:180px;left:150px;transform:rotate(4deg)"></span>
+      <div style="position:absolute;top:470px;inset-inline:22px">
+        <div style="font-family:var(--head);font-weight:600;font-size:21px;color:var(--forest);margin-bottom:4px">לפני שיוצאים</div>
+        <div class="check"><span class="box"><svg class="ic s" style="stroke-width:3"><use href="#i-x"/></svg></span><s style="color:var(--muted)">דרכונים בתוקף</s></div>
+        <div class="check"><span class="box"></span>להזמין טיסה לצ'יאנג ראי</div>
+        <div class="check"><span class="box"></span>ביטוח נסיעות</div>
+      </div>
+      <nav class="nav"><a class="on"><svg class="ic"><use href="#i-home"/></svg>בית</a><a><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">מסך הבית</div></div>
+
+    <div><div class="ph" id="C3">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:66px;inset-inline:22px">
+        <div style="font-family:var(--head);font-weight:700;font-size:42px;color:var(--forest);line-height:1">לאן נוסעים?</div>
+        <div class="chipline" style="margin-top:14px"><span class="on">הכל</span><span>דרום־מזרח</span><span>מזרח</span><span>אוקיאניה</span></div>
+      </div>
+      <figure class="print" style="width:168px;height:212px;top:188px;right:20px;transform:rotate(-3deg)"><div class="im" style="background-image:url(img/ks1920.jpg);background-position:40% center"></div><figcaption>$30 ליום · בעונה</figcaption></figure>
+      <span class="label" style="top:176px;right:44px;transform:rotate(-5deg)">תאילנד</span>
+      <figure class="print" style="width:168px;height:212px;top:206px;left:20px;transform:rotate(3.5deg)"><div class="im" style="background-image:url(img/vn-hi.jpg)"></div><figcaption>$25 ליום · בעונה</figcaption></figure>
+      <span class="label" style="top:194px;left:44px;transform:rotate(4deg)">וייטנאם</span>
+      <figure class="print" style="width:168px;height:212px;top:440px;right:26px;transform:rotate(2deg)"><div class="im" style="background-image:url(img/la-hi.jpg)"></div><figcaption>$22 ליום</figcaption></figure>
+      <span class="label" style="top:428px;right:50px;transform:rotate(3deg)">לאוס</span><span class="label" style="top:444px;left:50px;transform:rotate(-3deg)">יפן</span>
+      <figure class="print" style="width:168px;height:212px;top:456px;left:22px;transform:rotate(-2.5deg)"><div class="im" style="background-image:url(img/jp-hi.jpg)"></div><figcaption>$50 ליום</figcaption></figure>
+      
+      <nav class="nav"><a><svg class="ic"><use href="#i-home"/></svg>בית</a><a class="on"><svg class="ic"><use href="#i-compass"/></svg>גילוי</a><a><svg class="ic"><use href="#i-route"/></svg>מסלול</a><a><svg class="ic"><use href="#i-map"/></svg>מפה</a><a><svg class="ic"><use href="#i-cal"/></svg>המסע שלי</a></nav>
+    </div><div class="cap">גילוי מדינות</div></div>
+
+    <div><div class="ph" id="C4">
+      <div class="island"></div><div class="sb"><span>9:41</span><i></i></div>
+      <div style="position:absolute;top:62px;inset-inline:20px;display:flex;justify-content:space-between"><span class="round" style="background:var(--paper);box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-back"/></svg></span><span class="round" style="background:var(--paper);box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-heart"/></svg></span></div>
+      <figure class="print" style="width:330px;height:290px;top:120px;right:30px;transform:rotate(-1.5deg)"><div class="im" style="background-image:url(img/wrk-hi.jpg);background-position:58% center"></div><figcaption>המקדש הלבן · ואט רונג קון</figcaption></figure>
+      <span class="tape" style="top:112px;left:150px;transform:rotate(3deg)"></span>
+      <div class="stamp" style="position:absolute;top:372px;left:18px;width:112px;height:112px;background:#EFE6D4;z-index:6"><div><small>עונה טובה</small><b style="font-size:19px;margin-top:5px">נוב׳–פבר׳</b></div></div>
+      <div style="position:absolute;top:440px;inset-inline:24px">
+        <div class="hand">עיר · צפון תאילנד</div>
+        <div style="font-family:var(--head);font-weight:700;font-size:44px;color:var(--forest);line-height:1">צ'יאנג ראי</div>
+        <p style="font-size:16.5px;line-height:1.5;margin:10px 0 14px;color:#3A3730">עיר צפונית רגועה, שידועה במקדש הלבן, במקדש הכחול ובבית השחור.</p>
+        <div class="note"><b style="color:var(--terra)">שווה:</b> המקדש הלבן מיד בפתיחה בבוקר.</div>
+      </div>
+      <div class="choice">
+        <div class="c" style="flex:1;background:var(--paper);box-shadow:var(--sh-1)"><svg class="ic"><use href="#i-x"/></svg>לא</div>
+        <div class="c" style="flex:1;background:var(--sand)"><svg class="ic"><use href="#i-maybe"/></svg>אולי</div>
+        <div class="c" style="flex:1.4;background:var(--sage-d);color:#fff"><svg class="ic"><use href="#i-heart"/></svg>רוצים</div>
+        <div class="c" style="width:58px;background:var(--terra);color:#fff"><svg class="ic"><use href="#i-star"/></svg></div>
+      </div>
+    </div><div class="cap">כרטיס מקום</div></div>
+  </div>
+</div>
+
+<!-- ========================== OPENING (hi-fi) ========================== -->
+<div class="board" id="open">
+  <header><span class="tag">הדמיה</span><h2>מסך הפתיחה בשלושת הכיוונים</h2><p>אותו כתב בולט (Fredoka), אותם צבעים. בכיוון א המים זזים בעדינות סביב הסירה כשהמסך נפתח.</p></header>
+  <div class="row" id="open-row"></div>
+</div>
+<script>
+  const row = document.getElementById('open-row');
+  [['A1','A','א · צוללים לתמונה'],['B1','B','ב · מגזין'],['C1','C','ג · יומן מסע']].forEach(([id, cls, cap]) => {
+    const w = document.createElement('div'); w.className = cls;
+    const c = document.getElementById(id).cloneNode(true); c.id = id + '-o';
+    w.appendChild(c); const p = document.createElement('div'); p.className = 'cap'; p.textContent = cap; w.appendChild(p); row.appendChild(w);
+  });
+</script>
+</body>
+</html>
