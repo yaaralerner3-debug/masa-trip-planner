@@ -1902,3 +1902,30 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .mine-here ul { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
 :root[data-skin="tech"] .mine-item { background: #0a1224; }
 :root[data-skin="tech"] .mi-tags .t-warn { background: #f59e0b22; color: #fcd34d; } :root[data-skin="tech"] .mi-tags .t-bad { background: #ef444422; color: #fca5a5; } :root[data-skin="tech"] .mine-on { background: #22c55e22; color: #86efac; }
+
+/* ===== Opening screen: koi pond (golden hour) ===== */
+.pond-hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; background: #1F3D45; color: #FBF6EC; margin: 0; padding: 0; }
+.pond-art, .pond-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pond-txt { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: 0 28px calc(34px + env(safe-area-inset-bottom)); max-width: 520px; margin-inline: auto; }
+.pond-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .14em; font-weight: 700; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.pond-hanko { width: 38px; height: 38px; border-radius: 8px; background: #C9532E; color: #FFF1E8; display: grid; place-items: center; font: 700 23px 'Noto Serif JP', serif; transform: rotate(-5deg); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.25); text-shadow: none; }
+.pond-logo { font-family: Fredoka, Rubik, sans-serif !important; font-weight: 700 !important; font-size: clamp(104px, 34vw, 150px); line-height: .88; margin: 12px 0; letter-spacing: -.01em; color: #FBF6EC; text-shadow: 0 3px 0 rgba(20,45,42,.25), 0 14px 40px rgba(10,30,28,.45); }
+.pond-sub { font-size: 19px; line-height: 1.45; font-weight: 600; margin: 0; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+.pond-cta { display: flex; width: 100%; height: 58px; margin-top: 24px; border: 0; border-radius: 99px; align-items: center; justify-content: center; font: 700 18px/1 Assistant, Rubik, sans-serif; background: #FBF6EC; color: #263427; box-shadow: 0 12px 30px rgba(0,0,0,.3); cursor: pointer; transition: transform .25s ease, box-shadow .25s ease; }
+.pond-cta:active { transform: scale(.98); }
+.pond-ghost { display: block; width: 100%; background: none; border: 0; color: inherit; font: 600 15.5px Assistant, Rubik, sans-serif; margin-top: 12px; padding: 8px; opacity: .92; text-shadow: 0 1px 8px rgba(0,0,0,.5); cursor: pointer; }
+.pond-art .tail { transform-box: fill-box; transform-origin: 50% 0; animation: pond-tail 1s ease-in-out infinite alternate; }
+.pond-art .bob { transform-box: fill-box; transform-origin: center; animation: pond-bob 5s ease-in-out infinite; }
+.pond-art .ripple { transform-box: fill-box; transform-origin: center; animation: pond-rip 3.6s ease-out infinite; }
+.pond-art .ripple.d2 { animation-delay: 1.2s; } .pond-art .ripple.d3 { animation-delay: 2.4s; }
+.pond-art .glow { animation: pond-glow 3s ease-in-out infinite alternate; }
+@keyframes pond-tail { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+@keyframes pond-bob { 50% { transform: translate(2px, 3px) rotate(3deg); } }
+@keyframes pond-rip { 0% { transform: scale(.15); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes pond-glow { to { opacity: .65; } }
+.pond-txt > * { animation: pond-in .9s cubic-bezier(.2,.7,.2,1) both; }
+.pond-txt > :nth-child(2) { animation-delay: .1s; } .pond-txt > :nth-child(3) { animation-delay: .2s; } .pond-txt > :nth-child(4) { animation-delay: .3s; } .pond-txt > :nth-child(5) { animation-delay: .4s; }
+@keyframes pond-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.pond-hero.calm *, .pond-hero.calm .pond-txt > * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pond-art *, .pond-txt > * { animation: none !important; } }
+.app.onboarding:has(.pond-hero) { padding-top: 0; }

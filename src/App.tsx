@@ -1,3 +1,4 @@
+import { PondHero } from './ui/PondHero';
 import { useEffect, useRef, useState } from 'react';
 import type { Plan } from './types';
 import { useAppState } from './store';
@@ -47,6 +48,8 @@ const TABS: [Tab, string, string, DuoName][] = [
   ['tools', 'כלים לטיול', 'כלים', 'wallet'],
   ['profile', 'הטיול שלי', 'הטיול', 'backpack'],
 ];
+/** Opening screen shared by every skin (the older per-skin heroes are kept below). */
+const POND_OPENING = true;
 const BOTTOM: Tab[] = ['home', 'explore', 'route', 'picks', 'trip'];
 const FEATURES = [
   { icon: 'compass', title: 'גילוי בהחלקה', text: 'כרטיס לכל מדינה, עיר, אי, טרק ואטרקציה. ימינה = אהבתי, שמאלה = לא, למעלה = אולי.' },
@@ -132,7 +135,9 @@ export function App() {
   if (!s.profile.onboarded) {
     return (
       <div className="app onboarding">
-        {skin === 'bloom' ? (
+        {POND_OPENING ? (
+          <PondHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
+        ) : skin === 'bloom' ? (
           <BloomHero onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
         ) : skin === 'nature' ? (
           <NatureHero features={[...FEATURES]} iconFor={(n) => <Duo name={n as DuoName} size={34} />} onStart={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} />
