@@ -20,6 +20,7 @@ import { Reminders, DueBanner } from './ui/Reminders';
 import { TruthOrDare } from './ui/TruthOrDare';
 import { Gear } from './ui/Gear';
 import { Journal } from './ui/Journal';
+import { MyPlaces } from './ui/MyPlaces';
 import { Sos } from './ui/Sos';
 import { Tools } from './ui/Tools';
 import { Home } from './ui/Home';
@@ -28,7 +29,7 @@ import { useCloud } from './ui/Cloud';
 import { BloomHero, Daisy, Tulip, Wobbly } from './ui/Bloom';
 import { leadImage } from './services/media';
 
-type Tab = 'home' | 'journal' | 'gear' | 'sos' | 'remind' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
+type Tab = 'home' | 'mine' | 'journal' | 'gear' | 'sos' | 'remind' | 'recs' | 'near' | 'explore' | 'discover' | 'picks' | 'route' | 'trip' | 'clips' | 'tools' | 'profile';
 const TABS: [Tab, string, string, DuoName][] = [
   ['home', 'היום שלי', 'בית', 'sun'],
   ['explore', 'מדינות ומקומות', 'מדינות', 'compass'],
@@ -36,6 +37,7 @@ const TABS: [Tab, string, string, DuoName][] = [
   ['picks', 'הבחירות והמפה', 'מפה', 'map'],
   ['trip', 'המסע שלי', 'המסע שלי', 'calendar'],
   ['remind', 'תזכורות', 'תזכורות', 'calendar'],
+  ['mine', 'המקומות שלי', 'שמורים', 'map'],
   ['journal', 'יומן מסע', 'יומן', 'clips'],
   ['gear', 'ציוד ותיקים', 'ציוד', 'backpack'],
   ['sos', 'כרטיס חירום', 'חירום', 'people'],
@@ -57,6 +59,7 @@ const FEATURES = [
 ] as const;
 const SUB: Record<Tab, string> = {
   home: 'מה קורה בטיול עכשיו, ומה הדבר הבא',
+  mine: 'המקומות ששמרת מאינסטגרם ומכל מקום: על המפה, לפי אזור ולפי המסלול',
   journal: 'מה קרה כל יום, עם תמונות, מצב רוח ואנשים, וספר תמונות להדפסה',
   gear: 'מה לוקחים, באיזה תיק, מה לקנות, ובדיקה לפני שעוזבים',
   sos: 'מספרי חירום לפי מדינה, ביטוח, אנשי קשר ומידע רפואי: נשמר רק בטלפון',
@@ -81,7 +84,7 @@ export function App() {
   const { s } = store;
   const fromHash = (): [Tab, string | null] => {
     const [t, c] = location.hash.slice(1).split('/');
-    return [(['home', 'journal', 'gear', 'sos', 'remind', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
+    return [(['home', 'mine', 'journal', 'gear', 'sos', 'remind', 'recs', 'near', 'explore', 'discover', 'picks', 'route', 'trip', 'clips', 'tools', 'profile'].includes(t) ? t : 'home') as Tab, c && DEST[c] ? c : null];
   };
   const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('join') ? 'profile' : fromHash()[0]));
   const [country, setCountry] = useState<string | null>(() => fromHash()[1]);
@@ -206,6 +209,7 @@ export function App() {
         {tab === 'home' && <Home store={store} plan={plan} cloud={cloud} onOpen={setDetail} go={(t, sub) => { if (sub === 'recs' || sub === 'events') setRecsSub(sub); else if (sub) setTripSub(sub); setTab(t); if (t === 'explore') setCountry(null); }} />}
         {tab === 'trip' && <TripLog store={store} plan={plan} people={cloud.members.filter((m) => m.uid !== cloud.user?.uid).map((m) => m.name)} sub={tripSub} setSub={setTripSub} />}
         {tab === 'remind' && <Reminders store={store} plan={plan} />}
+        {tab === 'mine' && <MyPlaces store={store} plan={plan} onOpen={setDetail} />}
         {tab === 'journal' && <Journal store={store} plan={plan} />}
         {tab === 'gear' && <Gear store={store} plan={plan} />}
         {tab === 'sos' && <Sos store={store} plan={plan} goNear={() => { localStorage.setItem('trip-planner-near-cats', JSON.stringify(['medical', 'pharmacy'])); setTab('near'); }} />}

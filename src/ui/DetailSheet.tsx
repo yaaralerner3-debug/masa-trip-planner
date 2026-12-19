@@ -11,6 +11,7 @@ import { seasonFitInWindow, windowMonths } from '../engine/discover';
 import { money, monthName } from '../engine/geo';
 import { ClipEmbed, ClipQuickAdd } from './Clips';
 import { OurReviews, Photo, Lightbox, reviewsFor } from './OurReviews';
+import { MineHere } from './MyPlaces';
 import { haversine } from '../engine/geo';
 import { PLATFORM_HE } from '../services/clips';
 import { IconClose, IconExt, IconHeart, IconLock, IconQuestion, IconStar, IconX } from './Icons';
@@ -54,6 +55,7 @@ export function DetailSheet({ id, store, onClose, onOpen }: { id: string; store:
         </nav>
         <div className="sheet-body">
           <Overview d={d} onOpen={onOpen} store={store} />
+          <MineHere store={store} destId={d.id} />
           {d.kind !== 'country' && <OurReviews d={d} store={store} />}
           <Gallery d={d} store={store} />
           <Videos d={d} store={store} />

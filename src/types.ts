@@ -116,6 +116,31 @@ export interface AppState {
   journal: JournalEntry[];                    // personal, this device only (not synced)
   gear: GearItem[];                           // personal packing list, this device only
   sos: SosInfo;                               // emergency card + backpack tag, this device only (never synced)
+  myPlaces: MyPlace[];                        // the traveller's own saved places (imported list), this device only
+}
+
+export type MyPlaceType = 'sight' | 'nature' | 'cafe' | 'food' | 'shop' | 'stay' | 'other';
+export interface MyPlace {
+  id: string;
+  key: string;           // normalized name + area, for de-duplication and re-imports
+  name: string;
+  type: MyPlaceType;
+  countryHe: string;     // as in the list
+  country?: string;      // app country id, if the app knows it
+  areaHe?: string;       // the area we matched (city / region)
+  dest?: string;         // app destination id, if matched
+  lat?: number; lng?: number;
+  precision: 'dest' | 'area' | 'country' | 'none'; // pins are approximate: never an exact address
+  address?: string;
+  desc?: string;
+  unsure?: boolean;      // "זיהוי סביר — כדאי לוודא"
+  noAddress?: boolean;
+  suspicious?: string;   // why the address looks wrong
+  links: string[];       // any URLs that came with the list (map, source videos, site)
+  sources: number;       // how many source videos the list mentioned
+  dupes?: number;        // how many duplicates were merged into this one
+  visited?: boolean; fav?: boolean; note?: string;
+  at: number;
 }
 
 export type GearBag = 'big' | 'day' | 'body';

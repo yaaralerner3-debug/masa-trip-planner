@@ -387,3 +387,44 @@ describe('trip journal', () => {
     expect(journalText(s.journal, '2027-02-01')).toContain('יום 2');
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { parseList, importPlaces, findArea, coordsFromLinks, mapsLink } from '../src/engine/myPlaces';
+describe('my saved places', () => {
+  const text = readFileSync(new URL('./fixtures/saved-sample.txt', import.meta.url), 'utf8');
+  it('reads the exported list: countries, types, addresses, unsure, no address, sources', () => {
+    const p = parseList(text);
+    expect(p.length).toBe(10);
+    expect(p[0]).toMatchObject({ name: 'White Temple', type: 'sight', countryHe: 'תאילנד', where: 'Chiang Rai', sources: 1 });
+    expect(p.find((x) => x.name === 'May Cream Cafe')).toMatchObject({ type: 'cafe', noAddress: true, desc: 'בית קפה בצורת גביע גלידה.' });
+    expect(p.find((x) => x.name.startsWith('Windy'))?.unsure).toBe(true);
+    expect(p.find((x) => x.name === 'Ha Long Bay')?.sources).toBe(3);
+  });
+  it('places them by area, flags wrong addresses, merges duplicates', () => {
+    let n = 0;
+    const { list, res } = importPlaces([], parseList(text), () => String(n++));
+    expect(res.merged).toBe(1); // the White Temple twice (same address)
+    const by = (name: string) => list.find((x) => x.name.startsWith(name))!;
+    expect(by('White Temple')).toMatchObject({ dest: 'chiang-rai', precision: 'dest', dupes: 1, sources: 2 });
+    expect(by('Bangkok Grand')).toMatchObject({ dest: 'bangkok' });
+    expect(by('Ma Doo Bua')).toMatchObject({ areaHe: 'פוקט', precision: 'area' });
+    expect(by('Windy')).toMatchObject({ areaHe: 'טה שואה', precision: 'area', unsure: true });
+    expect(by('Ramen')).toMatchObject({ dest: 'tokyo' });
+    expect(by('Ha Long')).toMatchObject({ dest: 'ha-long-bay', suspicious: 'הכתובת בארה״ב' });
+    expect(by('Jellyfish')).toMatchObject({ country: 'palau', precision: 'area' });
+    expect(by('הרצל')).toMatchObject({ precision: 'none', country: undefined });
+    expect(by('May Cream')).toMatchObject({ country: 'thailand', precision: 'country' });
+    // importing again doesn't duplicate
+    const again = importPlaces(list, parseList(text), () => String(n++));
+    expect(again.list.length).toBe(list.length); expect(again.res.added.length).toBe(0);
+  });
+  it('one place per line and Google Maps links', () => {
+    const p = parseList('Wat Arun Bangkok\nhttps://www.google.com/maps/place/Lalitta+Cafe/@19.87,99.79,17z');
+    expect(p.map((x) => x.name)).toEqual(['Wat Arun Bangkok', 'Lalitta Cafe']);
+    expect(coordsFromLinks(p[1].links)).toEqual([19.87, 99.79]);
+    expect(findArea('Wat Arun Bangkok')?.dest).toBe('bangkok');
+    const { list } = importPlaces([], p, () => 'x' + Math.random());
+    expect(list[1]).toMatchObject({ lat: 19.87, precision: 'dest' });
+    expect(mapsLink(list[0])).toContain('query=Wat%20Arun%20Bangkok');
+  });
+});
