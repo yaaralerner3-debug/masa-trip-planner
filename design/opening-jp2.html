@@ -97,6 +97,19 @@ function scene(mode, uid) {
   const hat = `<g transform="translate(78 196)"><ellipse cx="6" cy="10" rx="40" ry="38" fill="#2a1a10" opacity=".35" filter="url(#bl5${uid})"/>
       <circle r="38" fill="#E2C27F"/>${[...Array(18)].map((_, i) => `<path d="M0 0L${(Math.cos(i / 18 * 6.283) * 38).toFixed(1)} ${(Math.sin(i / 18 * 6.283) * 38).toFixed(1)}" stroke="#C9A35E" stroke-width="1.1"/>`).join('')}
       <circle r="38" fill="none" stroke="#C9A35E" stroke-width="2"/><circle r="26" fill="none" stroke="#D3B06A" stroke-width="1.2"/><circle r="5" fill="#C29A55"/><path d="M-30 18C-10 34 20 34 32 22" stroke="#8B3A2A" stroke-width="2" fill="none"/></g>`;
+  const person = `<g transform="translate(0 0)">
+      <ellipse cx="70" cy="262" rx="62" ry="58" fill="#2a1a10" opacity=".38" filter="url(#bl5${uid})"/>
+      <ellipse cx="106" cy="226" rx="30" ry="15" transform="rotate(-24 106 226)" fill="#33507A"/><ellipse cx="106" cy="278" rx="30" ry="15" transform="rotate(24 106 278)" fill="#2D4670"/>
+      <path d="M92 214Q112 222 124 230M92 290Q112 282 124 274" stroke="#25395C" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="62" cy="252" rx="26" ry="50" fill="#3E5F93"/>
+      <path d="M62 206V298" stroke="#2F4C7A" stroke-width="2" opacity=".55"/>
+      <path d="M72 212Q100 226 116 248" stroke="#4A6DA3" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <path d="M72 292Q100 278 116 256" stroke="#43649A" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <circle cx="119" cy="248" r="6.5" fill="#E9C39E"/><circle cx="119" cy="257" r="6.5" fill="#DDB18B"/>
+      <ellipse cx="22" cy="252" rx="8" ry="16" fill="#3A5788"/>
+      <g transform="translate(66 252)"><circle r="37" fill="#E2C27F"/>${[...Array(18)].map((_, i) => `<path d="M0 0L${(Math.cos(i / 18 * 6.283) * 37).toFixed(1)} ${(Math.sin(i / 18 * 6.283) * 37).toFixed(1)}" stroke="#C9A35E" stroke-width="1.1"/>`).join('')}
+      <circle r="37" fill="none" stroke="#C9A35E" stroke-width="2"/><circle r="25" fill="none" stroke="#D3B06A" stroke-width="1.2"/><circle r="5" fill="#C29A55"/><path d="M-12 -33Q4 -20 -2 -6" stroke="#8B3A2A" stroke-width="1.6" fill="none" opacity=".7"/></g>
+    </g>`;
   const lantern = (x, y) => `<g class="bob"><g transform="translate(${x} ${y})"><circle r="60" fill="url(#lgl${uid})" class="glow"/>
       <rect x="-15" y="-15" width="30" height="30" rx="5" transform="translate(4 7)" fill="#0f2a28" opacity=".4" filter="url(#bl3${uid})"/>
       <rect x="-15" y="-15" width="30" height="30" rx="5" fill="#FFE9B8"/><rect x="-15" y="-15" width="30" height="30" rx="5" fill="none" stroke="#B8562E" stroke-width="2.5"/><path d="M-15 0H15M0 -15V15" stroke="#E7A15A" stroke-width="1.2"/></g></g>`;
@@ -141,9 +154,9 @@ function scene(mode, uid) {
   <rect x="-12" y="118" width="160" height="250" rx="4" transform="translate(14 18)" fill="#0f2a28" opacity=".5" filter="url(#bl6${uid})"/>
   ${planks}
   <circle cx="140" cy="128" r="11" fill="#7A5638"/><circle cx="140" cy="128" r="7" fill="#8E6845"/><circle cx="140" cy="360" r="11" fill="#7A5638"/><circle cx="140" cy="360" r="7" fill="#8E6845"/>
-  ${hat}
-  <path d="M112 252L318 330" stroke="#0f2a28" stroke-opacity=".35" stroke-width="5" transform="translate(6 10)" filter="url(#bl3${uid})"/>
-  <path d="M112 252L318 330" stroke="#D7B46A" stroke-width="4.5" stroke-linecap="round"/><path d="M150 266.5l2 -5M190 281.5l2 -5M230 296.5l2 -5M270 311.5l2 -5" stroke="#A98642" stroke-width="2"/>
+  ${person}
+  <path d="M116 252L318 330" stroke="#0f2a28" stroke-opacity=".35" stroke-width="5" transform="translate(6 10)" filter="url(#bl3${uid})"/>
+  <path d="M116 252L318 330" stroke="#D7B46A" stroke-width="4.5" stroke-linecap="round"/><path d="M150 266.5l2 -5M190 281.5l2 -5M230 296.5l2 -5M270 311.5l2 -5" stroke="#A98642" stroke-width="2"/>
   <path d="M318 330Q322 352 312 372" stroke="#fff" stroke-opacity=".7" stroke-width=".9" fill="none"/>
   <circle class="ripple" cx="312" cy="374" r="28" fill="none" stroke="#fff" stroke-width="1.5"/><circle class="ripple d2" cx="312" cy="374" r="28" fill="none" stroke="#fff" stroke-width="1.5"/><circle class="ripple d3" cx="312" cy="374" r="28" fill="none" stroke="#fff" stroke-width="1.5"/>
   <circle cx="312" cy="374" r="4.5" fill="#E2522A"/><path d="M308 374a4.5 4.5 0 0 0 9 0" fill="#fff"/>
