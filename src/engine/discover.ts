@@ -22,7 +22,8 @@ export function seasonFitInWindow(d: Destination, s: AppState): 'best' | 'ok' | 
  * budget fit and "momentum" (places near what you already liked), and keeps countries
  * early in the deck so a broad choice comes before the details.
  */
-export function rankDeck(s: AppState, pool: Destination[] = ALL): Destination[] {
+/** The score behind rankDeck, for one destination (higher = show earlier). */
+export function deckScorer(s: AppState): (d: Destination) => number {
   const p = s.profile;
   const dailyBudget = p.budget / Math.max(30, p.tripDays);
   const likedCountries = new Set<string>();
@@ -32,7 +33,7 @@ export function rankDeck(s: AppState, pool: Destination[] = ALL): Destination[] 
     if (c === 'like' || c === 'must') likedCountries.add(d.country);
     if (c === 'nope' && d.kind === 'country') nopeCountries.add(d.id);
   }
-  const score = (d: Destination) => {
+  return (d: Destination) => {
     let sc = d.interests.reduce((a, i) => a + interestWeight(s, i), 0) + personaBonus(s, d);
     const se = seasonFitInWindow(d, s);
     sc += se === 'best' ? 1.5 : se === 'ok' ? 0.4 : -2;
@@ -43,5 +44,9 @@ export function rankDeck(s: AppState, pool: Destination[] = ALL): Destination[] 
     if (d.base && !likedCountries.has(d.country)) sc -= 1;
     return sc;
   };
+}
+
+export function rankDeck(s: AppState, pool: Destination[] = ALL): Destination[] {
+  const score = deckScorer(s);
   return [...pool].sort((a, b) => score(b) - score(a));
 }

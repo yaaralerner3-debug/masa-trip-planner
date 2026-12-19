@@ -2245,3 +2245,26 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .c-empty { display: grid; gap: 12px; padding: 18px; margin-bottom: 14px; border-radius: 20px; background: #FBF8F2; text-align: center; }
 .c-empty p { margin: 0; line-height: 1.5; }
 .c-empty .pq-main { min-height: 48px; border-radius: 14px; border: 0; background: #4E6A50; color: #fff; font: 600 1rem 'Assistant', sans-serif; cursor: pointer; }
+
+/* ---------- Country page: ranked places with fit, theme, transport and attractions ---------- */
+.places.ranked .place { flex-wrap: wrap; }
+.places.ranked .p-main { min-width: 0; }
+.rank-note { margin: 6px 2px 10px; }
+.p-rank { font: 700 .85rem 'Fredoka', 'Assistant', sans-serif; color: #fff; background: #4E6A50; border-radius: 99px; padding: 1px 8px; }
+.p-fit { font-size: .85rem; font-weight: 600; color: #4E6A50; letter-spacing: .5px; }
+.p-fit span, .p-dots5 { letter-spacing: 1px; font-size: .75rem; }
+.p-fit i, .p-dots5 i { font-style: normal; color: #D8D0C2; }
+.p-theme { font-size: .88rem; color: var(--ink); }
+.p-why { font-size: .84rem; color: #A4492A; font-weight: 600; }
+.p-more { flex-basis: 100%; border-top: 1px dashed var(--line); padding: 10px 12px 12px; display: grid; gap: 8px; }
+.p-access { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.p-access small { flex-basis: 100%; color: var(--muted); }
+.p-access.a-1 b, .p-access.a-2 b { color: #A4492A; }
+.p-access .p-dots5 { color: #4E6A50; }
+.p-attr summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: #4E6A50; }
+.p-attr ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; }
+.p-attr li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.p-attr li span { display: grid; min-width: 0; }
+.p-attr li small { color: var(--muted); }
+.p-attr li a { flex: none; min-height: 44px; min-width: 44px; display: grid; place-items: center; font-weight: 700; font-size: .82rem; color: #4E6A50; }
+.p-gyg { display: block; margin: 4px 0; font-weight: 700; color: #4E6A50; min-height: 44px; line-height: 44px; }
