@@ -15,3 +15,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => { /* private mode or unsupported: the site still works online */ });
   });
 }
+
+// Ask the browser to keep this site's saved data (choices, questionnaire answers, journal) instead of
+// clearing it when space runs low or after a while without visits. Silent: no prompt on most browsers.
+navigator.storage?.persist?.().catch(() => {});

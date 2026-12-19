@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Fear, Interest, Persona as P } from '../types';
 import type { Store } from '../store';
 import { INTEREST_EMOJI, INTEREST_HE } from '../data';
@@ -44,6 +44,16 @@ function questions(p: P): Q[] {
   return qs;
 }
 
+/** What was answered, in words, for the summary list. Empty string = not answered. */
+function answerText(q: Q, p: P): string {
+  if (q.kind === 'rate') return q.items.filter((i) => typeof p.ratings[i] === 'number').map((i) => `${INTEREST_EMOJI[i]} ${INTEREST_HE[i]} ${p.ratings[i]}`).join(' · ');
+  if (q.kind === 'scale') return typeof p[q.field] === 'number' ? `${p[q.field]} מתוך 5` : '';
+  if (q.kind === 'one') return q.opts.find((o) => o.v === p[q.field])?.label ?? '';
+  const cur = p[q.field] as string[] | undefined;
+  if (!Array.isArray(cur)) return '';
+  return cur.length ? q.opts.filter((o) => cur.includes(o.v)).map((o) => o.label).join(', ') : q.none;
+}
+
 const answered = (q: Q, p: P) =>
   q.kind === 'rate' ? q.items.some((i) => typeof p.ratings[i] === 'number')
   : q.kind === 'many' ? Array.isArray(p[q.field]) : p[q.field] !== undefined;
@@ -57,13 +67,16 @@ export function PersonaQuiz({ store, onExit }: { store: Store; onExit: () => voi
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { head.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [step]);
 
+  // Editing one answer from the summary: "save" goes back to the summary, not to the next question.
+  const [editing, setEditing] = useState(false);
   const go = (n: number) => setPersona({ step: Math.max(0, n) });
-  const next = () => {
-    if (step + 1 < qs.length) return go(step + 1);
+  const finish = () => {
     const add = lovedInterests(p).filter((i) => !s.profile.interests.includes(i));
     if (add.length) setProfile({ interests: [...s.profile.interests, ...add] });
-    setPersona({ step: qs.length, done: true });
+    setEditing(false);
+    setPersona({ step: qs.length, done: true, skipped: p.skipped.filter((id) => qs.some((x) => x.id === id && !answered(x, p))) });
   };
+  const next = () => (!editing && step + 1 < qs.length ? go(step + 1) : finish());
   const skip = () => { setPersona({ skipped: [...new Set([...p.skipped, q.id])] }); next(); };
 
   if (!q) {
@@ -77,12 +90,22 @@ export function PersonaQuiz({ store, onExit }: { store: Store; onExit: () => voi
           {loved.length > 0 && <><b>מה שהכי מושך אתכם</b>
             <ul className="pq-tags">{loved.map((i) => <li key={i}>{INTEREST_EMOJI[i]} {INTEREST_HE[i]}</li>)}</ul>
             <small>נוסף לתחומי העניין שלכם. מה שהיה שם קודם נשאר.</small></>}
-          {p.skipped.length > 0 && <small>דילגתם על {p.skipped.length} שאלות. אפשר לחזור אליהן מתי שרוצים.</small>}
           <div className="pq-act">
             <button type="button" className="pq-main" onClick={onExit}>לבחור מדינות</button>
-            <button type="button" className="pq-link" onClick={() => setPersona({ step: 0, done: true })}>לעבור שוב על התשובות</button>
           </div>
         </div>
+        <div className="pq-sec"><h2>התשובות שלי</h2><small>נשמרות בטלפון הזה</small></div>
+        <ul className="h2-card pq-answers">
+          {qs.map((x, k) => { const a = answerText(x, p); return (
+            <li key={x.id}>
+              <button type="button" onClick={() => { setEditing(true); go(k); }} aria-label={`${x.title}: ${a || 'לא נענה'}. עריכה`}>
+                <span className="h2-st"><b>{x.title}</b><small className={a ? '' : 'pq-empty'}>{a || 'דילגתם · לענות עכשיו'}</small></span>
+                <span className="pq-edit">עריכה</span>
+              </button>
+            </li>
+          ); })}
+        </ul>
+        <p className="pq-fine">כדי לא לאבד אותן כשמחליפים טלפון: בפרופיל, "גיבוי לקובץ" שומר עם כל הנתונים, כולל התשובות.</p>
       </section>
     );
   }
@@ -158,10 +181,11 @@ export function PersonaQuiz({ store, onExit }: { store: Store; onExit: () => voi
       </div>
 
       <div className="pq-act">
-        <button type="button" className="pq-main" onClick={next} disabled={!ok}>{step + 1 === qs.length ? 'סיום' : 'המשך'}</button>
+        <button type="button" className="pq-main" onClick={next} disabled={!ok}>{editing ? 'שמירה' : step + 1 === qs.length ? 'סיום' : 'המשך'}</button>
         <div className="pq-sides">
-          {step > 0 ? <button type="button" className="pq-link" onClick={() => go(step - 1)}>חזרה</button> : <span />}
-          <button type="button" className="pq-link" onClick={skip}>דילוג</button>
+          {editing ? <button type="button" className="pq-link" onClick={finish}>חזרה לתשובות</button>
+            : step > 0 ? <button type="button" className="pq-link" onClick={() => go(step - 1)}>חזרה</button> : <span />}
+          {!editing && <button type="button" className="pq-link" onClick={skip}>דילוג</button>}
         </div>
       </div>
     </section>

@@ -2229,3 +2229,15 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
   .pq-prog i { transition: none; }
   .pq :is(.pq-dots button, .pq-opts button, .pq-main):active { transform: none; }
 }
+.pq-sec { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; margin-top: 8px; }
+.pq-sec h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.pq-sec small { color: var(--c-muted); font-weight: 600; }
+.pq-answers { list-style: none; margin: 0; padding: 2px 16px; }
+.pq-answers li + li { border-top: 1px solid var(--c-line); }
+.pq-answers button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.pq-answers .h2-st { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.pq-answers small { color: var(--c-muted); }
+.pq-answers small.pq-empty { color: #A4492A; font-weight: 600; }
+.pq-edit { color: var(--c-sage-d); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+.pq-answers button:focus-visible { outline: 2.5px solid var(--c-terra); outline-offset: 2px; border-radius: 10px; }
+.pq-fine { margin: 0; padding: 0 4px; font-size: .85rem; color: var(--c-muted); }
