@@ -11,7 +11,7 @@ import { searchPlaces } from '../engine/recs';
 import { KINDS, upcoming } from '../engine/reminders';
 import { KIND_HE } from '../data';
 
-export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos', sub?: TripTab | RecsTab) => void;
+export type Go = (tab: 'explore' | 'route' | 'picks' | 'clips' | 'tools' | 'profile' | 'trip' | 'near' | 'recs' | 'remind' | 'gear' | 'sos' | 'journal', sub?: TripTab | RecsTab) => void;
 const heDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short' });
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'עכשיו' : m < 60 ? `לפני ${m} דק'` : m < 1440 ? `לפני ${Math.round(m / 60)} שע'` : `לפני ${Math.round(m / 1440)} ימים`; };
 
@@ -36,6 +36,7 @@ export function Home({ store, plan, cloud, go, onOpen }: { store: Store; plan: P
     { icon: '✈️', label: 'טיסות והזמנות', act: () => go('trip', 'bookings') },
     { icon: '🚌', label: 'איך מגיעים', sub: next?.he, act: () => go('route') },
     { icon: '⏰', label: 'תזכורות', sub: nextRem ? `${KINDS[nextRem.r.kind].emoji} ${nextRem.occ.key.slice(5, 10).split('-').reverse().join('.')}` : 'ימי הולדת, פרחים…', act: () => go('remind') },
+    { icon: '📔', label: 'יומן מסע', sub: s.journal.some((j) => j.type === 'note') ? `${s.journal.filter((j) => j.type === 'note').length} ימים כתובים` : 'מה קרה היום?', act: () => go('journal') },
     { icon: '🧳', label: 'ציוד ותיקים', sub: s.gear.length ? `${s.gear.filter((g) => g.packed).length}/${s.gear.length} ארוז` : 'רשימה לפי המסלול', act: () => go('gear') },
     { icon: '🆘', label: 'כרטיס חירום', sub: 'מספרים, ביטוח, אנשי קשר', act: () => go('sos') },
     { icon: '🎲', label: 'אמת או חובה', sub: 'אתגר של היום', act: () => window.dispatchEvent(new Event('masa-tod')) },

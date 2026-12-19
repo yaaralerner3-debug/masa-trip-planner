@@ -171,6 +171,12 @@ export interface JournalEntry {
   text: string;          // what you wrote
   place?: string;        // destination id
   done?: boolean;        // dare completed
+  // full journal entries (type 'note')
+  title?: string;
+  mood?: 1 | 2 | 3 | 4 | 5;
+  photos?: string[];     // photo ids in IndexedDB (this device)
+  people?: string;       // who you were with / met
+  fav?: boolean;         // goes first in the photo book
 }
 
 /** One entry in the shared trip log. Merged between partners by id, newest updatedAt wins; deleted = tombstone. */

@@ -1806,3 +1806,69 @@ html[data-font="crispy"] :is(h1, h2, h3, h4, .bh-sub, .greet h2, .card-head h2, 
 .gear-tabs button { border-radius: 14px; padding: 8px 6px; white-space: nowrap; }
 .gear-add { grid-template-columns: 1fr auto; }
 .gear-add input { grid-column: 1 / -1; }
+
+/* ---------- trip journal ---------- */
+.journal { display: grid; gap: 12px; }
+.j-tabs { grid-template-columns: repeat(3, 1fr); }
+.j-editor { display: grid; gap: 10px; }
+.j-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.j-row label { display: grid; gap: 4px; font-size: 14px; }
+.j-editor :is(input:not([type=checkbox]), select, textarea), .book-set input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); min-width: 0; width: 100%; box-sizing: border-box; }
+.j-editor textarea { resize: vertical; line-height: 1.6; }
+.j-title { font-weight: 700; font-size: 18px !important; }
+.j-moods { gap: 6px; } .j-moods .chip { white-space: nowrap; }
+.j-prompt { margin: 0; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #f59e0b) 14%, transparent); font-size: 14.5px; }
+.j-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.j-ph { position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); background: var(--panel); }
+.j-ph img, .j-ph .ph-empty { width: 100%; height: 100%; object-fit: cover; display: block; }
+.j-ph button { position: absolute; top: 4px; inset-inline-end: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #000a; color: #fff; cursor: pointer; font-size: 12px; }
+.j-ph.add { display: grid; place-items: center; cursor: pointer; color: var(--ink); font: inherit; font-size: 13px; border-style: dashed; }
+.row-check { display: flex; gap: 8px; align-items: center; }
+.row-check input { width: 20px; height: 20px; }
+.j-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.j-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; position: relative; }
+.j-day { display: grid; gap: 8px; }
+.j-day > header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; position: sticky; top: 64px; z-index: 2; padding: 6px 12px; border-radius: 14px; background: var(--bg); }
+.j-day > header b { font-size: 18px; } .j-day > header span { color: var(--muted); font-size: 14px; } .j-day > header em { font-style: normal; font-size: 14px; }
+.j-entry { display: grid; gap: 6px; padding: 12px 14px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+.j-entry.t-truth, .j-entry.t-dare { background: color-mix(in srgb, var(--panel) 80%, #f0abfc 20%); }
+.j-head { display: flex; gap: 8px; align-items: baseline; } .j-head > span:first-child { font-size: 22px; }
+.j-entry p { margin: 0; white-space: pre-line; line-height: 1.6; }
+.j-entry small { color: var(--muted); }
+.j-grid { display: grid; gap: 4px; border-radius: 14px; overflow: hidden; grid-template-columns: repeat(2, 1fr); }
+.j-grid.n1 { grid-template-columns: 1fr; } .j-grid.n3 > :first-child { grid-row: span 2; }
+.j-grid img, .j-grid .ph-empty { width: 100%; height: 100%; min-height: 120px; max-height: 260px; object-fit: cover; display: block; }
+.j-grid.n1 img { max-height: 340px; }
+.j-acts { display: flex; gap: 14px; justify-content: flex-end; }
+.book-set { display: grid; gap: 8px; } .book-set label { display: grid; gap: 4px; font-size: 14px; }
+/* the book itself: always paper-like, whatever the skin */
+.book { display: grid; gap: 16px; }
+.book-page { background: #fffdf8; color: #2b2622; border-radius: 6px; padding: 22px 20px; box-shadow: 0 10px 30px -12px #0006; display: grid; gap: 14px; font-family: Rubik, system-ui, sans-serif; aspect-ratio: 1 / 1.414; overflow: hidden; align-content: start; }
+.book-page header h2 { margin: 0; font-size: 26px; } .book-page header small { color: #7a6f66; }
+.book-page.cover { position: relative; padding: 0; place-items: end stretch; background: #2b2622; color: #fff; }
+.book-page.cover .cover-img, .book-page.cover .ph-empty { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.book-page.cover > div { position: relative; padding: 28px 22px; background: linear-gradient(transparent, #000c); display: grid; gap: 4px; }
+.book-page.cover h1 { margin: 0; font-size: 34px; } .book-page.cover p { margin: 0; font-size: 18px; } .book-page.cover small { opacity: .85; }
+.book-photos { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+.book-photos.n1 { grid-template-columns: 1fr; }
+.book-photos figure { margin: 0; overflow: hidden; }
+.book-photos img, .book-photos .ph-empty { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.book-photos.n1 img { aspect-ratio: 3 / 2; }
+.s-polaroid .book-photos figure { background: #fff; padding: 8px 8px 26px; box-shadow: 0 4px 12px #0002; transform: rotate(-1.5deg); }
+.s-polaroid .book-photos figure:nth-child(even) { transform: rotate(1.8deg); }
+.s-clean .book-photos figure { border-radius: 4px; }
+.book-page blockquote { margin: 0; padding-inline-start: 14px; border-inline-start: 3px solid #e0a96d; font-size: 15px; line-height: 1.6; }
+.book-page blockquote p { margin: 2px 0 0; white-space: pre-line; }
+.ph-empty { display: block; background: repeating-linear-gradient(45deg, #0000000d 0 10px, #0000001a 10px 20px); }
+@media print {
+  .book, .book * { visibility: visible !important; }
+  .book { position: absolute; top: 0; left: 0; right: 0; display: block; }
+  .book-page { box-shadow: none; border-radius: 0; break-after: page; page-break-after: always; aspect-ratio: auto; min-height: 96vh; margin: 0; }
+  @page { size: A5; margin: 0; }
+}
+.j-grid { grid-auto-rows: 140px; }
+.j-grid.n1 { grid-auto-rows: 260px; }
+.j-grid img, .j-grid .ph-empty { min-height: 0; max-height: none; height: 100%; }
+.j-grid.n1 img { max-height: none; }
+.book-page.cover { align-content: end; }
+.j-tabs button { padding: 8px 4px; font-size: 14.5px; }

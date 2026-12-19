@@ -34,6 +34,7 @@ export function TruthOrDare({ store, plan, onClose }: { store: Store; plan: Plan
   const open = s.journal.filter((j) => j.type === 'dare' && j.done === false);
   const daily = s.reminders.find((r) => r.kind === 'tod');
   const recent = s.journal.filter((j) => j.type !== 'note').slice(0, 5);
+  // answers also appear in the full trip journal (יומן מסע)
 
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
   useEffect(() => { setText(''); setSaved(false); setItems([]); }, [mode, n, size]);

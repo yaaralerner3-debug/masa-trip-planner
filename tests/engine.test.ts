@@ -365,3 +365,25 @@ describe('gear and emergency', () => {
     for (const c of countries) { expect(SOS[c], c).toBeTruthy(); expect(SOS[c].police).toMatch(/^\d+$/); expect(SOS[c].ambulance).toMatch(/^\d+$/); }
   });
 });
+
+import { stopOn, byDay, photoBook, journalText } from '../src/engine/journal';
+describe('trip journal', () => {
+  const plan = { stops: [{ id: 'bangkok', arrive: '2027-02-01', leave: '2027-02-05' }, { id: 'chiang-mai', arrive: '2027-02-05', leave: '2027-02-10' }] } as never;
+  const E = (x: object) => ({ id: Math.random().toString(), at: 0, date: '2027-02-02', type: 'note', text: '', ...x }) as never;
+  it('knows where you were on a date and groups by day', () => {
+    expect(stopOn(plan, '2027-02-01')).toBe('bangkok'); expect(stopOn(plan, '2027-02-05')).toBe('chiang-mai'); expect(stopOn(plan, '2027-02-10')).toBe('chiang-mai'); expect(stopOn(plan, '2027-03-01')).toBeUndefined();
+    const d = byDay([E({ date: '2027-02-02', place: 'bangkok' }), E({ date: '2027-02-06' }), E({ date: '2027-02-02', at: 5 })], '2027-02-01');
+    expect(d.map((x) => [x.date, x.n, x.entries.length])).toEqual([['2027-02-06', 6, 1], ['2027-02-02', 2, 2]]);
+    expect(d[1].place).toBe('bangkok');
+  });
+  it('photo book: one page per place in trip order, own words and photos, favourites first', () => {
+    const s = { me: { id: 'me', name: '' }, reviews: [{ id: 'r', destId: 'bangkok', authorId: 'me', author: '', rating: 5, text: '', photos: ['p9'], at: 0, updatedAt: 0 }, { id: 'r2', destId: 'bangkok', authorId: 'friend', author: '', rating: 1, text: '', photos: ['x'], at: 0, updatedAt: 0 }],
+      journal: [E({ date: '2027-02-06', place: 'chiang-mai', photos: ['p3'], text: 'הרים' }), E({ date: '2027-02-02', place: 'bangkok', photos: ['p1'], text: 'שוק' }), E({ date: '2027-02-03', place: 'bangkok', photos: ['p2'], fav: true }), E({ type: 'dare', place: 'bangkok', text: 'עשיתי' })] } as never;
+    const b = photoBook(s, plan);
+    expect(b.map((p) => p.place)).toEqual(['bangkok', 'chiang-mai']);
+    expect(b[0].photos).toEqual(['p2', 'p1', 'p9']);
+    expect(b[0].quotes.map((q) => q.text)).toEqual(['שוק']);
+    expect(b[0].rating).toBe(5);
+    expect(journalText(s.journal, '2027-02-01')).toContain('יום 2');
+  });
+});
