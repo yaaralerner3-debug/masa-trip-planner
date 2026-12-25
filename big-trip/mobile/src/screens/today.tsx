@@ -7,6 +7,7 @@ import { Button, Card, H2, Photo, Row, Shade, T } from '@/components/ui';
 import { country, place } from '@/engine/catalog';
 import { countDays, daysBetween, fullDate, month, shortDate, today, weekday } from '@/engine/dates';
 import { nextTime, relativeDay } from '@/engine/reminders';
+import { sightsFor } from '@/engine/match';
 import { schedule, stopOn, totalDays } from '@/engine/route';
 import { updateRoute, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
@@ -22,7 +23,7 @@ export function Today() {
   const festivals = p ? (country(p.country)?.festivals ?? []).filter((f) => f.months.includes(month(here ? now : s.route.start!))) : [];
   return (
     <Screen paint="x-day" title={me.name ? `היי ${me.name}` : 'היום'} text={`${weekday(now)}, ${shortDate(now)}. ${text}`}>
-      {!stops.length ? <Card><T kind="h2">מתחילים לבנות</T><T>בוחרים מדינה, רואים מה יש בכל מקום, ומוסיפים למסלול מה שאוהבים.</T><Button title="לבחור מקומות" onPress={() => router.navigate('/discover')} /><Button soft title="להכניס קובץ גיבוי" onPress={() => router.push('/backup')} /></Card> : null}
+      {!stops.length ? <Card><T kind="h2">מתחילים לבנות</T><T>בוחרים מדינה, רואים מה יש בכל מקום, ומוסיפים למסלול מה שאוהבים.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /><Button soft title="לבחור מקומות לבד" onPress={() => router.navigate('/discover')} /><Button soft title="להכניס קובץ גיבוי" onPress={() => router.push('/backup')} /></Card> : null}
       {stops.length && (left === null || left > 0) ? <Card><DateField label="מתי יוצאים?" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />{s.route.start ? <T kind="small" color="soft">{fullDate(s.route.start)}. אפשר לשנות מתי שרוצים.</T> : null}</Card> : null}
       {p && show ? (
         <>
@@ -35,11 +36,12 @@ export function Today() {
             </View>
           </Card>
           <H2>מה עושים כאן</H2>
-          <Card>{p.sights.slice(0, 4).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} right={x.photo ? <Photo name={x.photo} style={{ width: 72, height: 72, borderRadius: radius.m }} /> : <View />} />)}<Button soft small title={`הכול על ${p.name}`} onPress={() => openPlace(p.id)} /></Card>
+          <Card>{sightsFor(p, me).slice(0, 4).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} right={x.photo ? <Photo name={x.photo} style={{ width: 72, height: 72, borderRadius: radius.m }} /> : <View />} />)}<Button soft small title={`הכול על ${p.name}`} onPress={() => openPlace(p.id)} /></Card>
           {q ? <><H2>{here ? `אחר כך, ל${q.name}` : `ומשם ל${q.name}`}</H2><WayLine a={p} b={q} /></> : null}
           {festivals.length ? <><H2>חגים בתקופה הזאת</H2><Card>{festivals.map((f, i) => <Row key={f.name} first={!i} title={f.name} text={`${f.what} ${f.tip}`} />)}</Card></> : null}
         </>
       ) : null}
+      {here ? <><H2>היומן</H2><Card><T>{me.diary.some((d) => d.date === now) ? 'כבר כתבת היום. אפשר להוסיף עוד.' : `מה היה היום ב${p!.name}?`}</T><Button small soft title="לכתוב ביומן" onPress={() => router.push('/diary')} /></Card></> : null}
       {next.length ? <><H2>תזכורות</H2><Card>{next.map((x, i) => <Row key={x.r.id} first={!i} title={x.r.name} text={relativeDay(x.d, now)} onPress={() => router.push('/reminders')} />)}</Card></> : null}
       {missing.length ? <><H2>לפני שיוצאים</H2><Card onPress={() => router.push('/documents')} label="מסמכים"><T kind="h3">מסמכים שעוד חסרים</T><T color="soft">{missing.map((d) => d.name).join(', ')}</T></Card></> : null}
     </Screen>

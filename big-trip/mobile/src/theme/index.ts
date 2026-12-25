@@ -12,6 +12,9 @@ const dark: typeof light = {
 export type Colors = typeof light;
 export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
 
+/** One colour for each country along a drawn route. White words are readable on all of them. */
+export const ROUTE = ['#1d5a43', '#a8442a', '#2f5d8a', '#8a5a12', '#6b4a86', '#2b6f74', '#93405f'] as const;
+
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 32 } as const;
 export const radius = { s: 12, m: 16, l: 22, pill: 999 } as const;
 export const fonts = { regular: 'Fredoka_500Medium', bold: 'Fredoka_600SemiBold', heavy: 'Fredoka_700Bold' } as const;

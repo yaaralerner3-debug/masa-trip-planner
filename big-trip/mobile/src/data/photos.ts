@@ -1102,3 +1102,22 @@ export const PAINT: Record<string, number> = {
   'x-village': require('../../assets/paint/x-village.webp'),
   'za': require('../../assets/paint/za.webp'),
 };
+export const QUIZ: Record<string, number> = {
+  nature: require('../../assets/quiz/nature.webp'),
+  trek: require('../../assets/quiz/trek.webp'),
+  beach: require('../../assets/quiz/beach.webp'),
+  dive: require('../../assets/quiz/dive.webp'),
+  surf: require('../../assets/quiz/surf.webp'),
+  wild: require('../../assets/quiz/wild.webp'),
+  adv: require('../../assets/quiz/adv.webp'),
+  moto: require('../../assets/quiz/moto.webp'),
+  culture: require('../../assets/quiz/culture.webp'),
+  history: require('../../assets/quiz/history.webp'),
+  food: require('../../assets/quiz/food.webp'),
+  night: require('../../assets/quiz/night.webp'),
+  calm: require('../../assets/quiz/calm.webp'),
+  spirit: require('../../assets/quiz/spirit.webp'),
+  course: require('../../assets/quiz/course.webp'),
+  city: require('../../assets/quiz/city.webp'),
+  unique: require('../../assets/quiz/unique.webp'),
+};

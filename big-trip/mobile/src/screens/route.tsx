@@ -9,7 +9,8 @@ import { country, place } from '@/engine/catalog';
 import { countDays, countPlaces, MONTHS, span } from '@/engine/dates';
 import { arrange, byCountry, monthsFor, moveStop, removeStop, schedule, setDays, toggleLock, totalDays, type Route as Trip, type Scheduled } from '@/engine/route';
 import { formatPrice, legKey, pick, ways } from '@/engine/ways';
-import { updateRoute, useMe, useStore } from '@/state/store';
+import { landWarnings } from '@/engine/planner';
+import { update, updateRoute, useMe, useStore } from '@/state/store';
 import { BAR, space, useColors } from '@/theme';
 import { ask } from '@/utils/ask';
 
@@ -73,6 +74,8 @@ export function RouteScreen() {
     setUndo(s.route);
     updateRoute(arrange);
   };
+  const warnings = [...landWarnings(Object.fromEntries(ids.map((id) => [id, groups.filter((g) => g.country === id).reduce((n, g) => n + g.days, 0)]))).filter((w) => !s.route.warnings?.length || !w.includes('דרכון')), ...(s.route.warnings ?? [])];
+  const back = async () => { if (await ask('להחזיר את המסלול הקודם?', `יש בו ${countPlaces(s.previous!.stops.length)}. מה שרואים עכשיו יוחלף, ואפשר לחזור גם אליו.`, 'להחזיר')) { setUndo(null); update((x) => (x.previous ? { ...x, route: x.previous, previous: x.route.stops.length ? x.route : null } : x)); } };
   return (
     <FlatList ref={list} data={shown} keyExtractor={(x) => x.id} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never" initialNumToRender={4} windowSize={7}
       renderItem={({ item, index }) => <StopCard s={item} before={index ? stops[item.index - 1] : undefined} last={item.index === stops.length - 1} />}
@@ -85,14 +88,16 @@ export function RouteScreen() {
                 <DateField label="יוצאים" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />
                 {stops.length > 1 ? <T kind="small" color="soft">{cost.hi ? `כל המעברים יחד: ${formatPrice([cost.lo, cost.hi])} לשניים${cost.unknown ? `, לא כולל ${cost.unknown} מעברים שהמחיר שלהם לא ידוע` : ''}.` : 'מחירי המעברים עוד לא ידועים.'}</T> : null}
                 <View style={{ flexDirection: 'row', gap: space.s }}><Button small soft style={{ flex: 1 }} title="להוסיף מקום" icon="plus" onPress={() => router.navigate('/discover')} />{stops.length > 2 ? <Button small soft style={{ flex: 1 }} title="לסדר לפי קרבה" onPress={sort} /> : null}</View>
+                <Button small soft title="לבנות לי מסלול" onPress={() => router.push('/build')} />
+                {s.previous ? <Button small soft title="להחזיר את המסלול הקודם" onPress={back} /> : null}
                 {undo ? <Button small soft title="לבטל את הסידור" onPress={() => { const u = undo; setUndo(null); updateRoute(() => u); }} /> : null}
               </Card>
-              {s.route.warnings?.length ? <Card style={{ backgroundColor: c.tint }}><T kind="h3">חשוב לדעת</T>{s.route.warnings.slice(0, more ? undefined : 1).map((w) => <T key={w} kind="small">{w}</T>)}{s.route.warnings.length > 1 ? <Button small soft title={more ? 'פחות' : `עוד ${s.route.warnings.length - 1} דברים`} onPress={() => setMore(!more)} /> : null}</Card> : null}
+              {warnings.length ? <Card style={{ backgroundColor: c.tint }}><T kind="h3">חשוב לדעת</T>{warnings.slice(0, more ? undefined : 1).map((w) => <T key={w} kind="small">{w}</T>)}{warnings.length > 1 ? <Button small soft title={more ? 'פחות' : `עוד ${warnings.length - 1} דברים`} onPress={() => setMore(!more)} /> : null}</Card> : null}
               {ids.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}><Chip title="הכול" on={!chosen} onPress={() => setOnly(null)} />{ids.map((id) => <Chip key={id} title={`${country(id)?.name} ${groups.filter((g) => g.country === id).reduce((n, g) => n + g.days, 0)}`} on={chosen === id} onPress={() => setOnly(id)} />)}</ScrollView> : null}
               {chosen && s.route.notes?.[chosen] ? <Card><T>{s.route.notes[chosen]}</T></Card> : null}
               {months && (months.best.length || months.ok.length) ? <Card><T kind="h3">{months.best.length ? 'הכי טוב לכולם' : 'מתאים לכולם'}</T><T>{(months.best.length ? months.best : months.ok).map((m) => MONTHS[m - 1]).join(', ')}</T></Card> : null}
             </>
-          ) : <Card><T kind="h2">עוד לא בחרנו מקומות</T><T>נכנסים למדינה, רואים מה יש בה, ולוחצים על הפלוס.</T><Button title="לבחור מקומות" onPress={() => router.navigate('/discover')} /></Card>}
+          ) : <Card><T kind="h2">עוד לא בחרנו מקומות</T><T>נכנסים למדינה, רואים מה יש בה, ולוחצים על הפלוס.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /><Button soft title="לבחור מקומות לבד" onPress={() => router.navigate('/discover')} />{s.previous ? <Button soft title="להחזיר את המסלול הקודם" onPress={back} /> : null}</Card>}
         </>
       }
     />

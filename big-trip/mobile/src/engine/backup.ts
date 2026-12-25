@@ -1,8 +1,11 @@
-import { emptyState, newPerson, type AppState, type Person } from '../state/model';
+import { emptyState, filesOf, newPerson, type AppState, type DocumentEntry, type Mark, type Person } from '../state/model';
 import { country, place } from './catalog';
 import { isDate } from './dates';
 import { RATES } from './money';
+import { ABOUT, TOPICS, type Answers } from './quiz';
+import { questionsOf } from './place-fit';
 import { REPEATS } from './reminders';
+import type { Route } from './route';
 
 const APP = 'big-trip';
 export type Files = Record<string, string>;
@@ -20,6 +23,25 @@ const oneOf = <T,>(x: unknown, all: readonly T[], or: T) => (all.includes(x as T
 /** Document ids become file names, so they may hold nothing but letters and digits. */
 const safeId = (x: unknown) => (typeof x === 'string' && /^[\w-]{1,40}$/.test(x) ? x : '');
 
+const readFiles = (x: unknown, files: Files): DocumentEntry[] =>
+  list(x).filter((d) => safeId(d.id) && files[d.id as string]).map((d) => ({ id: safeId(d.id), kind: text(d.kind, 20), name: text(d.name, 80), type: text(d.type, 60), size: Number(d.size) || 0, date: isDate(d.date) ? d.date : '' }));
+const whole = (n: unknown, below: number): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < below;
+const wholes = (x: unknown, below: number) => (Array.isArray(x) ? [...new Set(x.filter((n) => whole(n, below)))] : []);
+
+function readAnswers(x: unknown): Answers {
+  const q = obj(x) || {}, yes = obj(q.yes) || {}, more = obj(q.more) || {}, about = obj(q.about) || {}, out: Answers = { yes: {}, more: {}, about: {} };
+  for (const t of TOPICS) {
+    if (whole(yes[t.id], 2)) out.yes[t.id] = yes[t.id] as 0 | 1;
+    const l = wholes(more[t.id], t.more.length);
+    if (out.yes[t.id] === 1 && Array.isArray(more[t.id])) out.more[t.id] = l;
+  }
+  for (const a of ABOUT) {
+    const v = about[a.id];
+    if (a.many ? Array.isArray(v) : whole(v, a.options.length)) out.about[a.id] = a.many ? wholes(v, a.options.length) : (v as number);
+  }
+  return out;
+}
+
 function readPerson(p: Obj, files: Files): Person | null {
   const id = safeId(p.id);
   if (!id) return null;
@@ -27,7 +49,7 @@ function readPerson(p: Obj, files: Files): Person | null {
   const passports = Array.isArray(p.passports) ? p.passports.filter((x): x is string => x === 'il' || x === 'at') : [];
   return {
     ...newPerson(id, text(p.name, 40)),
-    documents: list(p.documents).filter((d) => safeId(d.id) && files[d.id as string]).map((d) => ({ id: safeId(d.id), kind: text(d.kind, 20), name: text(d.name, 80), type: text(d.type, 60), size: Number(d.size) || 0, date: isDate(d.date) ? d.date : '' })),
+    documents: readFiles(p.documents, files),
     have: flags(p.have), packed: flags(p.packed),
     reminders: list(p.reminders).filter((r) => safeId(r.id) && text(r.name) && isDate(r.date)).map((r) => ({
       id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(isDate(r.done) ? { done: r.done } : {}),
@@ -39,6 +61,23 @@ function readPerson(p: Obj, files: Files): Person | null {
     })),
     taste: { ...([0, 1, 2].includes(t.money as number) ? { money: t.money as 0 | 1 | 2 } : {}), ...([0, 1, 2, 3].includes(t.leg as number) ? { leg: t.leg as 0 | 1 | 2 | 3 } : {}), ...(typeof t.smallPlanes === 'boolean' ? { smallPlanes: t.smallPlanes } : {}) },
     address: oneOf(p.address, ['f', 'm'] as const, 'f'), passports: passports.length ? passports : ['il'],
+    quiz: readAnswers(p.quiz),
+    marks: Object.fromEntries(Object.entries(obj(p.marks) || {}).filter(([k, v]) => (place(k) || country(k)) && whole(v, 5))) as Record<string, Mark>,
+    fits: Object.fromEntries(Object.entries(obj(p.fits) || {}).filter((e): e is [string, number[]] => { const x = place(e[0]); return !!x && Array.isArray(e[1]) && e[1].length === questionsOf(x).length + 1 && e[1].every((n) => whole(n, 3)); })),
+    diary: list(p.diary).filter((d) => safeId(d.id) && isDate(d.date)).map((d) => ({
+      id: safeId(d.id), date: d.date as string, text: text(d.text, 20000), ...(typeof d.place === 'string' && place(d.place) ? { place: d.place } : {}), ...(d.question ? { question: text(d.question, 400) } : {}), photos: readFiles(d.photos, files),
+    })),
+  };
+}
+
+function readRoute(r: Obj): Route {
+  const seen = new Set<string>();
+  const stops = list(r.stops).filter((x) => typeof x.id === 'string' && place(x.id) && !seen.has(x.id) && seen.add(x.id))
+    .map((x) => ({ id: x.id as string, days: Math.min(90, Math.max(1, Math.round(Number(x.days)) || 1)), ...(x.locked === true ? { locked: true } : {}) }));
+  const strings = (o: unknown) => Object.fromEntries(Object.entries(obj(o) || {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  return {
+    stops, start: isDate(r.start) ? r.start : null, way: strings(r.way), ...(obj(r.notes) ? { notes: strings(r.notes) } : {}),
+    ...(Array.isArray(r.warnings) ? { warnings: r.warnings.filter((x): x is string => typeof x === 'string') } : {}),
   };
 }
 
@@ -53,24 +92,18 @@ export function readBackup(raw: string): ReadResult {
 }
 
 export function clean(s: Obj, files: Files): ReadResult {
-  const base = emptyState(), r = obj(s.route) || {}, seen = new Set<string>();
+  const base = emptyState();
   const raw = list(s.people);
   const people = raw.map((p) => readPerson(p, files)).filter((p): p is Person => !!p);
   if (!people.length) people.push(base.people[0]);
-  const stops = list(r.stops).filter((x) => typeof x.id === 'string' && place(x.id) && !seen.has(x.id) && seen.add(x.id))
-    .map((x) => ({ id: x.id as string, days: Math.min(90, Math.max(1, Math.round(Number(x.days)) || 1)), ...(x.locked === true ? { locked: true } : {}) }));
-  const strings = (o: unknown) => Object.fromEntries(Object.entries(obj(o) || {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
   const state: AppState = {
     ...base, started: s.started === true, people, current: people.some((p) => p.id === s.current) ? (s.current as string) : people[0].id,
-    route: {
-      stops, start: isDate(r.start) ? r.start : null, way: strings(r.way), ...(obj(r.notes) ? { notes: strings(r.notes) } : {}),
-      ...(Array.isArray(r.warnings) ? { warnings: r.warnings.filter((x): x is string => typeof x === 'string') } : {}),
-    },
+    route: readRoute(obj(s.route) || {}), previous: obj(s.previous) ? readRoute(s.previous as Obj) : null,
     favorites: Array.isArray(s.favorites) ? s.favorites.filter((x): x is string => typeof x === 'string' && !!(place(x) || country(x))) : [],
     expenses: list(s.expenses).filter((e) => safeId(e.id) && typeof e.amount === 'number' && e.amount > 0 && RATES[e.currency as string] && isDate(e.date))
       .map((e) => ({ id: safeId(e.id), what: text(e.what, 80), amount: e.amount as number, currency: e.currency as string, date: e.date as string, by: text(e.by, 40) })),
     budget: typeof s.budget === 'number' && s.budget > 0 ? s.budget : null, level: oneOf(s.level, [0, 1, 2] as const, 1), farRegions: s.farRegions === true,
   };
-  const before = raw.reduce((n, p) => n + list(p.documents).length, 0);
-  return { ok: true, state, files, missing: before - people.reduce((n, p) => n + p.documents.length, 0) };
+  const before = raw.reduce((n, p) => n + list(p.documents).length + list(p.diary).reduce((m, d) => m + list(d.photos).length, 0), 0);
+  return { ok: true, state, files, missing: before - people.reduce((n, p) => n + filesOf(p).length, 0) };
 }

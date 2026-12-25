@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
-import { PAINT, PHOTOS } from '@/data/photos';
+import { PAINT, PHOTOS, QUIZ } from '@/data/photos';
 import { fonts, lift, radius, space, type, useColors, type Colors } from '@/theme';
 import { openUrl } from '@/utils/open';
 import { Icon, type IconName } from './icon';
@@ -19,11 +19,17 @@ export function T({ kind = 'body', color = 'ink', center, style, lines, children
 
 export function Photo({ name, style, label }: { name?: string; style?: StyleProp<ViewStyle>; label?: string }) {
   const c = useColors();
-  const source = name ? PHOTOS[name] ?? PAINT[name] : undefined;
+  const source = name ? PHOTOS[name] ?? PAINT[name] ?? QUIZ[name] : undefined;
   return <View style={[{ backgroundColor: c.tint, overflow: 'hidden' }, style]}>{source ? <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} recyclingKey={name} accessibilityLabel={label} accessible={!!label} /> : null}</View>;
 }
 /** Darkens the bottom of a picture so white words stay readable. */
 export const Shade = ({ from = 0.35 }: { from?: number }) => <LinearGradient pointerEvents="none" colors={['rgba(12,24,18,0)', 'rgba(12,24,18,0.72)']} locations={[from, 1]} style={StyleSheet.absoluteFill} />;
+
+/** A thin line that fills up as the answers come in. */
+export function Progress({ part, light, label }: { part: number; light?: boolean; label: string }) {
+  const c = useColors();
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ height: 6, borderRadius: radius.pill, backgroundColor: light ? 'rgba(255,255,255,0.35)' : c.tint, overflow: 'hidden' }}><View style={{ height: 6, borderRadius: radius.pill, backgroundColor: light ? '#fff' : c.deep, width: `${Math.round(part * 100)}%` }} /></View>;
+}
 
 export function Card({ children, style, onPress, label }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; label?: string }) {
   const c = useColors();
@@ -57,11 +63,11 @@ export function RoundButton({ icon, label, onPress, disabled, on, dark, size = 4
   );
 }
 
-export function Chip({ title, on, onPress }: { title: string; on?: boolean; onPress: () => void }) {
+export function Chip({ title, on, onPress, disabled, label }: { title: string; on?: boolean; onPress: () => void; disabled?: boolean; label?: string }) {
   const c = useColors();
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on }} accessibilityLabel={title} onPress={() => { touch(); onPress(); }}
-      style={{ minHeight: 44, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? c.deep : c.card, borderWidth: 1, borderColor: on ? c.deep : c.line }}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on, disabled: !!disabled }} aria-pressed={!!on} accessibilityLabel={label ?? title} disabled={disabled} onPress={() => { touch(); onPress(); }}
+      style={{ minHeight: 44, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? c.deep : c.card, borderWidth: 1, borderColor: on ? c.deep : c.line, opacity: disabled ? 0.55 : 1 }}>
       <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: fonts.bold, fontSize: 16, color: on ? c.onDeep : c.good }}>{title}</Text>
     </Pressable>
   );

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { clean } from '../engine/backup';
-import { emptyState, type AppState, type Person } from './model';
+import { emptyState, filesOf, type AppState, type Mark, type Person } from './model';
 import { storage } from './storage';
 
 const KEY = 'state';
@@ -13,7 +13,7 @@ function load(): AppState {
   try {
     const s = JSON.parse(raw);
     // Documents are files of their own, so every entry counts as present here.
-    const files = Object.fromEntries((s.people || []).flatMap((p: Person) => p.documents || []).map((d: { id: string }) => [d.id, 'kept']));
+    const files = Object.fromEntries((s.people || []).flatMap((p: Partial<Person>) => filesOf({ documents: [], diary: [], ...p } as Person)).map((d: { id: string }) => [d.id, 'kept']));
     const r = clean(s, files);
     if (r.ok) return r.state;
   } catch { /* handled below */ }
@@ -39,5 +39,7 @@ export const useStore = () => useSyncExternalStore(subscribe, getState, getState
 export const currentPerson = (s: AppState) => s.people.find((p) => p.id === s.current) || s.people[0];
 export const useMe = () => currentPerson(useStore());
 export const updateMe = (f: (p: Person) => Person) => update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.current ? f(p) : p)) }));
+/** A second tap on the same mark takes it off. */
+export const mark = (id: string, m: Mark) => updateMe((p) => { const marks = { ...p.marks }; if (marks[id] === m) delete marks[id]; else marks[id] = m; return { ...p, marks }; });
 export const updateRoute = (f: (r: AppState['route']) => AppState['route']) => update((s) => { const route = f(s.route); return route === s.route ? s : { ...s, route }; });
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

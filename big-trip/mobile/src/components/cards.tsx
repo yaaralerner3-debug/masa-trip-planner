@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { country, place, type Place } from '@/engine/catalog';
 import { countDays } from '@/engine/dates';
+import { BEEN, LEVEL_NAMES, matches, monthOfTrip, NO } from '@/engine/match';
 import { formatPrice, formatRange, legKey, modeName, pick, ways } from '@/engine/ways';
 import { updateRoute, useMe, useStore } from '@/state/store';
 import { addStop, removeStop } from '@/engine/route';
@@ -31,6 +32,19 @@ export function AddButton({ id, small }: { id: string; small?: boolean }) {
   return <Button small={small} soft={on} icon={on ? 'check' : 'plus'} title={on ? 'במסלול' : 'להוסיף למסלול'} label={`${on ? 'להוציא מהמסלול' : 'להוסיף למסלול'}: ${place(id)?.name}`} onPress={toggle} />;
 }
 
+const SEASON_NAMES = { good: 'עונה טובה', ok: 'עונת ביניים', bad: 'לא העונה' } as const;
+/** How this place fits whoever holds the phone. Null before there are enough answers. */
+export function useMatch(p: Place) {
+  const me = useMe(), all = matches(me, monthOfTrip(me, useStore().route.start)).get(p.country)!;
+  return { found: all.places.find((x) => x.place.id === p.id)!, known: all.level !== null, mark: me.marks[p.id] };
+}
+function FitLine({ p }: { p: Place }) {
+  const { found: m, known, mark } = useMatch(p);
+  if (mark === NO || mark === BEEN) return <T kind="small" color="soft">{mark === NO ? 'סימנת: לא' : 'סימנת: הייתי'}</T>;
+  const line = [known && m.why.length ? `בשבילך: ${m.why.slice(0, 3).join(', ')}` : '', m.season ? SEASON_NAMES[m.season] : ''].filter(Boolean).join(' · ');
+  return <>{line ? <T kind="small" color="good">{line}</T> : null}{known && m.warn.length ? <T kind="tiny" color="warn">{m.warn.join(', ')}</T> : null}</>;
+}
+
 /** Big picture card of a place. The plus is separate, so a tap on the card only opens it. */
 export function PlaceCard({ p, width, showCountry }: { p: Place; width?: number; showCountry?: boolean }) {
   const c = useColors(), [on, toggle] = useInRoute(p.id);
@@ -41,6 +55,7 @@ export function PlaceCard({ p, width, showCountry }: { p: Place; width?: number;
         <View style={{ position: 'absolute', height: 190, start: 0, end: 0, justifyContent: 'flex-end', padding: space.l }}><Shade /><T kind="h2" color="#fff" lines={2}>{p.name}</T></View>
         <View style={{ padding: space.l, gap: 4 }}>
           <T kind="small" lines={3}>{p.deep?.lead ?? p.about}</T>
+          <FitLine p={p} />
           <T kind="tiny" color="soft">{[showCountry ? country(p.country)?.name : '', `מומלץ ${countDays(p.days[1])}`, `${p.sights.length} אטרקציות`].filter(Boolean).join(' · ')}</T>
         </View>
       </Pressable>
@@ -51,12 +66,14 @@ export function PlaceCard({ p, width, showCountry }: { p: Place; width?: number;
 
 export function CountryCard({ id, width }: { id: string; width: number }) {
   const c = country(id)!, days = useStore().route.stops.filter((s) => place(s.id)?.country === id).reduce((n, s) => n + s.days, 0);
+  const me = useMe(), m = matches(me, monthOfTrip(me, useStore().route.start)).get(id)!;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={c.name} onPress={() => { touch(); openCountry(id); }} style={({ pressed }) => [{ width, height: 172, borderRadius: radius.l, borderCurve: 'continuous', overflow: 'hidden', opacity: pressed ? 0.85 : 1 }]}>
       <Photo name={paintOf(id)} style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }} /><Shade from={0.3} />
       <View style={{ flex: 1, justifyContent: 'flex-end', padding: space.m }}>
         <T kind="h3" color="#fff" lines={2}>{c.name}</T>
         {days ? <T kind="tiny" color="#fff">{countDays(days)} במסלול</T> : null}
+        {m.level === 'top' || m.level === 'mid' ? <T kind="tiny" color="#fff">{LEVEL_NAMES[m.level]}</T> : null}
       </View>
     </Pressable>
   );

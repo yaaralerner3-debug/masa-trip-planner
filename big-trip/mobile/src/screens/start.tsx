@@ -11,7 +11,7 @@ import { space } from '@/theme';
 
 export function Start() {
   const me = useMe(), inset = useSafeAreaInsets(), [name, setName] = useState(me.name);
-  const go = () => { updateMe((p) => ({ ...p, name: name.trim() })); update((s) => ({ ...s, started: true })); router.replace('/'); };
+  const go = () => { updateMe((p) => ({ ...p, name: name.trim() })); update((s) => ({ ...s, started: true })); router.replace('/'); router.push('/quiz'); };
   return (
     <View style={{ flex: 1, backgroundColor: '#2c3b2c' }}>
       <Image source={PAINT['x-pond']} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />

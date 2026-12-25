@@ -8,6 +8,7 @@ import credits from '@/data/credits.json';
 import { countries, country, place } from '@/engine/catalog';
 import { formatNumber, toShekels } from '@/engine/money';
 import { gearFor } from '@/engine/packing';
+import { countDone, STEPS } from '@/engine/quiz';
 import { recovered, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
 import { openUrl } from '@/utils/open';
@@ -15,8 +16,10 @@ import { space } from '@/theme';
 
 export function Me() {
   const s = useStore(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
+  const answered = countDone(me);
   const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
   const rows: [string, string, Href][] = [
+    ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
     ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
     ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as [string, string, Href]] : []), ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],

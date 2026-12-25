@@ -2,14 +2,16 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AddButton, coverOf, openCountry } from '@/components/cards';
+import { AddButton, coverOf, openCountry, useMatch } from '@/components/cards';
 import { goBack, Screen } from '@/components/screen';
-import { Bullets, Button, Card, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
+import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
 import { countDays, MONTHS } from '@/engine/dates';
 import { formatNumber } from '@/engine/money';
+import { judge, VERDICTS } from '@/engine/place-fit';
 import { formatMinutes, mapsLink } from '@/engine/ways';
-import { update, useMe, useStore } from '@/state/store';
+import { MARKS, type Mark } from '@/state/model';
+import { mark, update, useMe, useStore } from '@/state/store';
 import { BAR, radius, space, useColors } from '@/theme';
 import { openUrl } from '@/utils/open';
 
@@ -50,6 +52,20 @@ function SightCard({ p, x }: { p: Place; x: Sight }) {
   );
 }
 
+function Fit({ p }: { p: Place }) {
+  const { found: m, known } = useMatch(p), me = useMe(), r = me.fits[p.id] ? judge(p, me.fits[p.id]) : null, open = () => router.push({ pathname: '/fit/[id]', params: { id: p.id } });
+  return (
+    <Card style={{ marginTop: space.l }}><T kind="h3">זה בשבילך?</T>
+      {known ? m.why.length ? <T>לפי התשובות שלך יש כאן: {m.why.slice(0, 5).join(', ')}.</T> : <T>לא מצאתי כאן הרבה ממה שסימנת.</T> : null}
+      {known && m.warn.length ? <T color="warn">לשים לב: {m.warn.join(', ')}.</T> : null}
+      {r ? <T kind="bodyBold" color="good">{VERDICTS[r.value]}{r.value ? `. ${countDays(r.days)}` : ''}</T> : <T color="soft">כמה שאלות על המקום, ובסוף: אם זה בשבילך וכמה ימים לתת לו.</T>}
+      <Button small soft title={r ? 'לראות את התשובה' : 'לבדוק אם זה בשבילי'} onPress={open} />
+      <Wrap>{MARKS.map((n, k) => <Chip key={n} title={n} label={`${n}: ${p.name}`} on={me.marks[p.id] === k} onPress={() => mark(p.id, k as Mark)} />)}</Wrap>
+      {known ? null : <Button small soft title="לענות על שאלות ההיכרות" onPress={() => router.push('/quiz')} />}
+    </Card>
+  );
+}
+
 const PARTS = [['sights', 'אטרקציות'], ['say', 'מה אומרים'], ['food', 'אוכל'], ['stay', 'לינה'], ['go', 'להגיע']] as const;
 
 export function PlaceScreen({ id }: { id: string }) {
@@ -57,7 +73,7 @@ export function PlaceScreen({ id }: { id: string }) {
   if (!p) return <Screen paint="x-karst" title="המקום לא נמצא" back><Note>אפשר לחזור לגילוי ולבחור אחר.</Note></Screen>;
   const land = country(p.country)!, d = p.deep, sights = [...p.sights].sort((a, b) => Number(b.must) - Number(a.must)), mine = me.saved.filter((x) => x.place === id);
   const has = { sights: sights.length, say: p.voices.length + (d?.said.length ?? 0) + (p.google ? 1 : 0) + p.clips.length, food: p.food.length, stay: p.stays.length, go: 1 };
-  const mark = (k: string) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => { y.current[k] = e.nativeEvent.layout.y; } });
+  const spot = (k: string) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => { y.current[k] = e.nativeEvent.layout.y; } });
   const base = useRef(0);
   return (
     <ScrollView ref={scroll} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never">
@@ -70,14 +86,15 @@ export function PlaceScreen({ id }: { id: string }) {
           <AddButton id={id} />
           <Wrap>{PARTS.filter(([k]) => has[k]).map(([k, n]) => <Button key={k} soft small title={n} onPress={() => scroll.current?.scrollTo({ y: base.current + (y.current[k] ?? 0), animated: true })} />)}</Wrap>
         </View>
-        {d?.yes?.length || d?.no?.length ? <Card style={{ marginTop: space.l }}>{d.yes?.length ? <><T kind="h3">למי זה מתאים</T><Bullets items={d.yes} /></> : null}{d.no?.length ? <><T kind="h3">למי פחות</T><Bullets items={d.no} color="soft" /></> : null}{d.tip ? <><T kind="h3">טיפ</T><T>{d.tip}</T></> : null}</Card> : null}
+        <Fit p={p} />
+        {d?.yes?.length || d?.no?.length ? <Card>{d.yes?.length ? <><T kind="h3">למי זה מתאים</T><Bullets items={d.yes} /></> : null}{d.no?.length ? <><T kind="h3">למי פחות</T><Bullets items={d.no} color="soft" /></> : null}{d.tip ? <><T kind="h3">טיפ</T><T>{d.tip}</T></> : null}</Card> : null}
         {mine.length ? <><H2>מה ששמרת כאן</H2><Card>{mine.map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card></> : null}
 
-        <View {...mark('sights')}><H2>אטרקציות ב{p.name}</H2>{(all ? sights : sights.slice(0, 5)).map((x) => <SightCard key={x.id} p={p} x={x} />)}{sights.length > 5 && !all ? <Button soft title={`להראות את כל ה־${sights.length}`} style={{ marginHorizontal: space.l }} onPress={() => setAll(true)} /> : null}</View>
+        <View {...spot('sights')}><H2>אטרקציות ב{p.name}</H2>{(all ? sights : sights.slice(0, 5)).map((x) => <SightCard key={x.id} p={p} x={x} />)}{sights.length > 5 && !all ? <Button soft title={`להראות את כל ה־${sights.length}`} style={{ marginHorizontal: space.l }} onPress={() => setAll(true)} /> : null}</View>
         {p.worth.length || p.skip.length ? <><H2>טיפים</H2><Card>{p.worth.length ? <><T kind="h3">שווה</T><Bullets items={p.worth} /></> : null}{p.skip.length ? <><T kind="h3">לוותר</T><Bullets items={p.skip} color="soft" /></> : null}</Card></> : null}
 
         {has.say ? (
-          <View {...mark('say')}><H2>מה אומרים על {p.name}</H2>
+          <View {...spot('say')}><H2>מה אומרים על {p.name}</H2>
             {p.voices.length || d?.said.length ? <Card>
               {d?.said.map((v) => <View key={v.text} style={{ gap: 2, paddingBottom: space.s }}><T>{v.text}</T><LinkText title={site(v.url)} url={v.url} /></View>)}
               {p.voices.map((v) => <View key={v.text} style={{ gap: 2, paddingBottom: space.s }}><T>{v.text}</T><LinkText title={`${v.user}, רדיט, ${+v.when.slice(5)}.${v.when.slice(0, 4)}`} url={`https://www.reddit.com/r/${v.post.split('/')[0]}/comments/${v.post.split('/')[1]}/`} /></View>)}
@@ -87,17 +104,17 @@ export function PlaceScreen({ id }: { id: string }) {
           </View>
         ) : null}
 
-        {p.food.length ? <View {...mark('food')}><H2>איפה אוכלים</H2><Card>{p.food.map((f, i) => (
+        {p.food.length ? <View {...spot('food')}><H2>איפה אוכלים</H2><Card>{p.food.map((f, i) => (
           <View key={f.name} style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.m, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: c.line }}>
             {f.photo ? <Photo name={f.photo} style={{ width: 76, height: 76, borderRadius: radius.m }} /> : null}
             <View style={{ flex: 1 }}><T kind="h3">{f.name}</T><T kind="small">{f.text}</T>{f.score ? <T kind="tiny" color="soft">{f.score} מתוך 5, {formatNumber(f.count ?? 0)} ביקורות</T> : null}<LinkText title={f.note || site(f.url)} url={f.url} /></View>
           </View>))}<T kind="tiny" color="soft">התמונות מראות את המנה, לא את המסעדה.</T></Card></View> : null}
 
-        {p.stays.length ? <View {...mark('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(x.url)} />)}<T kind="tiny" color="soft">מחיר לשניים ללילה לדוגמה, מ־Booking, נבדק 22.12.2026. בתאריך אחר המחיר שונה.</T></Card></View> : null}
+        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(x.url)} />)}<T kind="tiny" color="soft">מחיר לשניים ללילה לדוגמה, מ־Booking, נבדק 22.12.2026. בתאריך אחר המחיר שונה.</T></Card></View> : null}
 
         {p.trails.length ? <><H2>מסלולי הליכה</H2><Card>{p.trails.map((t, i) => <Row key={t.name} first={!i} title={t.name} text={`${t.km} ק״מ, ${formatNumber(t.up)} מ׳ עלייה${t.min ? `, ${formatMinutes(t.min)}` : ''}, ${t.level}, ${t.score} מתוך 5 ב־AllTrails`} onPress={() => openUrl(t.url)} />)}</Card></> : null}
 
-        <View {...mark('go')}><H2>איך מגיעים ומתי</H2><Card><T>{p.access}</T>{p.rides.map((r) => <View key={r.text}><T>{r.text}</T><LinkText title={site(r.url)} url={r.url} /></View>)}{p.season ? <T color="soft">{p.season}</T> : null}<T color="soft">{p.daysWhy}</T>
+        <View {...spot('go')}><H2>איך מגיעים ומתי</H2><Card><T>{p.access}</T>{p.rides.map((r) => <View key={r.text}><T>{r.text}</T><LinkText title={site(r.url)} url={r.url} /></View>)}{p.season ? <T color="soft">{p.season}</T> : null}<T color="soft">{p.daysWhy}</T>
           <Button soft small title="במפה" icon="map" onPress={() => router.navigate({ pathname: '/map', params: { at: id } })} /><Button soft small title="לפתוח בגוגל מפות" onPress={() => openUrl(mapsLink(p))} /><Button soft small title={`הכול על ${land.name}`} onPress={() => openCountry(land.id)} /></Card></View>
         <T kind="tiny" color="soft" style={{ marginHorizontal: space.xl }}>מחירים ושעות משתנים. מה שיש לו קישור נבדק בדצמבר 2026, וההסברים הכלליים עוד לא אומתו מול מקור רשמי.</T>
       </View>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Button, Card, Check, Chip, Field, H2, Note, T, Wrap } from '@/components/ui';
-import { newPerson } from '@/state/model';
+import { filesOf, newPerson } from '@/state/model';
 import { dropFile } from '@/state/files';
 import { planAll } from '@/state/notifications';
 import { newId, update, updateMe, useMe, useStore } from '@/state/store';
@@ -13,10 +13,10 @@ export function People() {
   const s = useStore(), me = useMe(), [name, setName] = useState(''), [mine, setMine] = useState(me.name), t = me.taste;
   const add = () => { const n = name.trim(); if (!n) return; const p = newPerson(newId(), n); update((x) => ({ ...x, people: [...x.people, p], current: p.id })); setMine(n); setName(''); };
   const remove = async () => {
-    if (!(await ask(`למחוק את ${me.name || 'המשתמש'}?`, 'יימחקו המסמכים, התזכורות והרשימות של המשתמש הזה. המסלול יישאר.', 'למחוק', true))) return;
+    if (!(await ask(`למחוק את ${me.name || 'המשתמש'}?`, 'יימחקו המסמכים, היומן, התשובות, התזכורות והרשימות של המשתמש הזה. המסלול יישאר.', 'למחוק', true))) return;
     const rest = s.people.filter((p) => p.id !== me.id);
     update((x) => ({ ...x, people: x.people.filter((p) => p.id !== me.id), current: rest[0].id }));
-    me.documents.forEach(dropFile); setMine(rest[0].name); void planAll();
+    filesOf(me).forEach(dropFile); setMine(rest[0].name); void planAll();
   };
   const passport = (k: string) => updateMe((p) => { const has = p.passports.includes(k), next = has ? p.passports.filter((x) => x !== k) : [...p.passports, k]; return next.length ? { ...p, passports: next } : p; });
   return (

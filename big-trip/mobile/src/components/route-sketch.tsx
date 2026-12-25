@@ -1,0 +1,27 @@
+import { useMemo } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { place } from '@/engine/catalog';
+import { fit, project } from '@/engine/map-view';
+import { ROUTE, useColors } from '@/theme';
+import { shapesIn } from './land';
+
+/** The route as one drawn line over soft land: real positions, one colour for each country. */
+export function RouteSketch({ ids, width, height, label }: { ids: string[]; width: number; height: number; label: string }) {
+  const c = useColors();
+  const { view, dots, line, shapes } = useMemo(() => {
+    const at = ids.map((id) => place(id)!), v = fit(at.map((p) => p.at), { w: width, h: height }, 1.5), pt = at.map((p) => { const [x, y] = project(p.at); return [(x - v.x) * v.k, (y - v.y) * v.k] as const; }), lands = [...new Set(at.map((p) => p.country))];
+    let d = '';
+    pt.forEach((q, i) => { if (!i) { d = `M${q[0]} ${q[1]}`; return; } const o = pt[i - 1], dx = q[0] - o[0], dy = q[1] - o[1], b = i % 2 ? 0.16 : -0.16; d += `Q${(q[0] + o[0]) / 2 - dy * b} ${(q[1] + o[1]) / 2 + dx * b} ${q[0]} ${q[1]}`; });
+    return { view: v, line: d, dots: pt.map((q, i) => ({ q, color: ROUTE[lands.indexOf(at[i].country) % ROUTE.length] })), shapes: shapesIn(v, width, height) };
+  }, [ids, width, height]);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width, height, backgroundColor: c.sea, direction: 'ltr', overflow: 'hidden' }}>
+      <Svg width={width} height={height}>
+        <G transform={`scale(${view.k}) translate(${-view.x} ${-view.y})`}>{shapes.map((o, i) => <Path key={i} d={o.d} fill={c.land} stroke={c.coast} strokeWidth={0.8 / view.k} strokeLinejoin="round" />)}</G>
+        <Path d={line} fill="none" stroke={c.good} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
+        {dots.map((o, i) => <Circle key={i} cx={o.q[0]} cy={o.q[1]} r={4.5} fill={o.color} stroke="#fff" strokeWidth={1.5} />)}
+      </Svg>
+    </View>
+  );
+}

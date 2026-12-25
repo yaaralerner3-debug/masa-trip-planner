@@ -15,9 +15,11 @@ export type Country = {
   festivals: { name: string; place?: string; months: number[]; fixed?: boolean; what: string; tip: string }[];
   rides: string[];
 };
-export type Sight = { id: string; name: string; days: number; must: boolean; level?: string; text?: string; at?: LatLon; photo?: string; fee?: { text: string; url?: string } };
+export type Sight = { id: string; name: string; days: number; must: boolean; level?: string; tags: string[]; text?: string; at?: LatLon; photo?: string; fee?: { text: string; url?: string } };
 export type Place = {
   id: string; name: string; country: string; kind: string; about: string; tags: string[]; best: number[]; ok: number[]; at: LatLon;
+  /** 1 quiet, 5 very easy to meet people. */
+  social: number;
   days: [number, number, number]; daysWhy: string; access: string; season?: string; worth: string[]; skip: string[]; photos: string[];
   deep?: { lead: string; feel?: string[]; yes?: string[]; no?: string[]; said: { text: string; url: string }[]; tip?: string };
   sights: Sight[];

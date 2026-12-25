@@ -6,22 +6,16 @@ import { runOnJS } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 import { openPlace } from '@/components/cards';
+import { shapesIn } from '@/components/land';
 import { Satellite } from '@/components/satellite';
 import { TopIcons } from '@/components/top-icons';
 import { Chip, RoundButton, T, touch } from '@/components/ui';
-import land from '@/data/land.json';
 import { place, places, type Place } from '@/engine/catalog';
 import { fit, group, project, zoomAt, type View as MapWindow } from '@/engine/map-view';
 import { useStore } from '@/state/store';
 import { BAR, lift, space, useColors } from '@/theme';
 
 const LAYERS = ['המסלול', 'אהובים', 'כל המקומות'] as const;
-/** Bounds of every outline once, so only what is on screen gets drawn. */
-const SHAPES = (land as string[]).map((d) => {
-  const n = d.match(/-?[\d.]+/g)!.map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
-  return { d, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-});
-
 export function MapScreen({ at }: { at?: string }) {
   const c = useColors(), top = useSafeAreaInsets().top, s = useStore(), route = useMemo(() => s.route.stops.map((x) => place(x.id)!), [s.route.stops]);
   const focus = at ? place(at) : undefined;
@@ -44,7 +38,7 @@ export function MapScreen({ at }: { at?: string }) {
   const both = Gesture.Simultaneous(pan.onEnd(() => { if (scale.value === 1) runOnJS(settle)(dx.value, dy.value, 1, 0, 0); }), pinch.onEnd(() => { runOnJS(settle)(dx.value, dy.value, scale.value, fx.value, fy.value); }));
   const zoom = (by: number) => v && setView(zoomAt(v, by, size.w / 2, size.h / 2));
 
-  const shapes = v ? SHAPES.filter((o) => o.x1 > v.x - 5 && o.x0 < v.x + size.w / v.k + 5 && o.y1 > v.y - 5 && o.y0 < v.y + size.h / v.k + 5) : [];
+  const shapes = v ? shapesIn(v, size.w, size.h, 5) : [];
   const line = route.map((p, i) => `${i ? 'L' : 'M'}${project(p.at).join(' ')}`).join('');
   return (
     <View style={{ flex: 1, backgroundColor: c.sea }}>

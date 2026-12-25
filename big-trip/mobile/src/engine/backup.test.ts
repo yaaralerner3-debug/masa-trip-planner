@@ -9,6 +9,11 @@ const full = (): AppState => {
   s.route = { stops: [{ id: 'bangkok', days: 3, locked: true }], start: '2027-02-01', way: { 'bangkok~pai': 'bus' } };
   s.expenses = [{ id: 'e', what: 'אוכל', amount: 100, currency: 'THB', date: '2027-02-01', by: 'p1' }];
   s.favorites = ['pai'];
+  s.previous = { stops: [{ id: 'pai', days: 2 }], start: null, way: {} };
+  Object.assign(s.people[0], {
+    quiz: { yes: { trek: 1, beach: 0 }, more: { trek: [0, 2] }, about: { when: 1, licence: [], fear: [0] } }, marks: { pai: 0, laos: 3 }, fits: { bangkok: [0, 1, 2, 0, 1, 1] },
+    diary: [{ id: 'j1', date: '2027-02-02', text: 'היה יפה', place: 'bangkok', question: 'מה הפתיע?', photos: [] }],
+  });
   return s;
 };
 
@@ -49,5 +54,32 @@ describe('backup', () => {
     raw.state.current = 'nobody';
     const back = readBackup(JSON.stringify(raw));
     expect(back.ok && back.state.current).toBe('p1');
+  });
+  it('opens a file from before the questionnaire and the diary', () => {
+    const raw = JSON.parse(writeBackup(full(), {}));
+    for (const k of ['quiz', 'marks', 'fits', 'diary']) delete raw.state.people[0][k];
+    delete raw.state.previous;
+    const back = readBackup(JSON.stringify(raw));
+    expect(back.ok && back.state.people[0]).toMatchObject({ quiz: { yes: {}, more: {}, about: {} }, marks: {}, fits: {}, diary: [], name: 'א' });
+    expect(back.ok && back.state.previous).toBeNull();
+  });
+  it('drops broken answers and keeps good ones', () => {
+    const raw = JSON.parse(writeBackup(full(), {})), p = raw.state.people[0];
+    p.quiz = { yes: { trek: 1, beach: 7, nope: 1 }, more: { trek: [0, 99, 'x'], beach: [1] }, about: { when: 55, fit: 2, fear: 3 } };
+    p.marks = { pai: 9, laos: 1, atlantis: 0 };
+    p.fits = { bangkok: [0], pai: 'x' };
+    p.diary.push({ id: '../x', date: '2027-01-01' }, { id: 'ok', date: 'yesterday' });
+    const back = readBackup(JSON.stringify(raw));
+    expect(back.ok && back.state.people[0].quiz).toEqual({ yes: { trek: 1 }, more: { trek: [0] }, about: { fit: 2 } });
+    expect(back.ok && back.state.people[0].marks).toEqual({ laos: 1 });
+    expect(back.ok && back.state.people[0].fits).toEqual({});
+    expect(back.ok && back.state.people[0].diary.map((d) => d.id)).toEqual(['j1']);
+  });
+  it('diary photos travel like documents, and the words stay without them', () => {
+    const s = full();
+    s.people[0].diary[0].photos = [{ id: 'f1', kind: 'diary', name: 'x', type: 'image/jpeg', size: 3, date: '2027-02-02' }];
+    const w = readBackup(writeBackup(s, { f1: 'AAAA' })), without = readBackup(writeBackup(s, {}));
+    expect(w.ok && w.state).toEqual(s);
+    expect(without.ok && [without.missing, without.state.people[0].diary[0].text, without.state.people[0].diary[0].photos]).toEqual([1, 'היה יפה', []]);
   });
 });

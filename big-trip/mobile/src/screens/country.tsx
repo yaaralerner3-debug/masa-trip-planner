@@ -1,37 +1,41 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { PlaceCard } from '@/components/cards';
+import { FeedList } from '@/components/feed-list';
 import { Screen } from '@/components/screen';
-import { Bullets, Card, Chip, H2, LinkText, Note, T } from '@/components/ui';
-import { country, placesOf, REGIONS, TAGS } from '@/engine/catalog';
-import { countPlaces, MONTHS } from '@/engine/dates';
+import { Bullets, Card, Chip, H2, LinkText, Note, T, Wrap } from '@/components/ui';
+import { country, placesOf, REGIONS } from '@/engine/catalog';
+import { MONTHS } from '@/engine/dates';
 import { convert, formatNumber } from '@/engine/money';
-import { useMe } from '@/state/store';
+import { LEVEL_NAMES, matches, monthOfTrip } from '@/engine/match';
+import { MARKS, type Mark } from '@/state/model';
+import { mark, useMe, useStore } from '@/state/store';
 import { space } from '@/theme';
 
-const TABS = ['מקומות', 'סקירה', 'מתי וכמה', 'כניסה', 'בטיחות', 'חגים'] as const;
+const TABS = ['מה יש', 'סקירה', 'מתי וכמה', 'כניסה', 'בטיחות', 'חגים'] as const;
 const names = (m: number[]) => m.map((x) => MONTHS[x - 1]).join(', ');
 
 export function CountryScreen({ id }: { id: string }) {
-  const c = country(id), me = useMe(), [tab, setTab] = useState<(typeof TABS)[number]>('מקומות'), [tag, setTag] = useState<string | null>(null);
-  if (!c) return <Screen paint="x-karst" title="המדינה לא נמצאה" back><Note>אפשר לחזור לגילוי ולבחור אחרת.</Note></Screen>;
-  const all = placesOf(id), i = c.info, tags = [...new Set(all.flatMap((p) => p.tags))].map((t) => [t, all.filter((p) => p.tags.includes(t)).length] as const).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const c = country(id), me = useMe(), [tab, setTab] = useState<(typeof TABS)[number]>('מה יש'), s = useStore();
+  const m = matches(me, monthOfTrip(me, s.route.start)).get(id), sorted = useMemo(() => m?.places.map((x) => x.place) ?? [], [m]);
+  if (!c || !m) return <Screen paint="x-karst" title="המדינה לא נמצאה" back><Note>אפשר לחזור לגילוי ולבחור אחרת.</Note></Screen>;
+  const all = placesOf(id), i = c.info;
   const blocked = c.noEntry && !(me.passports.includes('at') && c.austrian?.ok);
-  const tabs = TABS.filter((t) => (t === 'מקומות' ? all.length : t === 'סקירה' ? true : t === 'חגים' ? c.festivals.length : t === 'בטיחות' ? i || c.sos : i));
+  const tabs = TABS.filter((t) => (t === 'מה יש' ? all.length : t === 'סקירה' ? true : t === 'חגים' ? c.festivals.length : t === 'בטיחות' ? i || c.sos : i));
   const active = tabs.includes(tab) ? tab : tabs[0];
   return (
     <Screen paint={id.toLowerCase()} title={c.name} text={REGIONS.find(([r]) => r === c.region)?.[1]} back height={280}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>{tabs.map((t) => <Chip key={t} title={t} on={t === active} onPress={() => setTab(t)} />)}</ScrollView>
       {c.noEntry ? <Card><T kind="h3" color="warn">אין כניסה עם דרכון ישראלי</T>{me.passports.includes('at') && c.austrian ? <><T>עם הדרכון האוסטרי: {c.austrian.text}</T><LinkText title="המקור" url={c.austrian.url} /></> : <T color="soft">לבדוק לפני שמתכננים. הכללים משתנים.</T>}{blocked ? null : <T kind="small" color="soft">מי שיש לו רק דרכון ישראלי לא יכול להיכנס.</T>}</Card> : null}
-      {active === 'מקומות' ? (
+      {active === 'מה יש' ? (
         <>
           <T style={{ marginHorizontal: space.xl, marginBottom: space.l }}>{c.about}</T>
-          {tags.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}><Chip title={countPlaces(all.length)} on={!tag} onPress={() => setTag(null)} />{tags.map(([t, n]) => <Chip key={t} title={`${TAGS[t]} ${n}`} on={tag === t} onPress={() => setTag(tag === t ? null : t)} />)}</ScrollView> : null}
-          <View style={{ paddingHorizontal: space.l }}>{all.filter((p) => !tag || p.tags.includes(tag)).map((p) => <PlaceCard key={p.id} p={p} />)}</View>
+          {m.level && m.level !== 'few' ? <Card><T kind="h3" color="good">{LEVEL_NAMES[m.level]}</T><T>{m.why.length ? `יש כאן: ${m.why.slice(0, 5).join(', ')}.` : 'לא מצאתי כאן הרבה ממה שסימנת.'}</T><T kind="small" color="soft">{m.fitting} מתוך {all.length} המקומות מתאימים לתשובות שלך, והם מופיעים קודם.</T></Card> : null}
+          <FeedList places={sorted} />
         </>
       ) : null}
       {active === 'סקירה' ? (
         <>
+          <Card><T kind="h3">לשים אותה במסלול?</T><Wrap>{MARKS.map((n, k) => <Chip key={n} title={n} label={`${n}: ${c.name}`} on={me.marks[id] === k} onPress={() => mark(id, k as Mark)} />)}</Wrap><T kind="small" color="soft">לפי זה בונה המסלול מוסיף אותה או מדלג עליה.</T></Card>
           <Card><T>{c.about}</T>{i ? <T color="soft">{i.social}</T> : <T color="soft">עוד אין מידע מפורט על המדינה הזאת.</T>}</Card>
           {i ? <><H2>מה טוב</H2><Card><Bullets items={i.pros} /></Card><H2>מה פחות</H2><Card><Bullets items={i.cons} /></Card><H2>איך מסתובבים</H2><Card><T>{i.access}</T>{c.rides.length ? <T color="soft">אפליקציות נסיעה: {c.rides.join(', ')}</T> : null}<T color="soft">שפה: {i.language}</T></Card></> : null}
         </>
