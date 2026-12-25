@@ -19,18 +19,19 @@ flow route '- tapOn: "מסלול"\n- assertVisible: "המסלול"\n- tapOn: "ע
 flow discover '- tapOn: "גילוי"\n- tapOn: "לחפש מדינה, מקום או אטרקציה"\n- inputText: "Tokyo"\n- hideKeyboard:\n    optional: true'
 flow map '- tapOn: "מפה"\n- waitForAnimationToEnd\n- tapOn: "להתקרב"\n- swipe:\n    start: 70%, 50%\n    end: 40%, 60%'
 flow satellite '- tapOn: "לוויין"\n- waitForAnimationToEnd:\n    timeout: 9000'
-flow me '- tapOn: "אני"\n- assertVisible: "מסמכים"'
+flow me '- tapOn: "אני"\n- scrollUntilVisible:\n    element: "מסמכים"'
 flow play '- tapOn: "אמת או חובה"\n- tapOn: "חובה"'
 flow back '- tapOn: "חזרה"\n- assertVisible: "כל מה ששייך לי"'
 flow yaruli '- tapOn: "יערולי"\n- tapOn: "איפה אוכלים?"\n- assertVisible: ".*בנגקוק.*"'
 flow reminder '- tapOn: "תזכורות.*"\n- tapOn: "להתקשר הביתה"\n- scrollUntilVisible:\n    element: "לשמור"\n- tapOn: "לשמור"\n- tapOn:\n    text: "Allow|אפשר|אישור"\n    optional: true\n- waitForAnimationToEnd'
 xcrun simctl terminate booted $APP; xcrun simctl launch booted $APP; sleep 6
-flow document '- tapOn: "אני"\n- tapOn: "מסמכים"\n- tapOn: "תמונה: דרכון"\n- waitForAnimationToEnd:\n    timeout: 6000\n- tapOn:\n    point: 20%, 45%\n- waitForAnimationToEnd:\n    timeout: 5000'
+flow document '- tapOn: "אני"\n- scrollUntilVisible:\n    element: "מסמכים"\n- tapOn: "מסמכים"\n- tapOn: "תמונה: דרכון"\n- waitForAnimationToEnd:\n    timeout: 6000\n- tapOn:\n    point: 20%, 45%\n- waitForAnimationToEnd:\n    timeout: 5000'
 xcrun simctl terminate booted $APP; xcrun simctl launch booted $APP; sleep 6
 flow backup '- tapOn: "אני"\n- scrollUntilVisible:\n    element: "גיבוי"\n- tapOn: "גיבוי"\n- tapOn: "לשמור בלי מסמכים"\n- waitForAnimationToEnd:\n    timeout: 6000'
 xcrun simctl terminate booted $APP; xcrun simctl launch booted $APP; sleep 6
 xcrun simctl ui booted appearance dark; sleep 2; shot dark
-link "/place/chiang-mai"; shot place; link "/way/bangkok~chiang-mai"; shot way
+link "/place/chiang-mai"; shot place; link "/way/bangkok~chiang-mai"; shot way; link "/next"; shot next; link "/calendar"; shot calendar; link "/share"; shot share
+ls "$(xcrun simctl get_app_container booted $APP)/PlugIns"
 echo "saved in the phone:"; sqlite3 "$DB" "select value from storage where key='state'" | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const s=JSON.parse(t);console.log(JSON.stringify({days:s.route.stops.map(x=>x.days),reminders:s.people[0].reminders,documents:s.people[0].documents.map(d=>[d.type,d.size])}))})'
 find "$DIR/Documents/documents" -type f -exec ls -l {} \; 2>/dev/null | awk '{print "document file",$5}'
 xcrun simctl spawn booted log show --last 15m --style compact --predicate 'processImagePath CONTAINS "app.app" AND messageType == fault' 2>/dev/null | tail -8 | cut -c1-240
