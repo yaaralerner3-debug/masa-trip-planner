@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 25.12.2026, with the widget.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 25.12.2026, with the widget, on an Intel Mac.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -8,8 +8,8 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-26-intel
+    timeout-minutes: 120
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
       - uses: actions/checkout@v4
@@ -25,14 +25,14 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
+          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
           du -sh build/Build/Products/Release-iphonesimulator/app.app
       - name: Tools
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Use the app
         env: { MAESTRO_CLI_NO_ANALYTICS: '1' }
         run: |
-          export JAVA_HOME="${JAVA_HOME_17_arm64:-${JAVA_HOME_21_arm64:-$JAVA_HOME}}"
+          export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME_21_X64:-$JAVA_HOME}}"
           ID=$(xcrun simctl list devices available -j | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const l=Object.entries(JSON.parse(t).devices).filter(([k])=>k.includes("iOS")).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(d=>/^iPhone \d+( Pro)?$/.test(d.name));console.log(l.at(-1).udid)})')
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
           xcrun simctl install booted build/Build/Products/Release-iphonesimulator/app.app
