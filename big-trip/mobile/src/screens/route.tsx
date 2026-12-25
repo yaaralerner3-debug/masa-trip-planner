@@ -88,6 +88,8 @@ export function RouteScreen() {
                 <DateField label="יוצאים" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />
                 {stops.length > 1 ? <T kind="small" color="soft">{cost.hi ? `כל המעברים יחד: ${formatPrice([cost.lo, cost.hi])} לשניים${cost.unknown ? `, לא כולל ${cost.unknown} מעברים שהמחיר שלהם לא ידוע` : ''}.` : 'מחירי המעברים עוד לא ידועים.'}</T> : null}
                 <View style={{ flexDirection: 'row', gap: space.s }}><Button small soft style={{ flex: 1 }} title="להוסיף מקום" icon="plus" onPress={() => router.navigate('/discover')} />{stops.length > 2 ? <Button small soft style={{ flex: 1 }} title="לסדר לפי קרבה" onPress={sort} /> : null}</View>
+                <View style={{ flexDirection: 'row', gap: space.s }}><Button small soft style={{ flex: 1 }} title="יום אחרי יום" onPress={() => router.push('/calendar')} /><Button small soft style={{ flex: 1 }} title="הזמנות" onPress={() => router.push('/bookings')} /></View>
+                <Button small soft title="מה הלאה?" onPress={() => router.push('/next')} />
                 <Button small soft title="לבנות לי מסלול" onPress={() => router.push('/build')} />
                 {s.previous ? <Button small soft title="להחזיר את המסלול הקודם" onPress={back} /> : null}
                 {undo ? <Button small soft title="לבטל את הסידור" onPress={() => { const u = undo; setUndo(null); updateRoute(() => u); }} /> : null}

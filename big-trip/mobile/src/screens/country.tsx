@@ -51,6 +51,7 @@ export function CountryScreen({ id }: { id: string }) {
         <>
           <Card><T kind="h3">עם דרכון ישראלי</T><T>{c.noEntry ? 'אין כניסה.' : i.visa}</T></Card>
           {me.passports.includes('at') && c.austrian && !c.noEntry ? <Card><T kind="h3">עם דרכון אוסטרי</T><T>{c.austrian.text}</T><LinkText title="המקור" url={c.austrian.url} /></Card> : null}
+          <Card><T kind="h3">חיסונים</T><T>תלוי במסלול ובמצב הבריאותי, ומרפאת מטיילים היא זו שקובעת.</T><LinkText title="משרד הבריאות" url={`https://www.google.com/search?q=${encodeURIComponent(`משרד הבריאות חיסונים למטיילים ${c.name}`)}`} /><LinkText title="CDC" url={`https://www.google.com/search?q=${encodeURIComponent(`CDC travelers health ${c.en}`)}`} /></Card>
           <Note>כללי כניסה משתנים. לפני שמזמינים בודקים באתר הרשמי של המדינה.</Note>
         </>
       ) : null}

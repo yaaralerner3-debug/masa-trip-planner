@@ -188,3 +188,8 @@ export function links(w: Way, a: Place, b: Place, date?: string | null): { name:
 }
 export const mapsLink = (p: Place, sight?: { name: string; at?: LatLon }) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sight ? (sight.at ? sight.at.join(',') : `${sight.name}, ${mapName(p)}`) : mapName(p))}`;
+/** The route as words and a map link. Google takes nine places at most, so the link holds the first nine and says so. */
+export function shareRoute(list: Place[]): string {
+  const some = list.slice(0, 9);
+  return `המסלול שלנו: ${list.map((p) => p.name).join(', ')}\n${some.length === 1 ? mapsLink(some[0]) : `https://www.google.com/maps/dir/${some.map((p) => p.at.join(',')).join('/')}`}${list.length > 9 ? '\n(במפה מופיעים תשעת המקומות הראשונים)' : ''}`;
+}

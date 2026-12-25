@@ -9,7 +9,7 @@ import { answer } from '@/engine/yaruli';
 import { useMe, useStore } from '@/state/store';
 import { space } from '@/theme';
 
-const ASK = ['לבנות לי מסלול', 'מה מתאים לי?', 'מה עושים היום?', 'לאן ממשיכים אחר כך?', 'איפה אוכלים?', 'איפה ישנים?', 'מה לארוז?', 'כמה כבר הוצאנו?', 'צריך ויזה?'];
+const ASK = ['מה הלאה?', 'מה יש סביבי?', 'לבנות לי מסלול', 'מה מתאים לי?', 'מה עושים היום?', 'לאן ממשיכים אחר כך?', 'איפה אוכלים?', 'איפה ישנים?', 'מה לארוז?', 'כמה כבר הוצאנו?', 'צריך ויזה?'];
 const POSES = { hi: require('../../assets/yaruli/hi.webp'), think: require('../../assets/yaruli/think.webp'), point: require('../../assets/yaruli/point.webp') };
 
 export function Yaruli() {

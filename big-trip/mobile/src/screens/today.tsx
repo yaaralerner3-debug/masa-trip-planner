@@ -1,18 +1,21 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import { coverOf, openPlace, WayLine } from '@/components/cards';
+import { DayCard } from '@/components/day-card';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
-import { Button, Card, H2, Photo, Row, Shade, T } from '@/components/ui';
+import { Button, Card, Chip, H2, Photo, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, place } from '@/engine/catalog';
 import { countDays, daysBetween, fullDate, month, shortDate, today, weekday } from '@/engine/dates';
 import { nextTime, relativeDay } from '@/engine/reminders';
+import { dueMove, movesOf } from '@/engine/moves';
 import { sightsFor } from '@/engine/match';
 import { schedule, stopOn, totalDays } from '@/engine/route';
 import { updateRoute, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
 import { radius, space } from '@/theme';
 
+const TOOLS: [string, Href][] = [['מה הלאה?', '/next'], ['מה יש סביבי', '/around'], ['יום אחרי יום', '/calendar'], ['הזמנות', '/bookings'], ['לדבר', '/talk'], ['נסיעות בעיר', '/rides'], ['כסף', '/money'], ['לפני הטיסה', '/before']];
 export function Today() {
   const s = useStore(), me = useMe(), now = today(), stops = schedule(s.route), here = stopOn(s.route, now);
   const left = s.route.start ? daysBetween(now, s.route.start) : null;
@@ -21,8 +24,10 @@ export function Today() {
   const missing = MUST_HAVE.filter((d) => !me.have[d.id] && !me.documents.some((x) => x.kind === d.id));
   const show = here ?? (left !== null && left > 0 ? stops[0] : null), p = show && place(show.id), after = show && stops[show.index + 1], q = after && place(after.id);
   const festivals = p ? (country(p.country)?.festivals ?? []).filter((f) => f.months.includes(month(here ? now : s.route.start!))) : [];
+  const move = dueMove(movesOf(s.route, s.bookings), me, now), day = here ? daysBetween(s.route.start!, now) : null;
   return (
     <Screen paint="x-day" title={me.name ? `היי ${me.name}` : 'היום'} text={`${weekday(now)}, ${shortDate(now)}. ${text}`}>
+      {move ? <Card><T kind="h3">{move.date === now ? 'היום זזים' : 'מחר זזים'}</T><T>{move.text}. עוברים רגע על הציוד?</T><Button title="לבדוק ציוד" onPress={() => router.push('/check')} /></Card> : null}
       {!stops.length ? <Card><T kind="h2">מתחילים לבנות</T><T>בוחרים מדינה, רואים מה יש בכל מקום, ומוסיפים למסלול מה שאוהבים.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /><Button soft title="לבחור מקומות לבד" onPress={() => router.navigate('/discover')} /><Button soft title="להכניס קובץ גיבוי" onPress={() => router.push('/backup')} /></Card> : null}
       {stops.length && (left === null || left > 0) ? <Card><DateField label="מתי יוצאים?" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />{s.route.start ? <T kind="small" color="soft">{fullDate(s.route.start)}. אפשר לשנות מתי שרוצים.</T> : null}</Card> : null}
       {p && show ? (
@@ -35,12 +40,14 @@ export function Today() {
               {show.season === 'bad' ? <T kind="small" color="warn">לא העונה הכי טובה כאן. {p.season}</T> : null}
             </View>
           </Card>
-          <H2>מה עושים כאן</H2>
-          <Card>{sightsFor(p, me).slice(0, 4).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} right={x.photo ? <Photo name={x.photo} style={{ width: 72, height: 72, borderRadius: radius.m }} /> : <View />} />)}<Button soft small title={`הכול על ${p.name}`} onPress={() => openPlace(p.id)} /></Card>
+          {day !== null ? <><H2>היום</H2><DayCard index={day} /></> : <><H2>מה עושים כאן</H2>
+          <Card>{sightsFor(p, me).slice(0, 4).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} right={x.photo ? <Photo name={x.photo} style={{ width: 72, height: 72, borderRadius: radius.m }} /> : <View />} />)}<Button soft small title={`הכול על ${p.name}`} onPress={() => openPlace(p.id)} /></Card></>}
           {q ? <><H2>{here ? `אחר כך, ל${q.name}` : `ומשם ל${q.name}`}</H2><WayLine a={p} b={q} /></> : null}
           {festivals.length ? <><H2>חגים בתקופה הזאת</H2><Card>{festivals.map((f, i) => <Row key={f.name} first={!i} title={f.name} text={`${f.what} ${f.tip}`} />)}</Card></> : null}
         </>
       ) : null}
+      <H2>כלים לדרך</H2>
+      <Wrap style={{ paddingHorizontal: space.l, paddingBottom: space.l }}>{TOOLS.map(([n, to]) => <Chip key={n} title={n} onPress={() => router.push(to)} />)}</Wrap>
       {here ? <><H2>היומן</H2><Card><T>{me.diary.some((d) => d.date === now) ? 'כבר כתבת היום. אפשר להוסיף עוד.' : `מה היה היום ב${p!.name}?`}</T><Button small soft title="לכתוב ביומן" onPress={() => router.push('/diary')} /></Card></> : null}
       {next.length ? <><H2>תזכורות</H2><Card>{next.map((x, i) => <Row key={x.r.id} first={!i} title={x.r.name} text={relativeDay(x.d, now)} onPress={() => router.push('/reminders')} />)}</Card></> : null}
       {missing.length ? <><H2>לפני שיוצאים</H2><Card onPress={() => router.push('/documents')} label="מסמכים"><T kind="h3">מסמכים שעוד חסרים</T><T color="soft">{missing.map((d) => d.name).join(', ')}</T></Card></> : null}

@@ -1,8 +1,9 @@
-import { emptyState, filesOf, newPerson, type AppState, type DocumentEntry, type Mark, type Person } from '../state/model';
+import { BOOKINGS, emptyState, filesOf, newPerson, type AppState, type DocumentEntry, type Mark, type Person } from '../state/model';
 import { country, place } from './catalog';
 import { isDate } from './dates';
 import { RATES } from './money';
 import { ABOUT, TOPICS, type Answers } from './quiz';
+import { MOODS } from './next';
 import { questionsOf } from './place-fit';
 import { REPEATS } from './reminders';
 import type { Route } from './route';
@@ -20,6 +21,7 @@ const list = (x: unknown): Obj[] => (Array.isArray(x) ? x.map(obj).filter((o): o
 const text = (x: unknown, max = 200) => (typeof x === 'string' ? x.slice(0, max) : '');
 const flags = (x: unknown) => Object.fromEntries(Object.entries(obj(x) || {}).filter(([, v]) => v === true)) as Record<string, true>;
 const oneOf = <T,>(x: unknown, all: readonly T[], or: T) => (all.includes(x as T) ? (x as T) : or);
+const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
 /** Document ids become file names, so they may hold nothing but letters and digits. */
 const safeId = (x: unknown) => (typeof x === 'string' && /^[\w-]{1,40}$/.test(x) ? x : '');
 
@@ -67,6 +69,8 @@ function readPerson(p: Obj, files: Files): Person | null {
     diary: list(p.diary).filter((d) => safeId(d.id) && isDate(d.date)).map((d) => ({
       id: safeId(d.id), date: d.date as string, text: text(d.text, 20000), ...(typeof d.place === 'string' && place(d.place) ? { place: d.place } : {}), ...(d.question ? { question: text(d.question, 400) } : {}), photos: readFiles(d.photos, files),
     })),
+    next: { mood: strings(obj(p.next)?.mood).filter((m) => MOODS.some((x) => x.id === m)).slice(-3), left: Math.min(400, Math.max(0, Math.round(Number(obj(p.next)?.left)) || 0)), no: strings(obj(p.next)?.no).filter((x) => place(x)).slice(-60) },
+    checks: Object.fromEntries(Object.entries(obj(p.checks) || {}).filter(([k, v]) => k.length < 120 && obj(v)).slice(-12).map(([k, v]) => { const o = obj(v)!; return [k, { on: flags(o.on), ...(isDate(o.done) ? { done: o.done } : {}) }]; })),
   };
 }
 
@@ -74,9 +78,9 @@ function readRoute(r: Obj): Route {
   const seen = new Set<string>();
   const stops = list(r.stops).filter((x) => typeof x.id === 'string' && place(x.id) && !seen.has(x.id) && seen.add(x.id))
     .map((x) => ({ id: x.id as string, days: Math.min(90, Math.max(1, Math.round(Number(x.days)) || 1)), ...(x.locked === true ? { locked: true } : {}) }));
-  const strings = (o: unknown) => Object.fromEntries(Object.entries(obj(o) || {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  const words = (o: unknown) => Object.fromEntries(Object.entries(obj(o) || {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
   return {
-    stops, start: isDate(r.start) ? r.start : null, way: strings(r.way), ...(obj(r.notes) ? { notes: strings(r.notes) } : {}),
+    stops, start: isDate(r.start) ? r.start : null, way: words(r.way), ...(obj(r.notes) ? { notes: words(r.notes) } : {}),
     ...(Array.isArray(r.warnings) ? { warnings: r.warnings.filter((x): x is string => typeof x === 'string') } : {}),
   };
 }
@@ -103,6 +107,8 @@ export function clean(s: Obj, files: Files): ReadResult {
     expenses: list(s.expenses).filter((e) => safeId(e.id) && typeof e.amount === 'number' && e.amount > 0 && RATES[e.currency as string] && isDate(e.date))
       .map((e) => ({ id: safeId(e.id), what: text(e.what, 80), amount: e.amount as number, currency: e.currency as string, date: e.date as string, by: text(e.by, 40) })),
     budget: typeof s.budget === 'number' && s.budget > 0 ? s.budget : null, level: oneOf(s.level, [0, 1, 2] as const, 1), farRegions: s.farRegions === true,
+    picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x))] as const).filter(([, v]) => v.length)),
+    bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200) })),
   };
   const before = raw.reduce((n, p) => n + list(p.documents).length + list(p.diary).reduce((m, d) => m + list(d.photos).length, 0), 0);
   return { ok: true, state, files, missing: before - people.reduce((n, p) => n + filesOf(p).length, 0) };

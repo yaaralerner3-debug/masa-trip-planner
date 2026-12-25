@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { planAll } from '@/state/notifications';
+import { getState, watch } from '@/state/store';
 import { useColors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -15,7 +16,13 @@ export default function RootLayout() {
   const c = useColors(), [ready, failed] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
   useEffect(() => { if (ready || failed) void SplashScreen.hideAsync(); }, [ready, failed]);
   // Repeating reminders are planned some time ahead, so every opening extends them.
-  useEffect(() => { void planAll().catch(() => {}); }, []);
+  // A changed route or booking moves the evening-before gear reminders too.
+  useEffect(() => {
+    void planAll().catch(() => {});
+    let route = getState().route, bookings = getState().bookings, wait: ReturnType<typeof setTimeout> | undefined;
+    const stop = watch(() => { const s = getState(); if (s.route === route && s.bookings === bookings) return; route = s.route; bookings = s.bookings; clearTimeout(wait); wait = setTimeout(() => void planAll().catch(() => {}), 3000); });
+    return () => { clearTimeout(wait); stop(); };
+  }, []);
   if (!ready && !failed) return null;
   return <GestureHandlerRootView style={{ flex: 1 }}><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}><Stack.Screen name="start" options={{ gestureEnabled: false, animation: 'fade' }} /></Stack></GestureHandlerRootView>;
 }

@@ -24,7 +24,7 @@ function load(): AppState {
 
 let state = load();
 const listeners = new Set<() => void>();
-const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+export const watch = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 export const getState = () => state;
 export function update(f: (s: AppState) => AppState) {
@@ -34,7 +34,7 @@ export function update(f: (s: AppState) => AppState) {
   state = next;
   listeners.forEach((l) => l());
 }
-export const useStore = () => useSyncExternalStore(subscribe, getState, getState);
+export const useStore = () => useSyncExternalStore(watch, getState, getState);
 
 export const currentPerson = (s: AppState) => s.people.find((p) => p.id === s.current) || s.people[0];
 export const useMe = () => currentPerson(useStore());

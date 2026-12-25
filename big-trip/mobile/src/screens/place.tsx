@@ -7,6 +7,7 @@ import { goBack, Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
 import { countDays, MONTHS } from '@/engine/dates';
+import { togglePick } from '@/engine/days';
 import { formatNumber } from '@/engine/money';
 import { judge, VERDICTS } from '@/engine/place-fit';
 import { formatMinutes, mapsLink } from '@/engine/ways';
@@ -37,7 +38,7 @@ function Gallery({ p }: { p: Place }) {
 }
 
 function SightCard({ p, x }: { p: Place; x: Sight }) {
-  const c = useColors();
+  const c = useColors(), on = !!useStore().picks[p.id]?.includes(x.id);
   return (
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
       {x.photo ? <Photo name={x.photo} style={{ height: 180 }} label={x.name} /> : null}
@@ -46,6 +47,7 @@ function SightCard({ p, x }: { p: Place; x: Sight }) {
         <T kind="small" color="good">{[x.must ? 'לא לפספס' : '', x.days ? (x.days < 1 ? 'חצי יום' : countDays(x.days)) : '', x.level ? LEVELS[x.level] : ''].filter(Boolean).join(' · ')}</T>
         {x.text ? <T>{x.text}</T> : null}
         {x.fee ? <View style={{ backgroundColor: c.tint, borderRadius: radius.s, padding: space.m }}><T kind="small">{x.fee.text}</T>{x.fee.url ? <LinkText title={site(x.fee.url)} url={x.fee.url} /> : null}</View> : null}
+        <Button small soft={!on} icon={on ? 'check' : 'plus'} title={on ? 'בתוכנית שלנו' : 'לבחור'} label={`${on ? 'להוציא מהתוכנית' : 'לבחור'}: ${x.name}`} onPress={() => update((s) => ({ ...s, picks: togglePick(s.picks, p.id, x.id) }))} />
         <LinkText title="לפתוח בגוגל מפות" url={mapsLink(p, x)} />
       </View>
     </Card>
@@ -90,7 +92,7 @@ export function PlaceScreen({ id }: { id: string }) {
         {d?.yes?.length || d?.no?.length ? <Card>{d.yes?.length ? <><T kind="h3">למי זה מתאים</T><Bullets items={d.yes} /></> : null}{d.no?.length ? <><T kind="h3">למי פחות</T><Bullets items={d.no} color="soft" /></> : null}{d.tip ? <><T kind="h3">טיפ</T><T>{d.tip}</T></> : null}</Card> : null}
         {mine.length ? <><H2>מה ששמרת כאן</H2><Card>{mine.map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card></> : null}
 
-        <View {...spot('sights')}><H2>אטרקציות ב{p.name}</H2>{(all ? sights : sights.slice(0, 5)).map((x) => <SightCard key={x.id} p={p} x={x} />)}{sights.length > 5 && !all ? <Button soft title={`להראות את כל ה־${sights.length}`} style={{ marginHorizontal: space.l }} onPress={() => setAll(true)} /> : null}</View>
+        <View {...spot('sights')}><H2>אטרקציות ב{p.name}</H2><Note>מה שבוחרים כאן מתחלק לבד לימים שלכם במקום.</Note>{(all ? sights : sights.slice(0, 5)).map((x) => <SightCard key={x.id} p={p} x={x} />)}{sights.length > 5 && !all ? <Button soft title={`להראות את כל ה־${sights.length}`} style={{ marginHorizontal: space.l }} onPress={() => setAll(true)} /> : null}</View>
         {p.worth.length || p.skip.length ? <><H2>טיפים</H2><Card>{p.worth.length ? <><T kind="h3">שווה</T><Bullets items={p.worth} /></> : null}{p.skip.length ? <><T kind="h3">לוותר</T><Bullets items={p.skip} color="soft" /></> : null}</Card></> : null}
 
         {has.say ? (

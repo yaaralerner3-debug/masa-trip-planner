@@ -1,0 +1,18 @@
+{"say":["שלום","תודה","כמה זה עולה?","איפה השירותים?","בלי חריף, בבקשה","אפשר חשבון?","עזרה, בבקשה"],
+"langs":{
+"thailand":{"name":"תאית","code":"th-TH","lines":["สวัสดี","ขอบคุณ","ราคาเท่าไหร่","ห้องน้ำอยู่ที่ไหน","ไม่เผ็ด","เช็คบิล","ช่วยด้วย"]},
+"laos":{"name":"לאית","code":"lo-LA","lines":["ສະບາຍດີ","ຂອບໃຈ","ລາຄາເທົ່າໃດ?","ຫ້ອງນ້ຳຢູ່ໃສ?","ບໍ່ເຜັດ","ເຊັກບິນ","ຊ່ວຍແດ່"]},
+"vietnam":{"name":"וייטנאמית","code":"vi-VN","lines":["Xin chào","Cảm ơn","Bao nhiêu tiền?","Nhà vệ sinh ở đâu?","Không cay","Tính tiền","Tôi cần giúp đỡ"]},
+"cambodia":{"name":"חמרית","code":"km-KH","lines":["សួស្តី","អរគុណ","តម្លៃប៉ុន្មាន?","បន្ទប់ទឹកនៅឯណា?","កុំហឹរ","គិតលុយ","ជួយផង"]},
+"japan":{"name":"יפנית","code":"ja-JP","lines":["こんにちは","ありがとうございます","いくらですか？","トイレはどこですか？","辛くしないでください","お会計お願いします","助けてください"]},
+"china":{"name":"סינית","code":"zh-CN","lines":["你好","谢谢","多少钱？","洗手间在哪里？","不要辣","买单","请帮帮我"]},
+"taiwan":{"name":"סינית מסורתית","code":"zh-TW","lines":["你好","謝謝","多少錢？","洗手間在哪裡？","不要辣","買單","請幫幫我"]},
+"philippines":{"name":"פיליפינית","code":"fil-PH","lines":["Kumusta","Salamat","Magkano ito?","Nasaan ang banyo?","Hindi maanghang, please","Pahingi po ng bill","Kailangan ko ng tulong"]},
+"indonesia":{"name":"אינדונזית","code":"id-ID","lines":["Halo","Terima kasih","Berapa harganya?","Di mana toilet?","Tidak pedas","Minta bon","Tolong bantu saya"]},
+"malaysia":{"name":"מלאית","code":"ms-MY","lines":["Helo","Terima kasih","Berapa harganya?","Di mana tandas?","Tidak pedas","Minta bil","Tolong bantu saya"]},
+"south-korea":{"name":"קוריאנית","code":"ko-KR","lines":["안녕하세요","감사합니다","얼마예요?","화장실이 어디예요?","안 맵게 해 주세요","계산해 주세요","도와주세요"]},
+"kyrgyzstan":{"name":"רוסית","code":"ru-RU","lines":["Здравствуйте","Спасибо","Сколько это стоит?","Где туалет?","Не остро, пожалуйста","Счёт, пожалуйста","Мне нужна помощь"]},
+"kazakhstan":{"name":"רוסית","code":"ru-RU","lines":["Здравствуйте","Спасибо","Сколько это стоит?","Где туалет?","Не остро, пожалуйста","Счёт, пожалуйста","Мне нужна помощь"]},
+"nepal":{"name":"נפאלית","code":"ne-NP","lines":["नमस्ते","धन्यवाद","यसको कति हो?","शौचालय कहाँ छ?","पिरो नहाल्नुहोस्","बिल दिनुहोस्","मलाई मद्दत चाहियो"]},
+"mongolia":{"name":"מונגולית","code":"mn-MN","lines":[]},"sri-lanka":{"name":"סינהלה","code":"si-LK","lines":[]},"uzbekistan":{"name":"אוזבקית","code":"uz-UZ","lines":[]},"tajikistan":{"name":"טג׳יקית","code":"tg-TJ","lines":[]},"myanmar":{"name":"בורמזית","code":"my-MM","lines":[]}
+}}

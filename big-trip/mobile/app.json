@@ -56,6 +56,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "כדי להראות אילו אטרקציות קרובות אליכם. המיקום לא נשמר ולא נשלח.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
+      ],
       "expo-notifications",
       "expo-sqlite",
       "expo-sharing",

@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { movesOf, planMoves } from '../engine/moves';
 import { planNotifications } from '../engine/reminders';
 import { getState } from './store';
 
@@ -15,7 +16,7 @@ let last: Promise<void> = Promise.resolve();
 export const planAll = () => (last = last.catch(() => {}).then(async () => {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!(await allowed(false))) return;
-  const all = getState().people.flatMap((p) => p.reminders);
-  for (const n of planNotifications(all, new Date()))
+  const s = getState(), now = new Date(), moves = planMoves(movesOf(s.route, s.bookings), s.people, now);
+  for (const n of [...moves, ...planNotifications(s.people.flatMap((p) => p.reminders), now).slice(0, 60 - moves.length)])
     await Notifications.scheduleNotificationAsync({ content: { title: n.title, body: n.body, data: { reminder: n.reminder } }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at } });
 }));

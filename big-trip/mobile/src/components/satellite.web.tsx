@@ -1,4 +1,4 @@
-import type { Place } from '@/engine/catalog';
+import type { Pin } from './pin';
 import { Note } from './ui';
 
-export function Satellite(_: { list: Place[]; line: Place[]; focus?: Place }) { return <Note>{'\n\n\n\n\n\n\n\n'}מפת הלוויין מופיעה רק באייפון.</Note>; }
+export function Satellite(_: { list: Pin[]; line: Pin[]; focus?: Pin }) { return <Note>{'\n\n\n\n\n\n\n\n'}מפת הלוויין מופיעה רק באייפון.</Note>; }

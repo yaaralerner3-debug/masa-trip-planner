@@ -18,17 +18,20 @@ export function Me() {
   const s = useStore(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
   const answered = countDone(me);
   const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
-  const rows: [string, string, Href][] = [
-    ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
+  type Line = [string, string, Href];
+  const parts: [string, Line[]][] = [['התכנון', [
+    ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['מה הלאה?', 'התחנה הבאה, לפי מה שבא לי', '/next'], ['יום אחרי יום', 'לוח שנה, מה עושים וחגים', '/calendar'], ['הזמנות', s.bookings.length ? `${s.bookings.length} רשומות` : 'טיסות, לינה ונסיעות', '/bookings'],
+    ]], ['בדרך', [['מה יש סביבי', 'אטרקציות לפי מרחק', '/around'], ['לדבר', 'משפטים בסיסיים, עם השמעה', '/talk'], ['נסיעות בעיר', 'איזו אפליקציה יש בכל מדינה', '/rides'], ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['לפני הטיסה', 'גלישה, חיסונים ואפליקציות', '/before']]], ['שלי', [
+    ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
     ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
-    ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as [string, string, Href]] : []), ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
-    ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
-  ];
+    ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
+    ]], ['האפליקציה', [['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
+  ]]];
   return (
     <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">
       {recovered ? <Card><T kind="h3" color="warn">המידע השמור לא נקרא</T><T>התחלנו דף חדש, ומה שהיה נשמר בצד. אפשר להחזיר מגיבוי.</T></Card> : null}
-      <Card style={{ gap: 0 }}>{rows.map(([t, x, to], i) => <Row key={t} first={!i} title={t} text={x} onPress={() => router.push(to)} />)}</Card>
+      {parts.map(([name, rows]) => <View key={name}><H2>{name}</H2><Card style={{ gap: 0 }}>{rows.map(([t, x, to], i) => <Row key={t} first={!i} title={t} text={x} onPress={() => router.push(to)} />)}</Card></View>)}
       <Note>הכול שמור רק בטלפון הזה.</Note>
     </Screen>
   );
