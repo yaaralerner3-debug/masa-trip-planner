@@ -68,7 +68,8 @@
       "expo-sqlite",
       "expo-sharing",
       "@react-native-community/datetimepicker",
-      "react-native-maps"
+      "react-native-maps",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -28,6 +28,8 @@ export type AppState = {
   previous: Route | null;
   /** Attractions picked for the route, by place. Shared, like the route. */
   picks: Record<string, string[]>; bookings: Booking[];
+  /** First names of whoever shares the trip, by person, also from the other phone. */
+  names: Record<string, string>;
 };
 
 export const newPerson = (id: string, name: string): Person => ({
@@ -35,7 +37,7 @@ export const newPerson = (id: string, name: string): Person => ({
   quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {},
 });
 export const emptyState = (): AppState => ({
-  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [],
+  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},
 });
 
 /** Every file a person owns on the phone: documents and diary photos. */

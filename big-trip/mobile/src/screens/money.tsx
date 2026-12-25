@@ -42,7 +42,7 @@ export function Money() {
       <Card>
         <T kind="title">{formatNumber(sum)} ₪</T>
         {s.budget ? <><View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.tint, overflow: 'hidden' }}><View style={{ height: 10, backgroundColor: sum > s.budget ? c.warn : c.deep, width: `${Math.min(100, (sum / s.budget) * 100)}%` }} /></View><T color={sum > s.budget ? 'warn' : 'soft'}>{sum > s.budget ? `עברנו את התקציב ב־${formatNumber(sum - s.budget)} ₪` : `נשארו ${formatNumber(s.budget - sum)} ₪ מתוך ${formatNumber(s.budget)}`}</T></> : null}
-        {s.expenses.map((e, i) => <Row key={e.id} first={!i} title={`${e.what}, ${formatNumber(toShekels(e.amount, e.currency))} ₪`} text={[`${formatNumber(e.amount, e.amount % 1 ? 2 : 0)} ${CURRENCY_NAMES[e.currency] ?? e.currency}`, shortDate(e.date), s.people.length > 1 ? s.people.find((p) => p.id === e.by)?.name : ''].filter(Boolean).join(' · ')}
+        {s.expenses.map((e, i) => <Row key={e.id} first={!i} title={`${e.what}, ${formatNumber(toShekels(e.amount, e.currency))} ₪`} text={[`${formatNumber(e.amount, e.amount % 1 ? 2 : 0)} ${CURRENCY_NAMES[e.currency] ?? e.currency}`, shortDate(e.date), s.people.length > 1 || Object.keys(s.names).length > 1 ? s.people.find((p) => p.id === e.by)?.name || s.names[e.by] : ''].filter(Boolean).join(' · ')}
           right={<Button small soft warn title="למחוק" label={`למחוק: ${e.what}`} onPress={async () => { if (await ask('למחוק את ההוצאה?', e.what, 'למחוק', true)) update((x) => ({ ...x, expenses: x.expenses.filter((y) => y.id !== e.id) })); }} />} />)}
       </Card>
       <H2>כמה כדאי לתכנן</H2>

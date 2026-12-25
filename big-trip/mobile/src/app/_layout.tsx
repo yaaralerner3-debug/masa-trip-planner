@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { Fredoka_500Medium } from '@expo-google-fonts/fredoka/500Medium';
 import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
@@ -7,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { planAll } from '@/state/notifications';
+import { startSync } from '@/state/sync';
 import { getState, watch } from '@/state/store';
 import { useColors } from '@/theme';
 
@@ -16,6 +18,7 @@ export default function RootLayout() {
   const c = useColors(), [ready, failed] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
   useEffect(() => { if (ready || failed) void SplashScreen.hideAsync(); }, [ready, failed]);
   // Repeating reminders are planned some time ahead, so every opening extends them.
+  useEffect(() => { const sync = startSync(); sync.now(); const sub = AppState.addEventListener('change', (x) => (x === 'active' ? sync.now() : sync.pause())); return () => { sub.remove(); sync.stop(); }; }, []);
   // A changed route or booking moves the evening-before gear reminders too.
   useEffect(() => {
     void planAll().catch(() => {});

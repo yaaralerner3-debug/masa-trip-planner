@@ -5,6 +5,7 @@ import { Button, Card, Note, T } from '@/components/ui';
 import { totalDays } from '@/engine/route';
 import { chooseBackup, restore, shareBackup } from '@/state/backup-file';
 import { filesOf } from '@/state/model';
+import { isLinked, leave } from '@/state/sync';
 import { useStore } from '@/state/store';
 import { ask, tell } from '@/utils/ask';
 
@@ -18,7 +19,8 @@ export function Backup() {
     if (!r) return;
     if (!r.ok) return tell('זה לא קובץ גיבוי של האפליקציה', 'מחפשים קובץ שנשמר מכאן.');
     const n = r.state.route.stops.length, had = s.route.stops.length || docs || s.expenses.length || s.people.some((p) => p.diary.length || Object.keys(p.quiz.yes).length);
-    if (had && !(await ask('להחליף את מה ששמור כאן?', `בקובץ יש ${n} מקומות, ${totalDays(r.state.route)} ימים. מה ששמור עכשיו בטלפון יוחלף${docs ? `, כולל ${docs} מסמכים` : ''}.`, 'להחליף', true))) return;
+    if ((had || isLinked()) && !(await ask('להחליף את מה ששמור כאן?', `בקובץ יש ${n} מקומות, ${totalDays(r.state.route)} ימים. מה ששמור עכשיו בטלפון יוחלף${docs ? `, כולל ${docs} מסמכים` : ''}.${isLinked() ? ' הטלפון הזה יתנתק מהמסלול המשותף, כדי שהקובץ לא ימחק דברים בטלפון השני.' : ''}`, 'להחליף', true))) return;
+    if (isLinked()) await leave(true);
     await restore(r);
     tell('הכול נכנס', `${n} מקומות במסלול.${r.missing ? ' המסמכים והתמונות לא היו בקובץ.' : ''}`);
     router.replace('/route');
@@ -26,8 +28,8 @@ export function Backup() {
   return (
     <Screen paint="x-village" title="גיבוי" text="קובץ אחד עם כל הטיול" back>
       <Card><T kind="h2">לשמור גיבוי</T><T>אפשר לשמור באפליקציית הקבצים או לשלוח לעצמי. אם מוחקים את האפליקציה או מחליפים טלפון, מחזירים הכול מהקובץ.</T><Button title="לשמור בלי מסמכים" disabled={busy} onPress={run(() => shareBackup('words'))} />{docs ? <Button soft title={`לשמור עם ${docs} המסמכים`} disabled={busy} onPress={full} /> : null}{photos.length ? <Button soft title="לשמור הכול, עם תמונות היומן" disabled={busy} onPress={everything} /> : null}</Card>
-      <Card><T kind="h2">להכניס גיבוי</T><T>בוחרים את הקובץ, והמסלול נכנס לאפליקציה. ככה גם מעבירים אותו לטלפון השני.</T><Button soft title="לבחור קובץ" disabled={busy} onPress={load} /></Card>
-      <Note>שני הטלפונים לא מתעדכנים לבד זה מזה. אחרי שינוי שולחים קובץ חדש.</Note>
+      <Card><T kind="h2">להכניס גיבוי</T><T>בוחרים את הקובץ, והמסלול נכנס לאפליקציה. </T><Button soft title="לבחור קובץ" disabled={busy} onPress={load} /></Card>
+      <Note>הגיבוי לא מתעדכן לבד. אחרי שינויים גדולים שומרים קובץ חדש. לעדכון קבוע בין שני טלפונים: אני, הטלפון השני.</Note>
     </Screen>
   );
 }

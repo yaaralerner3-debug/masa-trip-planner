@@ -12,10 +12,11 @@ import { countDone, STEPS } from '@/engine/quiz';
 import { recovered, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
 import { openUrl } from '@/utils/open';
+import { useSync } from '@/state/sync';
 import { space } from '@/theme';
 
 export function Me() {
-  const s = useStore(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
+  const s = useStore(), y = useSync(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
   const answered = countDone(me);
   const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
   type Line = [string, string, Href];
@@ -26,7 +27,7 @@ export function Me() {
     ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
     ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
-    ]], ['האפליקציה', [['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
+    ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
   ]]];
   return (
     <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">
