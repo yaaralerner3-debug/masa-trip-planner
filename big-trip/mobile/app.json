@@ -1,42 +1,66 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "הטיול הגדול",
+    "slug": "the-big-trip",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "thebigtrip",
     "userInterfaceStyle": "automatic",
+    "platforms": [
+      "ios",
+      "web"
+    ],
     "ios": {
-      "icon": "./assets/expo.icon"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "bundleIdentifier": "com.yl.thebigtrip",
+      "supportsTablet": false,
+      "buildNumber": "1",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "he",
+        "CFBundleLocalizations": [
+          "he"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#f5f3ea",
+          "image": "./assets/images/splash.png",
+          "imageWidth": 130,
+          "dark": {
+            "backgroundColor": "#14201a",
+            "image": "./assets/images/splash.png"
+          }
         }
       ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "כדי לשמור צילום של דרכון, ביטוח או כרטיס בתוך האפליקציה. הקובץ נשאר בטלפון.",
+          "cameraPermission": "כדי לצלם מסמך ולשמור אותו בתוך האפליקציה. הצילום נשאר בטלפון.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-notifications",
       "expo-sqlite",
       "expo-sharing",
-      "expo-localization",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-maps"
     ],
     "experiments": {
       "typedRoutes": true,

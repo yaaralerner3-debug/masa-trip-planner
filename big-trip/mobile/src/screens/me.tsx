@@ -1,0 +1,61 @@
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { Emergency } from './country';
+import { Screen } from '@/components/screen';
+import { Card, Chip, H2, LinkText, Note, Row, T, Wrap } from '@/components/ui';
+import credits from '@/data/credits.json';
+import { countries, country, place } from '@/engine/catalog';
+import { formatNumber, toShekels } from '@/engine/money';
+import { gearFor } from '@/engine/packing';
+import { recovered, useMe, useStore } from '@/state/store';
+import { MUST_HAVE } from './documents';
+import { openUrl } from '@/utils/open';
+import { space } from '@/theme';
+
+export function Me() {
+  const s = useStore(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
+  const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
+  const rows: [string, string, Href][] = [
+    ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
+    ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
+    ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as [string, string, Href]] : []), ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
+    ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
+  ];
+  return (
+    <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">
+      {recovered ? <Card><T kind="h3" color="warn">המידע השמור לא נקרא</T><T>התחלנו דף חדש, ומה שהיה נשמר בצד. אפשר להחזיר מגיבוי.</T></Card> : null}
+      <Card style={{ gap: 0 }}>{rows.map(([t, x, to], i) => <Row key={t} first={!i} title={t} text={x} onPress={() => router.push(to)} />)}</Card>
+      <Note>הכול שמור רק בטלפון הזה.</Note>
+    </Screen>
+  );
+}
+
+export function EmergencyScreen() {
+  const s = useStore(), mine = [...new Set(s.route.stops.map((x) => place(x.id)!.country))], ids = mine.length ? mine : countries.filter((c) => c.sos).map((c) => c.id);
+  return <Screen paint="x-village" title="חירום" text="לחיצה על מספר מחייגת" back>{ids.map((id) => <Emergency key={id} id={id} />)}<Note>המספרים נאספו ממקורות פתוחים. כשמגיעים למדינה כדאי לוודא אותם במלון.</Note></Screen>;
+}
+
+export function Saved() {
+  const me = useMe(), [land, setLand] = useState<string | null>(null), lands = [...new Set(me.saved.map((x) => x.country))], [more, setMore] = useState(40);
+  const list = me.saved.filter((x) => !land || x.country === land);
+  return (
+    <Screen paint="x-home" title="מה ששמרתי" text={`${me.saved.length} מקומות`} back>
+      <Wrap style={{ paddingHorizontal: space.l, paddingBottom: space.l }}><Chip title="הכול" on={!land} onPress={() => setLand(null)} />{lands.map((id) => <Chip key={id} title={country(id)?.name ?? id} on={land === id} onPress={() => { setLand(id); setMore(40); }} />)}</Wrap>
+      {list.length ? <Card style={{ gap: 0 }}>{list.slice(0, more).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={[x.area, x.text].filter(Boolean).join('. ')} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card> : <Note>עוד אין מקומות שמורים.</Note>}
+      {list.length > more ? <View style={{ alignItems: 'center' }}><Chip title="עוד" onPress={() => setMore(more + 40)} /></View> : null}
+    </Screen>
+  );
+}
+
+export function Credits() {
+  const list = Object.entries(credits.photos as Record<string, string[]>), [more, setMore] = useState(60);
+  return (
+    <Screen paint="x-karst" title="קרדיטים" back>
+      <Card><T>הצילומים מוויקימדיה קומונס, ברישיון שמופיע ליד כל שם. כדי להתאים לטלפון הם הוקטנו, וציורי המדינות צוירו לפי צילומים מאותו מקור.</T><T>מפת היבשות: Natural Earth. שדות תעופה: OurAirports. שערי מטבע ומחירים: לפי הקישור שליד כל אחד.</T><LinkText title="ויקימדיה קומונס" url="https://commons.wikimedia.org/" /></Card>
+      <H2>צילומים</H2>
+      <Card>{list.slice(0, more).map(([k, x]) => <T key={k} kind="tiny" color="soft">{x[0].replace(/_/g, ' ').replace(/\.\w+$/, '')}: {x[1]}, {x[2]}</T>)}{list.length > more ? <Chip title={`עוד ${list.length - more}`} onPress={() => setMore(more + 250)} /> : null}</Card>
+      <Card><T kind="tiny" color="soft">{credits.general}</T></Card>
+    </Screen>
+  );
+}

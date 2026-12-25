@@ -38,7 +38,7 @@ function readPerson(p: Obj, files: Files): Person | null {
       ...(s.area ? { area: text(s.area) } : {}), ...(s.text ? { text: text(s.text, 1500) } : {}), ...(s.query ? { query: text(s.query, 300) } : {}),
     })),
     taste: { ...([0, 1, 2].includes(t.money as number) ? { money: t.money as 0 | 1 | 2 } : {}), ...([0, 1, 2, 3].includes(t.leg as number) ? { leg: t.leg as 0 | 1 | 2 | 3 } : {}), ...(typeof t.smallPlanes === 'boolean' ? { smallPlanes: t.smallPlanes } : {}) },
-    passports: passports.length ? passports : ['il'],
+    address: oneOf(p.address, ['f', 'm'] as const, 'f'), passports: passports.length ? passports : ['il'],
   };
 }
 

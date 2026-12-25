@@ -25,6 +25,8 @@ export function nextTime(r: Reminder, now: string): string | null {
   }
   return null;
 }
+/** What should be shown today, counting the advance notice. */
+export const dueNow = (list: Reminder[], now: string) => list.filter((r) => { const d = nextTime(r, now); return !!d && toUtc(d) - r.lead * DAY <= toUtc(now); });
 export function relativeDay(d: string, now: string): string {
   const n = daysBetween(now, d);
   if (n === 0) return 'היום';
