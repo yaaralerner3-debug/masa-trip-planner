@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 25.12.2026, with the widget, on an Intel Mac, attempt 1 of 3.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 26.12.2026, with the new places in Vietnam, on an Intel Mac, attempt 2 of 3.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
