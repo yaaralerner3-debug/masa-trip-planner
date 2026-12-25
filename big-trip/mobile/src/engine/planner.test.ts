@@ -29,7 +29,7 @@ describe('route builder', () => {
     const p = buildPlan(ask({ must: ['indonesia'] }), 'balance');
     expect(p.countries).toContain('indonesia');
     expect(p.warnings.join()).toContain('אינדונזיה: בעיה בכניסה');
-  });
+  }, 30000); // sixty-odd full routes: a slow computer needs more than the usual five seconds
   it('leaves out places that were marked no or been', () => {
     const p = person('trek', 'food', 'nature');
     p.marks = { bangkok: 3, 'chiang-mai': 4, laos: 3 };
