@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { place } from './catalog';
+import { formatPrice, formatRange, ways } from './ways';
+import fixture from './ways.fixture.json';
+
+type Row = { m: string; t: number[] | null; p: number[] | null; best: boolean; only: boolean; fast: boolean; low: boolean; air?: string[] };
+
+describe('ways between places', () => {
+  it('gives the same answers as the approved prototype on every known leg', () => {
+    const wrong: string[] = [];
+    let checked = 0;
+    for (const [key, rows] of Object.entries(fixture as unknown as Record<string, Row[]>)) {
+      const [a, b] = key.split('~').map(place);
+      if (!a || !b) continue;
+      checked++;
+      const got = ways(a, b).map((w) => ({
+        m: w.mode, t: w.time?.map(Math.round) ?? null, p: w.price?.map(Math.round) ?? null,
+        best: !!w.best, only: !!w.only, fast: !!w.fastest, low: !!w.cheapest, ...(w.airports ? { air: w.airports } : {}),
+      }));
+      const norm = (l: Row[]) => JSON.stringify(l.map((r) => ({ m: r.m, t: r.t ?? null, p: r.p ?? null, best: r.best, only: r.only, fast: r.fast, low: r.low, ...(r.air ? { air: r.air } : {}) })));
+      if (norm(got as Row[]) !== norm(rows)) wrong.push(key);
+    }
+    expect(checked).toBeGreaterThan(100);
+    expect(wrong).toEqual([]);
+  });
+
+  it('never invents a price or a time', () => {
+    const l = ways(place('nakasendo-kiso')!, place('kamikochi')!);
+    expect(l.every((w) => w.price === null)).toBe(true);
+  });
+
+  it('has a source for every price', () => {
+    for (const key of Object.keys(fixture)) {
+      const [a, b] = key.split('~').map(place);
+      if (!a || !b) continue;
+      for (const w of ways(a, b)) if (w.price) expect(w.url || w.flight, `${key} ${w.mode}`).toBeTruthy();
+    }
+  });
+
+  it('returns nothing for the same place', () => {
+    const p = place('tokyo')!;
+    expect(ways(p, p)).toEqual([]);
+  });
+
+  it('writes time and money in Hebrew', () => {
+    expect(formatRange([60, 60])).toBe('שעה');
+    expect(formatRange([120, 180])).toBe('שעתיים עד 3 שעות');
+    expect(formatRange([240, 300])).toBe('4 עד 5 שעות');
+    expect(formatPrice([53, 53])).toBe('55\u00a0₪');
+    expect(formatPrice([1234, 1290])).toBe('1,230 עד 1,290\u00a0₪');
+  });
+});
