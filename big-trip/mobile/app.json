@@ -69,7 +69,23 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "react-native-maps",
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/hebrew-widget",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.yl.thebigtrip.widgets",
+          "groupIdentifier": "group.com.yl.thebigtrip",
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "displayName": "היום בטיול",
+              "description": "איפה אנחנו היום, מה הזמנו ומה עושים.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "accessoryRectangular"]
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

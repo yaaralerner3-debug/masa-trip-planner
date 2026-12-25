@@ -34,6 +34,8 @@ export function CalendarScreen() {
             </View></Card>
             {below?.month === `${m.year}-${m.month}` ? <DayCard index={below.day} /> : null}</Fragment>))}
         <Note>לחיצה על יום פותחת אותו מתחת לחודש. נקודה לבנה: יש הזמנה.</Note></> : null}
+      <H2>היום על מסך הבית</H2>
+      <Card><T>יש ווידג׳ט עם המקום של היום, ההזמנות ומה עושים.</T><T kind="small" color="soft">לחיצה ארוכה על מסך הבית, עריכה, הוספת ווידג׳ט, ואז לחפש: הטיול הגדול. אפשר גם למסך הנעילה. מהזמנה מופיעים רק השם והשעה.</T></Card>
       {fests.length ? <><H2>חגים ופסטיבלים בדרך</H2><Card>{fests.map(({ country: l, festival: f }) => <View key={l.id + f.name} style={{ gap: 2, paddingBottom: space.s }}><T kind="h3">{f.name}, {l.name}</T><T kind="small" color="good">{f.months.map((x) => MONTHS[x - 1]).join(' או ')}{f.place && place(f.place) ? `, ${place(f.place)!.name}` : ''}</T><T kind="small">{f.what}</T><LinkText title="לבדוק תאריך" url={`https://www.google.com/search?q=${encodeURIComponent(`${f.name} ${l.en} ${r.start!.slice(0, 4)}`)}`} /></View>)}<T kind="tiny" color="soft">רוב התאריכים משתנים בכל שנה.</T></Card></> : null}
     </Screen>
   );

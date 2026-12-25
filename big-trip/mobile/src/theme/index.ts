@@ -10,6 +10,8 @@ const dark: typeof light = {
   good: '#8fcfac', warn: '#f0a187', tint: '#2a3d32', bar: 'rgba(30,45,37,0.97)', onDeep: '#ffffff', sea: '#182720', land: '#2a3b31', coast: '#4a6153',
 };
 export type Colors = typeof light;
+/** The widget is drawn outside the app, so it gets its colours handed over. */
+export const palettes = { light, dark };
 export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
 
 /** One colour for each country along a drawn route. White words are readable on all of them. */

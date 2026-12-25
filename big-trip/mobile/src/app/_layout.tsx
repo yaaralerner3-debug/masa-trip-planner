@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { planAll } from '@/state/notifications';
 import { startSync } from '@/state/sync';
+import { refreshWidget } from '@/state/today-widget';
 import { getState, watch } from '@/state/store';
 import { useColors } from '@/theme';
 
@@ -17,6 +18,13 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const c = useColors(), [ready, failed] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
   useEffect(() => { if (ready || failed) void SplashScreen.hideAsync(); }, [ready, failed]);
+  // The home screen widget follows every change, and the clock of wherever the phone is now.
+  useEffect(() => {
+    refreshWidget();
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const stop = watch(() => { clearTimeout(wait); wait = setTimeout(refreshWidget, 1500); }), sub = AppState.addEventListener('change', refreshWidget);
+    return () => { clearTimeout(wait); stop(); sub.remove(); };
+  }, []);
   // Repeating reminders are planned some time ahead, so every opening extends them.
   useEffect(() => { const sync = startSync(); sync.now(); const sub = AppState.addEventListener('change', (x) => (x === 'active' ? sync.now() : sync.pause())); return () => { sub.remove(); sync.stop(); }; }, []);
   // A changed route or booking moves the evening-before gear reminders too.
