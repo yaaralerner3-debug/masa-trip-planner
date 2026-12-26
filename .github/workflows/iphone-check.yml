@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 26.12.2026, with the new places in Vietnam, on an Intel Mac, attempt 2 of 3.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 26.12.2026, with the faster opening and a stuck-screen check, on an Intel Mac, attempt 3 of 3.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 150
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
       - uses: actions/checkout@v4

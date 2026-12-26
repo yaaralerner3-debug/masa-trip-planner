@@ -61,3 +61,10 @@ export function planNotifications(list: Reminder[], now: Date): Planned[] {
   // First notification of every reminder comes before the second of any.
   return rounds.map((l) => l.sort((a, b) => a.at - b.at)).flat().slice(0, MOST).sort((a, b) => a.at - b.at);
 }
+/** The same notification always has the same id, so what already waits in the phone can be left alone. */
+export const idOf = (p: Planned) => [p.at, p.reminder, p.title, p.body].join('|');
+/** Only the difference. Clearing everything first would lose every reminder if the app is closed halfway. */
+export function changes(waiting: string[], wanted: Planned[]): { drop: string[]; add: Planned[] } {
+  const want = new Set(wanted.map(idOf)), have = new Set(waiting);
+  return { drop: waiting.filter((id) => !want.has(id)), add: wanted.filter((p) => !have.has(idOf(p))) };
+}

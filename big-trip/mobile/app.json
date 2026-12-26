@@ -30,6 +30,16 @@
     "plugins": [
       "expo-router",
       [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/fredoka/500Medium/Fredoka_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/fredoka/600SemiBold/Fredoka_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/fredoka/700Bold/Fredoka_700Bold.ttf"
+          ]
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#f5f3ea",

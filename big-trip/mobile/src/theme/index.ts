@@ -19,7 +19,8 @@ export const ROUTE = ['#1d5a43', '#a8442a', '#2f5d8a', '#8a5a12', '#6b4a86', '#2
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 32 } as const;
 export const radius = { s: 12, m: 16, l: 22, pill: 999 } as const;
-export const fonts = { regular: 'Fredoka_500Medium', bold: 'Fredoka_600SemiBold', heavy: 'Fredoka_700Bold' } as const;
+/** On the phone the letters are built into the app, under the names inside the font files, so opening never waits for them. */
+export const fonts = Platform.OS === 'web' ? { regular: 'Fredoka_500Medium', bold: 'Fredoka_600SemiBold', heavy: 'Fredoka_700Bold' } : { regular: 'Fredoka-Medium', bold: 'Fredoka-SemiBold', heavy: 'Fredoka-Bold' };
 /** Room under every scroll for the floating tab bar. */
 export const BAR = 116;
 

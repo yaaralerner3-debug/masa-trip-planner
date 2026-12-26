@@ -39,7 +39,13 @@ const TodayWidget = (props: Props, env: WidgetEnvironment) => {
 };
 
 const look = ({ ink, soft, good, card }: Look): Look => ({ ink, soft, good, card }), widget = createWidget<Props>('TodayWidget', TodayWidget);
-/** Hands the coming days to iOS. The trip itself stays in the app. */
+let shown = '';
+/** Hands the coming days to iOS, only when something in them changed. The trip itself stays in the app. */
 export function refreshWidget() {
-  try { widget.updateTimeline(widgetDays(getState(), new Date()).map(({ date, day }) => ({ date, props: { ...day, light: look(palettes.light), dark: look(palettes.dark) } }))); } catch { /* a widget never stops the app */ }
+  try {
+    const days = widgetDays(getState(), new Date()), text = JSON.stringify(days.map((d) => d.day));
+    if (text === shown) return;
+    widget.updateTimeline(days.map(({ date, day }) => ({ date, props: { ...day, light: look(palettes.light), dark: look(palettes.dark) } })));
+    shown = text;
+  } catch { /* a widget never stops the app */ }
 }

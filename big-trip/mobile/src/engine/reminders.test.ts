@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueNow, nextTime, planNotifications, relativeDay, type Reminder } from './reminders';
+import { changes, idOf, dueNow, nextTime, planNotifications, relativeDay, type Reminder } from './reminders';
 
 const r = (x: Partial<Reminder>): Reminder => ({ id: 'a', name: 'יום הולדת', date: '2027-02-10', repeat: '', lead: 0, flowers: false, ...x });
 
@@ -43,4 +43,11 @@ describe('reminders', () => {
     expect(relativeDay('2027-02-11', '2027-02-10')).toBe('מחר');
     expect(relativeDay('2027-02-15', '2027-02-10')).toBe('בעוד 5 ימים');
   });
+});
+
+describe('what is already waiting in the phone', () => {
+  const a = { reminder: 'a', title: 'היום: א', body: 'x', at: 1000 }, b = { ...a, reminder: 'b', at: 2000 };
+  it('leaves alone what is still right, so closing the app in the middle loses nothing', () => expect(changes([idOf(a), idOf(b)], [a, b])).toEqual({ drop: [], add: [] }));
+  it('drops only what is no longer wanted and adds only what is missing', () => expect(changes([idOf(a), 'old'], [a, b])).toEqual({ drop: ['old'], add: [b] }));
+  it('a new name or hour is a change', () => expect(changes([idOf(a)], [{ ...a, title: 'היום: ב' }])).toEqual({ drop: [idOf(a)], add: [{ ...a, title: 'היום: ב' }] }));
 });
