@@ -34,7 +34,9 @@ export function MapScreen({ at }: { at?: string }) {
   const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [sat, setSat] = useState(false), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
   const [seenAt, setSeenAt] = useState(at);
   const list = layer === 'המסלול' ? route : layer === 'אהובים' ? s.favorites.map(spotOf).filter((p): p is Pin => !!p) : { 'כל המקומות': ALL, אטרקציות: SIGHTS, דירוג: RATED, לינה: STAYS, שמורים: saved }[layer];
-  const start = (l: Pin[]) => fit((l.length ? l : ALL).map((p) => p.at), { w: size.w, h: size.h - BAR });
+  // The buttons above cover this much of the map, so the route starts below them.
+  const head = top + 112;
+  const start = (l: Pin[]) => { const w = fit((l.length ? l : ALL).map((p) => p.at), { w: size.w, h: size.h - BAR - head }); return { ...w, y: w.y - head / w.k }; };
   if (at !== seenAt) { setSeenAt(at); if (focus) { setLayer('כל המקומות'); setOpen([focus]); if (size.w) setView(zoomAt(fit([focus.at], size), 0.35, size.w / 2, size.h / 2)); } }
   const v = view ?? (size.w ? (focus ? zoomAt(fit([focus.at], size), 0.35, size.w / 2, size.h / 2) : start(list)) : null);
 
@@ -83,8 +85,8 @@ export function MapScreen({ at }: { at?: string }) {
         </GestureDetector>
       )}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, gap: space.s }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T kind="h2">מפה</T><TopIcons /></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}<Chip title="לוויין" on={sat} onPress={() => { setSat(!sat); setOpen([]); }} /></ScrollView>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2">מפה</T><Chip title="לוויין" on={sat} onPress={() => { setSat(!sat); setOpen([]); }} /></View><TopIcons /></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}</ScrollView>
         {sat ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>הלוויין צריך אינטרנט. בלי קליטה משתמשים במפה המצוירת.</T> : !list.length ? <T style={{ backgroundColor: c.bar, padding: space.m, borderRadius: 14 }}>{EMPTY[layer]}</T> : null}
       </View>
       <View style={{ position: 'absolute', end: space.l, bottom: BAR + (open.length && !sat ? 190 : space.s), gap: space.s }}><RoundButton icon="around" on label="מה יש סביבי" onPress={() => router.push('/around')} /><RoundButton icon="share" on label={open.length === 1 ? `לשתף את ${open[0].name}` : 'לשתף את המסלול'} disabled={open.length !== 1 && !route.length} onPress={share} />{sat ? null : <><RoundButton icon="plus" on label="להתקרב" onPress={() => zoom(1.8)} /><RoundButton icon="minus" on label="להתרחק" onPress={() => zoom(1 / 1.8)} /></>}</View>

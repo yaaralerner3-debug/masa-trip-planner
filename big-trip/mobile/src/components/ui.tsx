@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { PAINT, PHOTOS, QUIZ } from '@/data/photos';
 import { fonts, lift, radius, space, type, useColors, type Colors } from '@/theme';
@@ -96,11 +96,12 @@ export function Check({ title, text, on, onPress }: { title: string; text?: stri
 
 export function Field({ label, ...rest }: { label: string } & TextInputProps) {
   const c = useColors();
-  const [focus, setFocus] = useState(false);
+  const [focus, setFocus] = useState(false), box = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={{ gap: space.xs }}>
-      <T kind="small" color="soft">{label}</T>
-      <TextInput accessibilityLabel={label} placeholderTextColor={c.soft} {...rest} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+      {/* A tap on the words above opens the field too. The field itself already says its name to VoiceOver. */}
+      <Pressable accessible={false} onPress={() => box.current?.focus()}><T kind="small" color="soft">{label}</T></Pressable>
+      <TextInput ref={box} accessibilityLabel={label} placeholderTextColor={c.soft} {...rest} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
         style={[type.body, { minHeight: 50, borderRadius: radius.m, borderWidth: 1.5, borderColor: focus ? c.good : c.line, backgroundColor: c.paper, color: c.ink, paddingHorizontal: space.l, paddingVertical: space.s, lineHeight: 22 }]} />
     </View>
   );
