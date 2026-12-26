@@ -1,6 +1,7 @@
 import { BOOKINGS, emptyState, filesOf, newPerson, type AppState, type DocumentEntry, type Mark, type Person } from '../state/model';
 import { country, place } from './catalog';
 import { isDate } from './dates';
+import { WHENS } from './goals';
 import { RATES } from './money';
 import { ABOUT, TOPICS, type Answers } from './quiz';
 import { MOODS } from './next';
@@ -57,6 +58,7 @@ function readPerson(p: Obj, files: Files): Person | null {
       id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(isDate(r.done) ? { done: r.done } : {}),
     })),
     extraPacking: list(p.extraPacking).filter((x) => safeId(x.id) && text(x.name)).map((x) => ({ id: safeId(x.id), name: text(x.name, 80) })),
+    goals: list(p.goals).filter((x) => safeId(x.id) && text(x.name)).slice(0, 300).map((x) => ({ id: safeId(x.id), name: text(x.name, 80), when: oneOf(x.when, WHENS.map((w) => w[0]), 'later'), ...(x.done === true ? { done: true as const } : {}) })),
     saved: list(p.saved).filter((s) => text(s.name)).map((s) => ({
       id: text(s.id, 40), name: text(s.name), type: text(s.type, 20), country: text(s.country, 40), ...(typeof s.place === 'string' && place(s.place) ? { place: s.place } : {}),
       ...(s.area ? { area: text(s.area) } : {}), ...(s.text ? { text: text(s.text, 1500) } : {}), ...(s.query ? { query: text(s.query, 300) } : {}),
