@@ -1,4 +1,4 @@
-import { BOOKINGS, emptyState, filesOf, newPerson, type AppState, type DocumentEntry, type Mark, type Person } from '../state/model';
+import { BOOKINGS, emptyState, filesOf, newPerson, type AppState, type Choices, type DocumentEntry, type Mark, type Person } from '../state/model';
 import { country, place } from './catalog';
 import { isDate } from './dates';
 import { RATES } from './money';
@@ -44,6 +44,10 @@ function readAnswers(x: unknown): Answers {
   return out;
 }
 
+const readChoices = (p: Obj): Choices => ({
+  marks: Object.fromEntries(Object.entries(obj(p.marks) || {}).filter(([k, v]) => (place(k) || country(k)) && whole(v, 5))) as Record<string, Mark>,
+  likes: Object.fromEntries(Object.entries(flags(p.likes)).filter(([k]) => { const [a, b] = k.split('/'); return !!place(a)?.sights.some((s) => s.id === b); })),
+});
 function readPerson(p: Obj, files: Files): Person | null {
   const id = safeId(p.id);
   if (!id) return null;
@@ -53,7 +57,7 @@ function readPerson(p: Obj, files: Files): Person | null {
     ...newPerson(id, text(p.name, 40)),
     documents: readFiles(p.documents, files),
     have: flags(p.have), packed: flags(p.packed), entry: flags(p.entry),
-    likes: Object.fromEntries(Object.entries(flags(p.likes)).filter(([k]) => { const [a, b] = k.split('/'); return !!place(a)?.sights.some((s) => s.id === b); })),
+    ...readChoices(p),
     reminders: list(p.reminders).filter((r) => safeId(r.id) && text(r.name) && isDate(r.date)).map((r) => ({
       id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(isDate(r.done) ? { done: r.done } : {}),
     })),
@@ -65,7 +69,6 @@ function readPerson(p: Obj, files: Files): Person | null {
     taste: { ...([0, 1, 2].includes(t.money as number) ? { money: t.money as 0 | 1 | 2 } : {}), ...([0, 1, 2, 3].includes(t.leg as number) ? { leg: t.leg as 0 | 1 | 2 | 3 } : {}), ...(typeof t.smallPlanes === 'boolean' ? { smallPlanes: t.smallPlanes } : {}) },
     address: oneOf(p.address, ['f', 'm'] as const, 'f'), passports: passports.length ? passports : ['il'],
     quiz: readAnswers(p.quiz),
-    marks: Object.fromEntries(Object.entries(obj(p.marks) || {}).filter(([k, v]) => (place(k) || country(k)) && whole(v, 5))) as Record<string, Mark>,
     fits: Object.fromEntries(Object.entries(obj(p.fits) || {}).filter((e): e is [string, number[]] => { const x = place(e[0]); return !!x && Array.isArray(e[1]) && e[1].length === questionsOf(x).length + 1 && e[1].every((n) => whole(n, 3)); })),
     diary: list(p.diary).filter((d) => safeId(d.id) && isDate(d.date)).map((d) => ({
       id: safeId(d.id), date: d.date as string, text: text(d.text, 20000), ...(typeof d.place === 'string' && place(d.place) ? { place: d.place } : {}), ...(d.question ? { question: text(d.question, 400) } : {}), photos: readFiles(d.photos, files),
@@ -110,6 +113,7 @@ export function clean(s: Obj, files: Files): ReadResult {
     budget: typeof s.budget === 'number' && s.budget > 0 ? s.budget : null, level: oneOf(s.level, [0, 1, 2] as const, 1), farRegions: s.farRegions === true,
     picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x))] as const).filter(([, v]) => v.length)),
     names: Object.fromEntries(Object.entries(obj(s.names) || {}).filter(([k, v]) => safeId(k) && text(v, 40)).slice(0, 12).map(([k, v]) => [k, text(v, 40)])),
+    choices: Object.fromEntries(Object.entries(obj(s.choices) || {}).filter(([k, v]) => safeId(k) && obj(v)).slice(0, 12).map(([k, v]) => [k, readChoices(obj(v)!)])),
     bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200) })),
   };
   const before = raw.reduce((n, p) => n + list(p.documents).length + list(p.diary).reduce((m, d) => m + list(d.photos).length, 0), 0);

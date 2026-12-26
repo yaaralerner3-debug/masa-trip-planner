@@ -3,6 +3,7 @@ import { country, FAR_REGIONS, place, places, type Country, type Place } from '.
 import { matches, type Traveller } from './match';
 import { entryProblem, riskyNow } from './planner';
 import type { Route } from './route';
+import { saidYes, type Partner } from './together';
 
 /** Swiping only writes the marks that already exist everywhere in the app, so there is one answer for each place. */
 export const YES = 1, MAYBE = 2, NOPE = 3;
@@ -10,13 +11,17 @@ export type Answer = typeof YES | typeof MAYBE | typeof NOPE;
 /** Either a country, or one of these. */
 export const SCOPES = [['all', 'הכול'], ['mine', 'המדינות שלנו'], ['route', 'מה שבמסלול']] as const;
 
+/** What the other one said yes to. */
+export const THEIRS = 'theirs';
+const scoreOf = (m: ReturnType<typeof matches>, p: Place) => m.get(p.country)!.places.find((x) => x.place.id === p.id)!.score;
 const inRoute = (r: Route) => new Set(r.stops.map((s) => s.id));
 export const routeLands = (r: Route) => [...new Set(r.stops.map((s) => place(s.id)!.country))];
 /** No way in with the passports this person has. */
 export const closedTo = (c: Country, passports: string[]) => !!c.noEntry && !(passports.includes('at') && c.austrian?.ok);
 
 /** The cards of one scope, best first. The next ones of the same country wait a little, so it does not start with ten in a row. */
-export function deck(scope: string, r: Route, me: Traveller & { passports: string[] }, month: number | null, far: boolean): Place[] {
+export function deck(scope: string, r: Route, me: Traveller & { passports: string[] }, month: number | null, far: boolean, other: Partner | null = null): Place[] {
+  if (scope === THEIRS) { const m = matches(me, month); return places.filter((p) => saidYes(other, p.id)).sort((a, b) => scoreOf(m, b) - scoreOf(m, a)); }
   if (scope === 'route') return r.stops.map((s) => place(s.id)!);
   const has = inRoute(r), all = matches(me, month), lands = country(scope) ? [scope] : scope === 'mine' ? routeLands(r) : [...new Set(places.map((p) => p.country))].filter((id) => {
     const c = country(id)!;

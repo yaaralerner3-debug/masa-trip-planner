@@ -81,10 +81,10 @@ export const join = (code: string) => inLine(async (): Promise<'ok' | 'wrong' | 
 export const leave = (evenOffline = false) => inLine(async () => { await server.forget().catch((e) => { if (!evenOffline) throw e; return server.dropKey(); }); setLink(null); show({ linked: false, problem: null, at: null, moved: [] }); });
 export const removeOtherPhones = () => inLine(async () => { if (link) await server.removeOthers(link.trip); });
 
-const parts = (s: AppState) => [s.route, s.picks, s.bookings, s.expenses, s.favorites, s.budget, s.people.map((p) => p.name).join('\n')];
+const parts = (s: AppState) => [s.route, s.picks, s.bookings, s.expenses, s.favorites, s.budget, s.people.map((p) => p.name).join('\n'), ...s.people.flatMap((p) => [p.marks, p.likes])];
 /** Runs while the app is open: at once, a moment after a change, and every half a minute. */
 export function startSync(): { now: () => void; pause: () => void; stop: () => void } {
   let last = parts(getState()), soon: ReturnType<typeof setTimeout> | undefined, every: ReturnType<typeof setInterval> | undefined;
-  const off = watch(() => { const p = parts(getState()); if (p.every((x, i) => x === last[i])) return; last = p; if (link) { clearTimeout(soon); soon = setTimeout(() => void syncNow(), 2000); } });
+  const off = watch(() => { const p = parts(getState()); if (p.length === last.length && p.every((x, i) => x === last[i])) return; last = p; if (link) { clearTimeout(soon); soon = setTimeout(() => void syncNow(), 2000); } });
   return { now: () => { clearInterval(every); every = setInterval(() => void syncNow(), 30000); void syncNow(); }, pause: () => clearInterval(every), stop: () => { off(); clearTimeout(soon); clearInterval(every); } };
 }

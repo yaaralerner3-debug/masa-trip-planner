@@ -11,6 +11,8 @@ export type DiaryEntry = { id: string; date: string; text: string; place?: strin
 export const MARKS = ['חובה', 'רוצה', 'אולי', 'לא', 'הייתי'] as const;
 export type Mark = 0 | 1 | 2 | 3 | 4;
 export type SavedSpot = { id: string; name: string; type: string; country: string; place?: string; area?: string; text?: string; query?: string };
+/** Answers about places and hearts on attractions. The other phone sees them too. */
+export type Choices = { marks: Record<string, Mark>; likes: Record<string, true> };
 export type Person = {
   id: string; name: string; documents: DocumentEntry[]; have: Record<string, true>; reminders: Reminder[]; packed: Record<string, true>;
   extraPacking: { id: string; name: string }[]; saved: SavedSpot[]; taste: Taste; address: 'f' | 'm'; passports: string[];
@@ -34,6 +36,8 @@ export type AppState = {
   picks: Record<string, string[]>; bookings: Booking[];
   /** First names of whoever shares the trip, by person, also from the other phone. */
   names: Record<string, string>;
+  /** The answers of whoever shares the trip, by person, as they came from the other phone. */
+  choices: Record<string, Choices>;
 };
 
 export const newPerson = (id: string, name: string): Person => ({
@@ -41,7 +45,7 @@ export const newPerson = (id: string, name: string): Person => ({
   quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {}, entry: {}, likes: {},
 });
 export const emptyState = (): AppState => ({
-  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},
+  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {}, choices: {},
 });
 
 /** Every file a person owns on the phone: documents and diary photos. */

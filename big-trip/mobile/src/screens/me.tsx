@@ -34,7 +34,7 @@ export function Me() {
     <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">
       {recovered ? <Card><T kind="h3" color="warn">המידע השמור לא נקרא</T><T>התחלנו דף חדש, ומה שהיה נשמר בצד. אפשר להחזיר מגיבוי.</T></Card> : null}
       {parts.map(([name, rows]) => <View key={name}><H2>{name}</H2><Card style={{ gap: 0 }}>{rows.map(([t, x, to], i) => <Row key={t} first={!i} title={t} text={x} onPress={() => router.push(to)} />)}</Card></View>)}
-      <Note>הכול שמור רק בטלפון הזה.</Note>
+      <Note>{y.linked ? 'מה שאישי שמור רק בטלפון הזה. מה משותף כתוב ב"הטלפון השני".' : 'הכול שמור רק בטלפון הזה.'}</Note>
     </Screen>
   );
 }

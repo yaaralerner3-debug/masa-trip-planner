@@ -14,8 +14,9 @@ const both = (a: (s: Shared) => void, b: (s: Shared) => void) => mergeShared(bas
 describe('what leaves the phone', () => {
   it('has only the shared part', () => {
     const sent = JSON.stringify(forSending(state()));
-    expect(Object.keys(forSending(state())).sort()).toEqual(['bookings', 'budget', 'expenses', 'favorites', 'names', 'picks', 'route']);
-    for (const w of ['SECRET', 'passport', 'sapa', 'quiz', 'marks', 'diary', 'documents']) expect(sent).not.toContain(w);
+    expect(Object.keys(forSending(state())).sort()).toEqual(['bookings', 'budget', 'choices', 'expenses', 'favorites', 'names', 'picks', 'route']);
+    for (const w of ['SECRET', 'passport', 'quiz', 'diary', 'documents']) expect(sent).not.toContain(w);
+    expect(forSending(state()).choices).toEqual({ yy: { marks: { sapa: 3 }, likes: {} } });
   });
   it('comes back the same, and refuses what it does not understand', () => {
     const s = forSending(state());
