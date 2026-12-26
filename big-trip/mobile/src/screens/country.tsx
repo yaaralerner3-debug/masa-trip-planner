@@ -31,6 +31,7 @@ export function CountryScreen({ id }: { id: string }) {
         <>
           <T style={{ marginHorizontal: space.xl, marginBottom: space.l }}>{c.about}</T>
           {m.level && m.level !== 'few' ? <Card><T kind="h3" color="good">{LEVEL_NAMES[m.level]}</T><T>{m.why.length ? `יש כאן: ${m.why.slice(0, 5).join(', ')}.` : 'לא מצאתי כאן הרבה ממה שסימנת.'}</T><T kind="small" color="soft">{m.fitting} מתוך {all.length} המקומות מתאימים לתשובות שלך, והם מופיעים קודם.</T></Card> : null}
+          {all.length > 1 ? <Button soft icon="cards" style={{ marginHorizontal: space.l, marginBottom: space.l }} title="כן או לא? להחליק בין המקומות" onPress={() => router.push({ pathname: '/swipe', params: { scope: id } })} /> : null}
           <FeedList places={sorted} />
         </>
       ) : null}

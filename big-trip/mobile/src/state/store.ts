@@ -41,5 +41,8 @@ export const useMe = () => currentPerson(useStore());
 export const updateMe = (f: (p: Person) => Person) => update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.current ? f(p) : p)) }));
 /** A second tap on the same mark takes it off. */
 export const mark = (id: string, m: Mark) => updateMe((p) => { const marks = { ...p.marks }; if (marks[id] === m) delete marks[id]; else marks[id] = m; return { ...p, marks }; });
+/** Sets the answer for a place, or takes it off, whatever it was before. */
+export const setMark = (id: string, m: Mark | undefined) => updateMe((p) => { const marks = { ...p.marks }; if (m === undefined) delete marks[id]; else marks[id] = m; return { ...p, marks }; });
+export const toggleLike = (key: string) => updateMe((p) => { const likes = { ...p.likes }; if (likes[key]) delete likes[key]; else likes[key] = true; return { ...p, likes }; });
 export const updateRoute = (f: (r: AppState['route']) => AppState['route']) => update((s) => { const route = f(s.route); return route === s.route ? s : { ...s, route }; });
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

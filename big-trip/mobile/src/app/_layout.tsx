@@ -32,5 +32,5 @@ export default function RootLayout() {
     return () => { clearTimeout(wait); stop(); };
   }, []);
   if (!ready) return null;
-  return <GestureHandlerRootView style={{ flex: 1 }}><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}><Stack.Screen name="start" options={{ gestureEnabled: false, animation: 'fade' }} /></Stack></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{ flex: 1 }}><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}><Stack.Screen name="start" options={{ gestureEnabled: false, animation: 'fade' }} /><Stack.Screen name="swipe" options={{ gestureEnabled: false }} /></Stack></GestureHandlerRootView>;
 }

@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { likeKey, special } from '@/engine/special';
 import { Weather } from '@/components/weather';
-import { AddButton, coverOf, openCountry, useMatch } from '@/components/cards';
+import { AddButton, coverOf, openCountry, useMatch, Percent } from '@/components/cards';
 import { goBack, Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
@@ -14,7 +15,7 @@ import { formatNumber } from '@/engine/money';
 import { judge, VERDICTS } from '@/engine/place-fit';
 import { formatMinutes, mapsLink } from '@/engine/ways';
 import { MARKS, type Mark } from '@/state/model';
-import { mark, update, useMe, useStore } from '@/state/store';
+import { mark, update, useMe, useStore, toggleLike } from '@/state/store';
 import { BAR, radius, space, useColors } from '@/theme';
 import { openUrl } from '@/utils/open';
 
@@ -40,13 +41,13 @@ function Gallery({ p }: { p: Place }) {
 }
 
 function SightCard({ p, x }: { p: Place; x: Sight }) {
-  const c = useColors(), on = !!useStore().picks[p.id]?.includes(x.id);
+  const c = useColors(), on = !!useStore().picks[p.id]?.includes(x.id), loved = !!useMe().likes[likeKey(p, x)], one = special(p);
   return (
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
       {x.photo ? <Photo name={x.photo} style={{ height: 180 }} label={x.name} /> : null}
       <View style={{ padding: space.l, gap: space.s }}>
-        <T kind="h3">{x.name}</T>
-        <T kind="small" color="good">{[x.must ? 'לא לפספס' : '', x.days ? (x.days < 1 ? 'חצי יום' : countDays(x.days)) : '', x.level ? LEVELS[x.level] : ''].filter(Boolean).join(' · ')}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h3" style={{ flex: 1 }}>{x.name}</T><RoundButton icon="heart" on={loved} label={`${loved ? 'להוריד לב' : 'לב'}: ${x.name}`} onPress={() => toggleLike(likeKey(p, x))} /></View>
+        <T kind="small" color="good">{[one.sight.id === x.id ? one.only ? 'יש רק כאן' : 'הכי מיוחד כאן' : '', x.must ? 'לא לפספס' : '', x.days ? (x.days < 1 ? 'חצי יום' : countDays(x.days)) : '', x.level ? LEVELS[x.level] : ''].filter(Boolean).join(' · ')}</T>
         {x.text ? <T>{x.text}</T> : null}
         {x.fee ? <View style={{ backgroundColor: c.tint, borderRadius: radius.s, padding: space.m }}><T kind="small">{x.fee.text}</T>{x.fee.url ? <LinkText title={site(x.fee.url)} url={x.fee.url} /> : null}</View> : null}
         <Button small soft={!on} icon={on ? 'check' : 'plus'} title={on ? 'בתוכנית שלנו' : 'לבחור'} label={`${on ? 'להוציא מהתוכנית' : 'לבחור'}: ${x.name}`} onPress={() => update((s) => ({ ...s, picks: togglePick(s.picks, p.id, x.id) }))} />
@@ -59,7 +60,7 @@ function SightCard({ p, x }: { p: Place; x: Sight }) {
 function Fit({ p }: { p: Place }) {
   const { found: m, known } = useMatch(p), me = useMe(), r = me.fits[p.id] ? judge(p, me.fits[p.id]) : null, open = () => router.push({ pathname: '/fit/[id]', params: { id: p.id } });
   return (
-    <Card style={{ marginTop: space.l }}><T kind="h3">זה בשבילך?</T>
+    <Card style={{ marginTop: space.l }}><T kind="h3">זה בשבילך?</T><Percent p={p} />
       {known ? m.why.length ? <T>לפי התשובות שלך יש כאן: {m.why.slice(0, 5).join(', ')}.</T> : <T>לא מצאתי כאן הרבה ממה שסימנת.</T> : null}
       {known && m.warn.length ? <T color="warn">לשים לב: {m.warn.join(', ')}.</T> : null}
       {r ? <T kind="bodyBold" color="good">{VERDICTS[r.value]}{r.value ? `. ${countDays(r.days)}` : ''}</T> : <T color="soft">כמה שאלות על המקום, ובסוף: אם זה בשבילך וכמה ימים לתת לו.</T>}

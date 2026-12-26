@@ -15,6 +15,8 @@ export type Person = {
   id: string; name: string; documents: DocumentEntry[]; have: Record<string, true>; reminders: Reminder[]; packed: Record<string, true>;
   extraPacking: { id: string; name: string }[]; saved: SavedSpot[]; taste: Taste; address: 'f' | 'm'; passports: string[];
   quiz: Answers; marks: Record<string, Mark>; fits: Record<string, number[]>; diary: DiaryEntry[];
+  /** Hearts on attractions, by "place/attraction". */
+  likes: Record<string, true>;
   next: NextWish;
   /** Gear checks by move. `done` is the day it was finished. */
   checks: Record<string, { on: Record<string, true>; done?: string }>;
@@ -36,7 +38,7 @@ export type AppState = {
 
 export const newPerson = (id: string, name: string): Person => ({
   id, name, documents: [], have: {}, reminders: [], packed: {}, extraPacking: [], saved: [], taste: {}, address: 'f', passports: ['il'],
-  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {}, entry: {},
+  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {}, entry: {}, likes: {},
 });
 export const emptyState = (): AppState => ({
   v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},
