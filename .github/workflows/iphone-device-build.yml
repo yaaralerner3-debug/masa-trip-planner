@@ -1,6 +1,6 @@
 name: iPhone device build
 # Builds for a real iPhone without signing, to know it can be built before Apple approves. Nothing is uploaded.
-# Runs only when this file changes. Last asked for: 26.12.2026.
+# Runs only when this file changes. Last asked for: 26.12.2026, on an Intel Mac because no other was free.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -9,8 +9,8 @@ permissions:
   contents: read
 jobs:
   device:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
       - uses: actions/checkout@v4
