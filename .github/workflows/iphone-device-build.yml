@@ -1,0 +1,31 @@
+name: iPhone device build
+# Builds for a real iPhone without signing, to know it can be built before Apple approves. Nothing is uploaded.
+# Runs only when this file changes. Last asked for: 26.12.2026.
+on:
+  push:
+    branches: [claude/stoic-brown-41yoyy]
+    paths: [.github/workflows/iphone-device-build.yml]
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: big-trip/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo prebuild -p ios --no-install && cd ios && pod install 2>&1 | tail -8
+      - name: Archive
+        run: |
+          xcodebuild archive -workspace ios/app.xcworkspace -scheme app -configuration Release -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
+      - name: What came out
+        run: |
+          A=build/app.xcarchive/Products/Applications/app.app
+          du -sh "$A"; ls "$A/PlugIns"; lipo -archs "$A/app"; ls "$A" | grep -i "privacy\|main.jsbundle\|Assets.car"
+          for k in CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName NSFaceIDUsageDescription NSMotionUsageDescription; do echo "$k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$A/Info.plist")"; done
+          for w in "$A"/PlugIns/*.appex; do for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion CFBundleDisplayName; do echo "widget $k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$w/Info.plist")"; done; done
+          plutil -p "$A/PrivacyInfo.xcprivacy" | head -60

@@ -20,7 +20,8 @@
         "CFBundleLocalizations": [
           "he"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMotionUsageDescription": "כדי להראות לאיזה כיוון אתם פונים על המפה. המידע לא נשמר ולא נשלח."
       }
     },
     "web": {
@@ -79,7 +80,7 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "react-native-maps",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": "כדי לשמור את החיבור לטלפון השני בצורה מאובטחת." }],
       "./plugins/hebrew-widget",
       [
         "expo-widgets",
