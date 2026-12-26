@@ -1,8 +1,8 @@
 import type { AppState } from '../state/model';
 import { countries, country, place, places, type Place } from './catalog';
-import { countDays, month, MONTHS } from './dates';
+import { countDays, fullDate, month, MONTHS } from './dates';
 import { formatNumber, toShekels } from './money';
-import { schedule, seasonOn, stopOn } from './route';
+import { bestLeaving, schedule, seasonOn, seasonsFrom, stopOn } from './route';
 import { formatPrice, formatRange, legKey, modeName, pick, ways } from './ways';
 
 export type Answer = { text: string; links: { title: string; to: string }[]; known: boolean };
@@ -15,6 +15,19 @@ function named<X extends { name: string; id: string }>(q: string, list: X[]): X 
     .sort((a, b) => b.n.length - a.n.length)[0]?.x;
 }
 
+const months = (l: number[]) => l.map((m) => MONTHS[m - 1]).join(', ');
+function whenToFly(b: NonNullable<ReturnType<typeof bestLeaving>>, s: AppState): string {
+  const tell = (x: { good: number; bad: number }) => (x.good === b.days ? `כל ${countDays(b.days)} בעונה הטובה` : `${x.good} מתוך ${b.days} ימים בעונה הטובה${x.bad ? `, ${x.bad} לא בעונה` : ''}`);
+  const now = s.route.start && s.route.start >= b.from && s.route.start <= b.to ? null : s.route.start && seasonsFrom(s.route, s.route.start), weak = b.weak.filter((w) => w.season === 'bad').slice(0, 3).map((w) => place(w.id)!.name);
+  return [
+    b.from === b.to ? `הכי טוב לצאת ב־${fullDate(b.from)}: ${tell(b)}.` : `הכי טוב לצאת בין ${fullDate(b.from)} ל־${fullDate(b.to)}: ${tell(b)}.`,
+    ...(weak.length ? [`גם אז חלק מהימים לא בעונה ב: ${weak.join(', ')}. סדר אחר של המסלול יכול לעזור.`] : []),
+    ...(s.route.start && !now ? [`התאריך שלכם, ${fullDate(s.route.start)}, כבר בתוך הטווח הזה.`] : now ? [`בתאריך שרשום עכשיו, ${fullDate(s.route.start!)}: ${tell(now)}.`] : []),
+    ...(s.bookings.some((x) => x.date) ? ['יש הזמנות עם תאריך, אז לבדוק אותן לפני שמזיזים.'] : []),
+    'זה לפי העונות בכל מקום ולפי הסדר של עכשיו. מחיר הטיסה לא נכלל, ואותו בודקים באינטרנט.',
+  ].join(' ');
+}
+
 /** Plain rules over what is saved in the phone. Nothing is guessed: with no answer it says so. */
 export function answer(question: string, s: AppState, now: string): Answer {
   const q = plain(question), has = (...w: string[]) => w.some((x) => q.includes(x));
@@ -24,6 +37,15 @@ export function answer(question: string, s: AppState, now: string): Answer {
   const land = named(q, countries) ?? (p && country(p.country));
   const open = (x: Place) => ({ title: `לפתוח את ${x.name}`, to: `/place/${x.id}` });
   const choose = { title: 'לבחור מקומות', to: '/discover' };
+
+  const asked = named(q, places), askedLand = named(q, countries);
+  if (has('מתי', 'איזה יום', 'איזה תאריך', 'איזה חודש', 'עונה') && has('כדאי', 'הכי טוב', 'מומלץ', 'עונה', 'לטוס', 'לצאת') && !has('הזמנ')) {
+    const x = asked ?? askedLand;
+    if (x) return x.best.length ? say(`הזמן הכי טוב ל${x.name}: ${months(x.best)}.${x.ok.length ? ` בסדר גם: ${months(x.ok)}.` : ''}${asked?.season ? ` ${asked.season}` : ''}`, { title: `לפתוח את ${x.name}`, to: asked ? `/place/${x.id}` : `/country/${x.id}` }) : say(`על העונות ב${x.name} עוד אין לי מידע.`);
+    if (stopOn(s.route, now)) return say('אתם כבר בדרך. אפשר לבחור לאן ממשיכים לפי העונה.', { title: 'מה הלאה?', to: '/next' });
+    const b = bestLeaving(s.route, now);
+    if (b) return say(whenToFly(b, s), { title: s.route.start ? 'לשנות תאריך במסלול' : 'לבחור תאריך במסלול', to: '/route' }, { title: 'לבנות מסלול לפי העונות', to: '/build' });
+  }
 
   if (has('אמת', 'חובה', 'משחק')) return say('יאללה, מי מתחיל?', { title: 'אמת או חובה', to: '/play' });
   if (has('מה הלאה', 'לאן הלאה', 'תחנה הבאה')) return say('אומרים לי מה בא לכם וכמה זמן נשאר, ואני מציעה שלושה מקומות שונים.', { title: 'מה הלאה?', to: '/next' });

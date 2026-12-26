@@ -88,3 +88,28 @@ export function byCountry(list: Scheduled[]) {
   }
   return out;
 }
+
+export type Leaving = { from: string; to: string; good: number; ok: number; bad: number; days: number; weak: { id: string; season: Season }[] };
+/** How the whole route falls on the seasons when it starts on this day. Counted day by day, because a stop can cross into another month. */
+export function seasonsFrom(r: Route, start: string) {
+  const count = { good: 0, ok: 0, bad: 0 }, weak: Leaving['weak'] = [];
+  let n = 0;
+  for (const s of r.stops) {
+    const here = { good: 0, ok: 0, bad: 0 };
+    for (let k = 0; k < s.days; k++) { const x = seasonOn(s.id, month(addDays(start, n++))); if (x) { here[x]++; count[x]++; } }
+    if (here.bad || here.ok > here.good) weak.push({ id: s.id, season: here.bad ? 'bad' : 'ok' });
+  }
+  return { ...count, weak, score: count.good + count.ok * 0.4 - count.bad };
+}
+/** The best days to leave home in the coming year, with the route in the order it has now. Seasons are known by month, so it is a range and not one magic day. */
+export function bestLeaving(r: Route, now: string): Leaving | null {
+  const days = totalDays(r);
+  if (!r.stops.length || !r.stops.some((s) => place(s.id)?.best.length)) return null;
+  const all = Array.from({ length: 365 }, (_, i) => { const d = addDays(now, i + 1); return { d, ...seasonsFrom(r, d) }; });
+  const top = Math.max(...all.map((x) => x.score)), near = (i: number) => i >= 0 && i < all.length && all[i].score >= top - days * 0.02;
+  // The longest stretch that is as good as it gets. Between equals, the sooner one.
+  let from = 0, to = -1;
+  for (let i = 0; i < all.length; i++) if (near(i) && !near(i - 1)) { let e = i; while (near(e + 1)) e++; if (e - i > to - from) { from = i; to = e; } }
+  const mid = all[(from + to) >> 1];
+  return { from: all[from].d, to: all[to].d, good: mid.good, ok: mid.ok, bad: mid.bad, days, weak: mid.weak };
+}
