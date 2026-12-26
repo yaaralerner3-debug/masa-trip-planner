@@ -59,9 +59,9 @@ export function Credits() {
   const list = Object.entries(credits.photos as Record<string, string[]>), [more, setMore] = useState(60);
   return (
     <Screen paint="x-karst" title="קרדיטים" back>
-      <Card><T>הצילומים מוויקימדיה קומונס ומ־Unsplash, ברישיון שמופיע ליד כל שם. כדי להתאים לטלפון הם הוקטנו, וציורי המדינות צוירו לפי צילומים מאותו מקור.</T><T>מפת היבשות: Natural Earth. שדות תעופה: OurAirports. שערי מטבע ומחירים: לפי הקישור שליד כל אחד.</T><LinkText title="ויקימדיה קומונס" url="https://commons.wikimedia.org/" /></Card>
+      <Card><T>הצילומים מוויקימדיה קומונס, מ־Unsplash ומפליקר, ברישיון שמופיע ליד כל שם. לחיצה על תמונה מפליקר פותחת אותה אצל הצלם. כדי להתאים לטלפון הם הוקטנו, וציורי המדינות צוירו לפי צילומים מאותו מקור.</T><T>מפת היבשות: Natural Earth. שדות תעופה: OurAirports. שערי מטבע ומחירים: לפי הקישור שליד כל אחד.</T><LinkText title="ויקימדיה קומונס" url="https://commons.wikimedia.org/" /></Card>
       <H2>צילומים</H2>
-      <Card>{list.slice(0, more).map(([k, x]) => <T key={k} kind="tiny" color="soft">{x[0].replace(/_/g, ' ').replace(/\.\w+$/, '')}: {x[1]}, {x[2]}</T>)}{list.length > more ? <Chip title={`עוד ${list.length - more}`} onPress={() => setMore(more + 250)} /> : null}</Card>
+      <Card>{list.slice(0, more).map(([k, x]) => x[3] ? <LinkText key={k} title={`${x[0]}: ${x[1]}, ${x[2]}`} url={x[3]} /> : <T key={k} kind="tiny" color="soft">{x[0].replace(/_/g, ' ').replace(/\.\w+$/, '')}: {x[1]}, {x[2]}</T>)}{list.length > more ? <Chip title={`עוד ${list.length - more}`} onPress={() => setMore(more + 250)} /> : null}</Card>
       <Card><T kind="tiny" color="soft">{credits.general}</T></Card>
     </Screen>
   );
