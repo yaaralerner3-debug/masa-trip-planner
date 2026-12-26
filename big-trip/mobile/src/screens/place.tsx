@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Weather } from '@/components/weather';
 import { AddButton, coverOf, openCountry, useMatch } from '@/components/cards';
 import { goBack, Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
-import { countDays, MONTHS } from '@/engine/dates';
+import { countDays, MONTHS, span, today } from '@/engine/dates';
+import { stayDates, staySearch, stayLink } from '@/engine/stays';
 import { togglePick } from '@/engine/days';
 import { formatNumber } from '@/engine/money';
 import { judge, VERDICTS } from '@/engine/place-fit';
@@ -71,9 +73,9 @@ function Fit({ p }: { p: Place }) {
 const PARTS = [['sights', 'אטרקציות'], ['say', 'מה אומרים'], ['food', 'אוכל'], ['stay', 'לינה'], ['go', 'להגיע']] as const;
 
 export function PlaceScreen({ id }: { id: string }) {
-  const c = useColors(), p = place(id), me = useMe(), scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false);
+  const c = useColors(), p = place(id), me = useMe(), route = useStore().route, scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false);
   if (!p) return <Screen paint="x-karst" title="המקום לא נמצא" back><Note>אפשר לחזור לגילוי ולבחור אחר.</Note></Screen>;
-  const land = country(p.country)!, d = p.deep, sights = [...p.sights].sort((a, b) => Number(b.must) - Number(a.must)), mine = me.saved.filter((x) => x.place === id);
+  const land = country(p.country)!, d = p.deep, sights = [...p.sights].sort((a, b) => Number(b.must) - Number(a.must)), mine = me.saved.filter((x) => x.place === id), dates = stayDates(route, id, today());
   const has = { sights: sights.length, say: p.voices.length + (d?.said.length ?? 0) + (p.google ? 1 : 0) + p.clips.length, food: p.food.length, stay: p.stays.length, go: 1 };
   const spot = (k: string) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => { y.current[k] = e.nativeEvent.layout.y; } });
   const base = useRef(0);
@@ -112,8 +114,10 @@ export function PlaceScreen({ id }: { id: string }) {
             <View style={{ flex: 1 }}><T kind="h3">{f.name}</T><T kind="small">{f.text}</T>{f.score ? <T kind="tiny" color="soft">{f.score} מתוך 5, {formatNumber(f.count ?? 0)} ביקורות</T> : null}<LinkText title={f.note || site(f.url)} url={f.url} /></View>
           </View>))}<T kind="tiny" color="soft">התמונות מראות את המנה, לא את המסעדה.</T></Card></View> : null}
 
-        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(x.url)} />)}<T kind="tiny" color="soft">מחיר לשניים ללילה לדוגמה, מ־Booking, נבדק 22.12.2026. בתאריך אחר המחיר שונה.</T></Card></View> : null}
+        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(stayLink(x.url, dates))} />)}<T kind="tiny" color="soft">מחיר לשניים ללילה לדוגמה, מ־Booking, נבדק 22.12.2026. {dates ? `לחיצה פותחת את המחיר האמיתי עכשיו, ל${span(dates.from, dates.to)}.` : 'לחיצה פותחת את המחיר האמיתי עכשיו.'}</T></Card></View> : null}
+        <Card><Button small soft title={dates ? `מחירי לינה עכשיו, ל${span(dates.from, dates.to)}` : 'מחירי לינה עכשיו'} onPress={() => openUrl(staySearch(p.name, land.en, dates))} /></Card>
 
+        <H2>מזג האוויר השבוע</H2><Weather p={p} />
         {p.trails.length ? <><H2>מסלולי הליכה</H2><Card>{p.trails.map((t, i) => <Row key={t.name} first={!i} title={t.name} text={`${t.km} ק״מ, ${formatNumber(t.up)} מ׳ עלייה${t.min ? `, ${formatMinutes(t.min)}` : ''}${t.level ? `, ${t.level}` : ''}, ${t.score} מתוך 5 ב־AllTrails`} onPress={() => openUrl(t.url)} />)}</Card></> : null}
 
         <View {...spot('go')}><H2>איך מגיעים ומתי</H2><Card><T>{p.access}</T>{p.rides.map((r) => <View key={r.text}><T>{r.text}</T><LinkText title={site(r.url)} url={r.url} /></View>)}{p.season ? <T color="soft">{p.season}</T> : null}<T color="soft">{p.daysWhy}</T>

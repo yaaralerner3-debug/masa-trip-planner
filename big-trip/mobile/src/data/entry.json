@@ -1,0 +1,440 @@
+{
+ "thailand": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://www.tatnews.org/2026/09/thailand-introduces-new-30-day-and-15-day-visa-exemption-rules-from-15-september/",
+  "steps": [
+   {
+    "id": "card",
+    "name": "כרטיס הגעה, TDAC",
+    "text": "ממלאים באתר בחינם, עד 3 ימים לפני הנחיתה, ושומרים צילום מסך.",
+    "open": 3,
+    "last": 1,
+    "url": "https://tdac.immigration.go.th/"
+   }
+  ],
+  "official": true,
+  "note": "דרך גבול יבשתי מותר להיכנס בלי ויזה עד פעמיים בשנה."
+ },
+ "laos": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://immigration.gov.la/en/home",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית",
+    "text": "אפשר גם ויזה בהגעה בשדות התעופה ובמעברים הראשיים. לא כל מעבר גבול מקבל ויזה אלקטרונית, אז לבדוק את המעבר שלכם.",
+    "open": 21,
+    "last": 7,
+    "url": "https://laoevisa.gov.la/"
+   },
+   {
+    "id": "card",
+    "name": "טופס הגעה דיגיטלי",
+    "text": "חובה לכל הזרים: ממלאים באתר בשלושת הימים שלפני ההגעה, ושומרים את הקוד.",
+    "open": 3,
+    "last": 1,
+    "url": "https://immigration.gov.la/"
+   },
+   {
+    "id": "out",
+    "name": "אותו טופס גם ליציאה",
+    "text": "חובה גם ביציאה: ממלאים שוב בשלושת הימים שלפני שיוצאים מלאוס.",
+    "open": 3,
+    "last": 1,
+    "exit": true,
+    "url": "https://immigration.gov.la/"
+   }
+  ],
+  "official": true
+ },
+ "vietnam": {
+  "max": {
+   "il": 90,
+   "at": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית",
+    "text": "רק באתר הרשמי, כמה ימי עבודה. סביב חג הטט המערכת עלולה לעצור, אז לא לחכות. בוחרים בטופס את מעבר הכניסה ואת מעבר היציאה.",
+    "open": 30,
+    "last": 10,
+    "url": "https://evisa.gov.vn/"
+   }
+  ]
+ },
+ "cambodia": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית",
+    "text": "אפשר גם ויזה בהגעה בשדה התעופה.",
+    "open": 21,
+    "last": 7,
+    "url": "https://www.evisa.gov.kh/"
+   },
+   {
+    "id": "card",
+    "name": "כרטיס הגעה, e-Arrival",
+    "text": "ממלאים בחינם בשבוע שלפני ההגעה.",
+    "open": 7,
+    "last": 1,
+    "url": "https://arrival.gov.kh/"
+   }
+  ]
+ },
+ "china": {
+  "max": {
+   "at": 30
+  },
+  "source": "https://www.gov.il/BlobFolder/reports/examption_visa-israeli-heb/en/ISR_Visa_Abroad_Eng.pdf",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזת תייר, L",
+    "text": "מגישים בתל אביב, במרכז הוויזות של סין, ולכן לפני שיוצאים מהארץ. לשאול שם עד מתי מותר להיכנס עם הוויזה, כי לסין מגיעים רק באמצע הטיול.",
+    "who": "il",
+    "open": 60,
+    "last": 21,
+    "home": true,
+    "url": "https://www.visaforchina.cn/"
+   },
+   {
+    "id": "card",
+    "name": "כרטיס הגעה",
+    "text": "ממלאים בחינם באתר, או בשדה התעופה.",
+    "open": 3,
+    "last": 1,
+    "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/"
+   }
+  ],
+  "official": true
+ },
+ "taiwan": {
+  "max": {
+   "il": 90,
+   "at": 90
+  },
+  "source": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
+  "steps": [
+   {
+    "id": "card",
+    "name": "כרטיס הגעה, TWAC",
+    "text": "חובה, ובחינם. ממלאים בשבוע שלפני ההגעה.",
+    "open": 7,
+    "last": 1,
+    "url": "https://twac.immigration.gov.tw/"
+   }
+  ],
+  "official": true
+ },
+ "philippines": {
+  "max": {
+   "il": 59,
+   "at": 30
+  },
+  "source": "https://etravel.gov.ph/frequently-asked-questions",
+  "steps": [
+   {
+    "id": "ticket",
+    "name": "כרטיס יציאה מהפיליפינים",
+    "text": "מבקשים לראות כרטיס המשך לפני שעולים למטוס.",
+    "open": 21,
+    "last": 5
+   },
+   {
+    "id": "card",
+    "name": "רישום eTravel",
+    "text": "חובה, ובחינם. ממלאים ב־72 השעות שלפני ההגעה.",
+    "open": 3,
+    "last": 1,
+    "url": "https://etravel.gov.ph/"
+   }
+  ],
+  "official": true
+ },
+ "japan": {
+  "max": {
+   "il": 90,
+   "at": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "card",
+    "name": "Visit Japan Web",
+    "text": "לא חובה, ומקצר את התור: הגירה ומכס בקוד אחד.",
+    "open": 14,
+    "last": 1,
+    "url": "https://www.vjw.digital.go.jp/"
+   }
+  ]
+ },
+ "indonesia": {
+  "max": {
+   "at": 30
+  },
+  "source": "https://evisa.imigrasi.go.id/",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה מיוחדת, Calling Visa",
+    "text": "צריך ערב מקומי שמגיש בשבילכם, ואישור מג׳קרטה. לא בטוח שיאשרו, ואין זמן טיפול רשמי. לא לקנות כרטיס לפני שהוויזה ביד.",
+    "who": "il",
+    "open": 120,
+    "last": 60,
+    "url": "https://evisa.imigrasi.go.id/"
+   },
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית, e-VOA",
+    "text": "אפשר גם בהגעה. ל־30 יום, ומאריכים פעם אחת.",
+    "who": "at",
+    "open": 14,
+    "last": 3,
+    "url": "https://evisa.imigrasi.go.id/"
+   },
+   {
+    "id": "card",
+    "name": "טופס הגעה, All Indonesia",
+    "text": "ממלאים בחינם בשלושת הימים שלפני ההגעה.",
+    "open": 3,
+    "last": 1,
+    "url": "https://allindonesia.imigrasi.go.id/"
+   }
+  ],
+  "official": true
+ },
+ "kyrgyzstan": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://www.gov.il/BlobFolder/reports/examption_visa-israeli-heb/en/ISR_Visa_Abroad_Eng.pdf",
+  "steps": [],
+  "official": true
+ },
+ "singapore": {
+  "max": {
+   "il": 30,
+   "at": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "card",
+    "name": "כרטיס הגעה, SG Arrival Card",
+    "text": "ממלאים בחינם בשלושת הימים שלפני ההגעה.",
+    "open": 3,
+    "last": 1,
+    "url": "https://eservices.ica.gov.sg/sgarrivalcard/"
+   }
+  ]
+ },
+ "nepal": {
+  "max": {
+   "il": 90,
+   "at": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "cash",
+    "name": "דולרים במזומן ותמונת פספורט",
+    "text": "הוויזה ניתנת בהגעה. אפשר למלא את הטופס באתר מראש.",
+    "open": 10,
+    "last": 2,
+    "url": "https://www.immigration.gov.np/"
+   }
+  ]
+ },
+ "sri-lanka": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "אישור כניסה, ETA",
+    "text": "חובה מראש, ורק באתר הרשמי.",
+    "open": 21,
+    "last": 5,
+    "url": "https://eta.gov.lk/slvisa/"
+   }
+  ]
+ },
+ "south-korea": {
+  "max": {
+   "il": 90,
+   "at": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "rule",
+    "name": "לבדוק אם צריך K-ETA",
+    "text": "המקורות חלוקים אם הפטור ממשיך אחרי 2026.",
+    "open": 45,
+    "last": 10,
+    "url": "https://www.k-eta.go.kr/"
+   },
+   {
+    "id": "card",
+    "name": "כרטיס הגעה אלקטרוני",
+    "text": "ממלאים בחינם בשלושת הימים שלפני ההגעה.",
+    "open": 3,
+    "last": 1,
+    "url": "https://www.e-arrivalcard.go.kr/"
+   }
+  ]
+ },
+ "mongolia": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://www.gov.il/BlobFolder/reports/examption_visa-israeli-heb/en/ISR_Visa_Abroad_Eng.pdf",
+  "steps": [
+   {
+    "id": "rule",
+    "name": "לבדוק שהפטור מוויזה עוד בתוקף",
+    "text": "חלק מהפטורים נגמרים בסוף 2026.",
+    "open": 45,
+    "last": 14,
+    "url": "https://immigration.gov.mn/"
+   }
+  ],
+  "official": true
+ },
+ "uzbekistan": {
+  "max": {
+   "il": 30
+  },
+  "source": "https://www.gov.il/BlobFolder/reports/examption_visa-israeli-heb/en/ISR_Visa_Abroad_Eng.pdf",
+  "steps": [],
+  "official": true
+ },
+ "kazakhstan": {
+  "max": {
+   "il": 30,
+   "at": 30
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": []
+ },
+ "tajikistan": {
+  "max": {
+   "il": 60
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית והיתר GBAO",
+    "text": "מסמנים את ההיתר באותה בקשה. בלעדיו לא עוברים לכביש הפאמיר.",
+    "open": 30,
+    "last": 10,
+    "url": "https://www.evisa.tj/"
+   }
+  ]
+ },
+ "australia": {
+  "max": {},
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזת תייר, 600",
+    "text": "מגישים באתר. לפעמים לוקח כמה שבועות.",
+    "open": 90,
+    "last": 45,
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600"
+   }
+  ]
+ },
+ "new-zealand": {
+  "max": {
+   "il": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "אישור כניסה, NZeTA",
+    "text": "באפליקציה או באתר, עד 72 שעות לאישור.",
+    "open": 21,
+    "last": 5,
+    "url": "https://nzeta.immigration.govt.nz/"
+   }
+  ]
+ },
+ "fiji": {
+  "max": {
+   "il": 120
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": []
+ },
+ "timor-leste": {
+  "max": {
+   "il": 30
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "rule",
+    "name": "לשאול את רשות ההגירה על ויזה בהגעה",
+    "text": "המקורות סותרים, ולא בכל מעבר נותנים. להכין 30 דולר במזומן.",
+    "open": 45,
+    "last": 14,
+    "url": "https://migracao.gov.tl/"
+   }
+  ]
+ },
+ "bhutan": {
+  "max": {
+   "il": 90
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה מראש",
+    "text": "באתר הרשמי או דרך סוכנות מורשית.",
+    "open": 60,
+    "last": 21,
+    "url": "https://immi.gov.bt/"
+   }
+  ]
+ },
+ "myanmar": {
+  "max": {
+   "il": 28
+  },
+  "source": "https://en.wikipedia.org/wiki/Visa_requirements_for_Israeli_citizens",
+  "steps": [
+   {
+    "id": "visa",
+    "name": "ויזה אלקטרונית",
+    "text": "קודם לבדוק את אזהרת המסע ומה הביטוח מכסה.",
+    "open": 30,
+    "last": 10,
+    "url": "https://evisa.moip.gov.mm/"
+   }
+  ]
+ }
+}

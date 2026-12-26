@@ -52,7 +52,7 @@ function readPerson(p: Obj, files: Files): Person | null {
   return {
     ...newPerson(id, text(p.name, 40)),
     documents: readFiles(p.documents, files),
-    have: flags(p.have), packed: flags(p.packed),
+    have: flags(p.have), packed: flags(p.packed), entry: flags(p.entry),
     reminders: list(p.reminders).filter((r) => safeId(r.id) && text(r.name) && isDate(r.date)).map((r) => ({
       id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(isDate(r.done) ? { done: r.done } : {}),
     })),

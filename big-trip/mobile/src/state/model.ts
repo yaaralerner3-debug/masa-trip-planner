@@ -18,6 +18,8 @@ export type Person = {
   next: NextWish;
   /** Gear checks by move. `done` is the day it was finished. */
   checks: Record<string, { on: Record<string, true>; done?: string }>;
+  /** Entry steps that were done: visas, arrival cards. */
+  entry: Record<string, true>;
 };
 export const BOOKINGS = [['fly', 'טיסה'], ['stay', 'לינה'], ['land', 'רכבת או אוטובוס'], ['ferry', 'מעבורת'], ['fun', 'אטרקציה']] as const;
 export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string };
@@ -34,7 +36,7 @@ export type AppState = {
 
 export const newPerson = (id: string, name: string): Person => ({
   id, name, documents: [], have: {}, reminders: [], packed: {}, extraPacking: [], saved: [], taste: {}, address: 'f', passports: ['il'],
-  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {},
+  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {}, entry: {},
 });
 export const emptyState = (): AppState => ({
   v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},

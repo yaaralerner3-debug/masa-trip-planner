@@ -27,8 +27,8 @@ export default function RootLayout() {
   useEffect(() => { const sync = startSync(), wait = setTimeout(sync.now, AFTER); const sub = AppState.addEventListener('change', (x) => (x === 'active' ? sync.now() : sync.pause())); return () => { clearTimeout(wait); sub.remove(); sync.stop(); }; }, []);
   // A changed route or booking moves the evening-before gear reminders too.
   useEffect(() => {
-    let route = getState().route, bookings = getState().bookings, wait: ReturnType<typeof setTimeout> | undefined = setTimeout(() => void planAll().catch(() => {}), AFTER);
-    const stop = watch(() => { const s = getState(); if (s.route === route && s.bookings === bookings) return; route = s.route; bookings = s.bookings; clearTimeout(wait); wait = setTimeout(() => void planAll().catch(() => {}), 3000); });
+    let route = getState().route, bookings = getState().bookings, people = getState().people, wait: ReturnType<typeof setTimeout> | undefined = setTimeout(() => void planAll().catch(() => {}), AFTER);
+    const stop = watch(() => { const s = getState(); if (s.route === route && s.bookings === bookings && s.people === people) return; route = s.route; bookings = s.bookings; people = s.people; clearTimeout(wait); wait = setTimeout(() => void planAll().catch(() => {}), 3000); });
     return () => { clearTimeout(wait); stop(); };
   }, []);
   if (!ready) return null;

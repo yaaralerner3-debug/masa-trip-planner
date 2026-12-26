@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { FeedList } from '@/components/feed-list';
 import { Screen } from '@/components/screen';
-import { Bullets, Card, Chip, H2, LinkText, Note, T, Wrap } from '@/components/ui';
+import { Bullets, Button, Card, Chip, H2, LinkText, Note, T, Wrap } from '@/components/ui';
 import { country, placesOf, REGIONS } from '@/engine/catalog';
 import { MONTHS } from '@/engine/dates';
 import { convert, formatNumber } from '@/engine/money';
@@ -51,6 +52,7 @@ export function CountryScreen({ id }: { id: string }) {
         <>
           <Card><T kind="h3">עם דרכון ישראלי</T><T>{c.noEntry ? 'אין כניסה.' : i.visa}</T></Card>
           {me.passports.includes('at') && c.austrian && !c.noEntry ? <Card><T kind="h3">עם דרכון אוסטרי</T><T>{c.austrian.text}</T><LinkText title="המקור" url={c.austrian.url} /></Card> : null}
+          <Card><T kind="h3">מה לסדר ומתי</T><T>הרשימה לפי המסלול שלכם, עם תזכורות וקישורים לאתרים הרשמיים.</T><Button small soft title="ויזות וכניסה" onPress={() => router.push('/entry')} /></Card>
           <Card><T kind="h3">חיסונים</T><T>תלוי במסלול ובמצב הבריאותי, ומרפאת מטיילים היא זו שקובעת.</T><LinkText title="משרד הבריאות" url={`https://www.google.com/search?q=${encodeURIComponent(`משרד הבריאות חיסונים למטיילים ${c.name}`)}`} /><LinkText title="CDC" url={`https://www.google.com/search?q=${encodeURIComponent(`CDC travelers health ${c.en}`)}`} /></Card>
           <Note>כללי כניסה משתנים. לפני שמזמינים בודקים באתר הרשמי של המדינה.</Note>
         </>

@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { planEntry } from '../engine/entry';
 import { movesOf, planMoves } from '../engine/moves';
 import { changes, idOf, planNotifications } from '../engine/reminders';
 import { getState } from './store';
@@ -15,7 +16,7 @@ let last: Promise<void> = Promise.resolve();
 /** Brings what waits in the phone up to date, one run at a time. The phone rings by itself, with no reception and no server. */
 export const planAll = () => (last = last.catch(() => {}).then(async () => {
   if (!(await allowed(false))) return;
-  const s = getState(), now = new Date(), moves = planMoves(movesOf(s.route, s.bookings), s.people, now);
+  const s = getState(), now = new Date(), moves = [...planEntry(s.route, s.people, now), ...planMoves(movesOf(s.route, s.bookings), s.people, now)];
   const wanted = [...moves, ...planNotifications(s.people.flatMap((p) => p.reminders), now).slice(0, 60 - moves.length)];
   const { drop, add } = changes((await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier), wanted);
   for (const id of drop) await Notifications.cancelScheduledNotificationAsync(id);

@@ -14,6 +14,7 @@ import { MUST_HAVE } from './documents';
 import { openUrl } from '@/utils/open';
 import { useSync } from '@/state/sync';
 import { space } from '@/theme';
+import { allSteps } from '@/engine/entry';
 
 export function Me() {
   const s = useStore(), y = useSync(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
@@ -22,9 +23,9 @@ export function Me() {
   type Line = [string, string, Href];
   const parts: [string, Line[]][] = [['התכנון', [
     ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['מה הלאה?', 'התחנה הבאה, לפי מה שבא לי', '/next'], ['יום אחרי יום', 'לוח שנה, מה עושים וחגים', '/calendar'], ['הזמנות', s.bookings.length ? `${s.bookings.length} רשומות` : 'טיסות, לינה ונסיעות', '/bookings'],
-    ]], ['בדרך', [['מה יש סביבי', 'אטרקציות לפי מרחק', '/around'], ['לדבר', 'משפטים בסיסיים, עם השמעה', '/talk'], ['נסיעות בעיר', 'איזו אפליקציה יש בכל מדינה', '/rides'], ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['לפני הטיסה', 'גלישה, חיסונים ואפליקציות', '/before']]], ['שלי', [
+    ]], ['בדרך', [['מה יש סביבי', 'אטרקציות לפי מרחק', '/around'], ['מזג אוויר', 'השבוע הקרוב בכל מקום במסלול', '/weather'], ['לדבר', 'משפטים בסיסיים, עם השמעה', '/talk'], ['נסיעות בעיר', 'איזו אפליקציה יש בכל מדינה', '/rides'], ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['לפני הטיסה', 'גלישה, חיסונים ואפליקציות', '/before']]], ['שלי', [
     ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
-    ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
+    ['ויזות וכניסה', allSteps(s.route, me).length ? `${allSteps(s.route, me).filter((x) => x.done).length} מתוך ${allSteps(s.route, me).length} סודרו` : 'מה צריך בכל מדינה, ומתי', '/entry'], ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
     ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
     ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
@@ -59,7 +60,7 @@ export function Credits() {
   const list = Object.entries(credits.photos as Record<string, string[]>), [more, setMore] = useState(60);
   return (
     <Screen paint="x-karst" title="קרדיטים" back>
-      <Card><T>הצילומים מוויקימדיה קומונס, מ־Unsplash ומפליקר, ברישיון שמופיע ליד כל שם. לחיצה על תמונה מפליקר פותחת אותה אצל הצלם. כדי להתאים לטלפון הם הוקטנו, וציורי המדינות צוירו לפי צילומים מאותו מקור.</T><T>מפת היבשות: Natural Earth. שדות תעופה: OurAirports. שערי מטבע ומחירים: לפי הקישור שליד כל אחד.</T><LinkText title="ויקימדיה קומונס" url="https://commons.wikimedia.org/" /></Card>
+      <Card><T>התחזית: Weather data by Open-Meteo.com, ברישיון CC BY 4.0. </T><T>הצילומים מוויקימדיה קומונס, מ־Unsplash ומפליקר, ברישיון שמופיע ליד כל שם. לחיצה על תמונה מפליקר פותחת אותה אצל הצלם. כדי להתאים לטלפון הם הוקטנו, וציורי המדינות צוירו לפי צילומים מאותו מקור.</T><T>מפת היבשות: Natural Earth. שדות תעופה: OurAirports. שערי מטבע ומחירים: לפי הקישור שליד כל אחד.</T><LinkText title="ויקימדיה קומונס" url="https://commons.wikimedia.org/" /></Card>
       <H2>צילומים</H2>
       <Card>{list.slice(0, more).map(([k, x]) => x[3] ? <LinkText key={k} title={`${x[0]}: ${x[1]}, ${x[2]}`} url={x[3]} /> : <T key={k} kind="tiny" color="soft">{x[0].replace(/_/g, ' ').replace(/\.\w+$/, '')}: {x[1]}, {x[2]}</T>)}{list.length > more ? <Chip title={`עוד ${list.length - more}`} onPress={() => setMore(more + 250)} /> : null}</Card>
       <Card><T kind="tiny" color="soft">{credits.general}</T></Card>
