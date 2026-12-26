@@ -8,7 +8,7 @@ export type WidgetLine = { kind: 'move' | 'book' | 'do'; text: string };
 export type WidgetDay = { date: string; place: string; sub: string; lines: WidgetLine[] };
 /** What one day looks like on the home screen. Of a booking only its name and hour are shown, because anyone near the phone can see it. */
 export function widgetDay(s: AppState, date: string): WidgetDay {
-  const r = s.route, out = { date: `${weekday(date)}, ${shortDate(date)}`, place: 'הטיול הגדול', lines: [] as WidgetLine[] }, me = s.people.find((p) => p.id === s.current) ?? s.people[0];
+  const r = s.route, out = { date: `${weekday(date)}, ${shortDate(date)}`, place: 'מזרחה', lines: [] as WidgetLine[] }, me = s.people.find((p) => p.id === s.current) ?? s.people[0];
   if (!r.stops.length) return { ...out, sub: 'עוד אין מקומות במסלול' };
   const first = place(r.stops[0].id)!.name;
   if (!r.start) return { ...out, place: first, sub: 'חסר תאריך יציאה' };
@@ -28,5 +28,5 @@ export function widgetDay(s: AppState, date: string): WidgetDay {
 /** Three weeks ahead, one change at every midnight, so it stays right without opening the app. After that it asks to be opened. */
 export function widgetDays(s: AppState, now: Date): { date: Date; day: WidgetDay }[] {
   const t = today(now), at = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), out = Array.from({ length: 21 }, (_, i) => ({ date: i ? at(i) : now, day: widgetDay(s, addDays(t, i)) }));
-  return [...out, { date: at(21), day: { date: '', place: 'הטיול הגדול', sub: 'לפתוח את האפליקציה כדי לעדכן', lines: [] } }];
+  return [...out, { date: at(21), day: { date: '', place: 'מזרחה', sub: 'לפתוח את האפליקציה כדי לעדכן', lines: [] } }];
 }

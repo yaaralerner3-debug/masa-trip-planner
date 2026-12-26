@@ -49,7 +49,7 @@ export function planNotifications(list: Reminder[], now: Date): Planned[] {
       for (const lead of r.lead ? [r.lead, 0] : [0]) {
         const [y, m, q] = addDays(d, -lead).split('-').map(Number);
         const at = new Date(y, m - 1, q, HOUR).getTime();
-        if (at > now.getTime()) mine.push({ reminder: r.id, at, title: `${lead === 0 ? 'היום' : lead === 1 ? 'מחר' : lead === 7 ? 'בעוד שבוע' : `בעוד ${lead} ימים`}: ${r.name}`, body: r.flowers ? 'אפשר להזמין פרחים מתוך האפליקציה.' : 'תזכורת מהטיול הגדול' });
+        if (at > now.getTime()) mine.push({ reminder: r.id, at, title: `${lead === 0 ? 'היום' : lead === 1 ? 'מחר' : lead === 7 ? 'בעוד שבוע' : `בעוד ${lead} ימים`}: ${r.name}`, body: r.flowers ? 'אפשר להזמין פרחים מתוך האפליקציה.' : 'תזכורת ממזרחה' });
       }
       planned++;
       if (!r.repeat) break;
