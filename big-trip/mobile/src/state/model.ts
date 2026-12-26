@@ -16,7 +16,7 @@ export type Person = {
   id: string; name: string; documents: DocumentEntry[]; have: Record<string, true>; reminders: Reminder[]; packed: Record<string, true>;
   extraPacking: { id: string; name: string }[]; saved: SavedSpot[]; taste: Taste; address: 'f' | 'm'; passports: string[];
   quiz: Answers; marks: Record<string, Mark>; fits: Record<string, number[]>; diary: DiaryEntry[];
-  next: NextWish; goals: Goal[];
+  next: NextWish;
   /** Gear checks by move. `done` is the day it was finished. */
   checks: Record<string, { on: Record<string, true>; done?: string }>;
 };
@@ -28,17 +28,17 @@ export type AppState = {
   /** The route before an automatic one replaced it, so the change can be undone later too. */
   previous: Route | null;
   /** Attractions picked for the route, by place. Shared, like the route. */
-  picks: Record<string, string[]>; bookings: Booking[];
+  picks: Record<string, string[]>; bookings: Booking[]; goals: Goal[];
   /** First names of whoever shares the trip, by person, also from the other phone. */
   names: Record<string, string>;
 };
 
 export const newPerson = (id: string, name: string): Person => ({
   id, name, documents: [], have: {}, reminders: [], packed: {}, extraPacking: [], saved: [], taste: {}, address: 'f', passports: ['il'],
-  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {}, goals: [],
+  quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {},
 });
 export const emptyState = (): AppState => ({
-  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},
+  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], goals: [], names: {},
 });
 
 /** Every file a person owns on the phone: documents and diary photos. */

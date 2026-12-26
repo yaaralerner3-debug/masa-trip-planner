@@ -3,9 +3,9 @@ import { clean } from './backup';
 import { schedule, type Route, type Stop } from './route';
 
 /** The part of the trip both phones have. Everything else is personal and never leaves the phone. */
-export type Shared = Pick<AppState, 'route' | 'picks' | 'bookings' | 'expenses' | 'favorites' | 'budget' | 'names'>;
+export type Shared = Pick<AppState, 'route' | 'picks' | 'bookings' | 'goals' | 'expenses' | 'favorites' | 'budget' | 'names'>;
 export const toShared = (s: AppState): Shared => ({
-  route: s.route, picks: s.picks, bookings: s.bookings, expenses: s.expenses, favorites: s.favorites, budget: s.budget,
+  route: s.route, picks: s.picks, bookings: s.bookings, goals: s.goals, expenses: s.expenses, favorites: s.favorites, budget: s.budget,
   names: { ...s.names, ...Object.fromEntries(s.people.filter((p) => p.name).map((p) => [p.id, p.name])) },
 });
 /** The same text for the same content, whatever the order of the keys. */
@@ -55,14 +55,14 @@ export function mergeShared(base: Shared, mine: Shared, theirs: Shared): Shared 
   return {
     route: { stops: mergeList(b.stops, m.stops, t.stops, lockedDays), start: pickOne(b.start, m.start, t.start) ?? null, way: mergeMap(b.way, m.way, t.way), ...(m.notes || t.notes ? { notes } : {}), ...(warnings ? { warnings } : {}) },
     picks: mergeMap(base.picks, mine.picks, theirs.picks, (x, y, z) => { const l = mergeSet(x, y, z); return l.length ? l : undefined; }),
-    bookings: mergeList(base.bookings, mine.bookings, theirs.bookings), expenses: mergeList(base.expenses, mine.expenses, theirs.expenses),
+    bookings: mergeList(base.bookings, mine.bookings, theirs.bookings), goals: mergeList(base.goals, mine.goals, theirs.goals), expenses: mergeList(base.expenses, mine.expenses, theirs.expenses),
     favorites: mergeSet(base.favorites, mine.favorites, theirs.favorites), budget: pickOne(base.budget, mine.budget, theirs.budget) ?? null, names: mergeMap(base.names, mine.names, theirs.names),
   };
 }
-/** Joining: the route is the one that was shared. Bookings, expenses and hearts of both are kept. */
+/** Joining: the route is the one that was shared. Bookings, goals, expenses and hearts of both are kept. */
 export function joinShared(mine: Shared, theirs: Shared): Shared {
-  const none: Shared = { route: { stops: [], start: null, way: {} }, picks: {}, bookings: [], expenses: [], favorites: [], budget: null, names: {} }, all = mergeShared(none, mine, theirs);
-  return { ...theirs, bookings: all.bookings, expenses: all.expenses, favorites: all.favorites, names: { ...mine.names, ...theirs.names }, budget: theirs.budget ?? mine.budget };
+  const none: Shared = { route: { stops: [], start: null, way: {} }, picks: {}, bookings: [], goals: [], expenses: [], favorites: [], budget: null, names: {} }, all = mergeShared(none, mine, theirs);
+  return { ...theirs, bookings: all.bookings, goals: all.goals, expenses: all.expenses, favorites: all.favorites, names: { ...mine.names, ...theirs.names }, budget: theirs.budget ?? mine.budget };
 }
 /** Locked stops whose first day changed, so the app can say so instead of staying quiet. */
 export function movedLocks(before: Route, after: Route): string[] {

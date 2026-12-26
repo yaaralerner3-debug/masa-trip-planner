@@ -19,12 +19,12 @@ describe('goals', () => {
   });
   it('is kept in a backup, and an older backup without it still opens', () => {
     const s = emptyState();
-    s.people[0].goals = toggleGoal(one, 'a');
+    s.goals = toggleGoal(one, 'a');
     const back = readBackup(writeBackup(s, {}));
-    expect(back.ok && back.state.people[0].goals).toEqual(s.people[0].goals);
+    expect(back.ok && back.state.goals).toEqual(s.goals);
     const old = JSON.parse(writeBackup(emptyState(), {}));
-    delete old.state.people[0].goals;
+    delete old.state.goals;
     const o = readBackup(JSON.stringify(old));
-    expect(o.ok && o.state.people[0].goals).toEqual([]);
+    expect(o.ok && o.state.goals).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ export function Me() {
     ]], ['בדרך', [['מה יש סביבי', 'אטרקציות לפי מרחק', '/around'], ['לדבר', 'משפטים בסיסיים, עם השמעה', '/talk'], ['נסיעות בעיר', 'איזו אפליקציה יש בכל מדינה', '/rides'], ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['לפני הטיסה', 'גלישה, חיסונים ואפליקציות', '/before']]], ['שלי', [
     ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
     ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
-    ['להספיק', me.goals.length ? `${me.goals.filter((g) => g.done).length} מתוך ${me.goals.length}` : 'מה בא לי ללמוד ולעשות', '/goals'],
+    ['להספיק', s.goals.length ? `${s.goals.filter((g) => g.done).length} מתוך ${s.goals.length}` : 'מה בא לנו ללמוד ולעשות', '/goals'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
     ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
     ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
