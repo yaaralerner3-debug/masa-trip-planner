@@ -30,7 +30,7 @@ function Gallery({ p }: { p: Place }) {
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 46, start: space.xl, end: space.xl }}><T kind="hero" color="#fff">{p.name}</T></View>
       <View style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <RoundButton dark icon="back" label="חזרה" onPress={goBack} />
-        {pics.length > 1 ? <T kind="small" color="#fff" style={{ textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 }}>{at} מתוך {pics.length}</T> : null}
+        {pics.length > 1 ? <View style={{ backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 999, paddingHorizontal: space.m, paddingVertical: space.xs }}><T kind="small" color="#fff">{`תמונה ${at} מתוך ${pics.length}`}</T></View> : null}
         <RoundButton dark={!liked} on={liked} icon="heart" label={liked ? 'להוריד מהאהובים' : 'לשמור באהובים'} onPress={() => update((x) => ({ ...x, favorites: liked ? x.favorites.filter((f) => f !== p.id) : [...x.favorites, p.id] }))} />
       </View>
     </View>
