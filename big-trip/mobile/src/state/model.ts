@@ -1,4 +1,3 @@
-import type { Goal } from '../engine/goals';
 import { noWish, type NextWish } from '../engine/next';
 import { noAnswers, type Answers } from '../engine/quiz';
 import type { Reminder } from '../engine/reminders';
@@ -28,7 +27,7 @@ export type AppState = {
   /** The route before an automatic one replaced it, so the change can be undone later too. */
   previous: Route | null;
   /** Attractions picked for the route, by place. Shared, like the route. */
-  picks: Record<string, string[]>; bookings: Booking[]; goals: Goal[];
+  picks: Record<string, string[]>; bookings: Booking[];
   /** First names of whoever shares the trip, by person, also from the other phone. */
   names: Record<string, string>;
 };
@@ -38,7 +37,7 @@ export const newPerson = (id: string, name: string): Person => ({
   quiz: noAnswers(), marks: {}, fits: {}, diary: [], next: noWish(), checks: {},
 });
 export const emptyState = (): AppState => ({
-  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], goals: [], names: {},
+  v: 1, started: false, current: 'p1', people: [newPerson('p1', '')], route: { stops: [], start: null, way: {} }, favorites: [], expenses: [], budget: null, level: 1, farRegions: false, previous: null, picks: {}, bookings: [], names: {},
 });
 
 /** Every file a person owns on the phone: documents and diary photos. */
