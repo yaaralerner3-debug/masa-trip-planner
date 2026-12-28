@@ -2,6 +2,7 @@
 // The log is public, so nothing personal is printed.
 import { createPrivateKey, sign } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
+import { pem, shape } from './key.mjs';
 
 const app = JSON.parse(readFileSync(new URL('../../app.json', import.meta.url), 'utf8')).expo;
 const names = ['APPLE_KEY_ID', 'APPLE_ISSUER_ID', 'APPLE_KEY', 'APPLE_TEAM_ID', 'TRIP_URL', 'TRIP_KEY'];
@@ -16,7 +17,7 @@ export function token(now = Math.floor(Date.now() / 1000)) {
   return `${head}.${sign('sha256', Buffer.from(head), { key: createPrivateKey(env.APPLE_KEY), dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 let jwt;
-try { jwt = token(); } catch { console.log('::error::APPLE_KEY is not a whole key file. It has to include the BEGIN and END lines.'); process.exit(1); }
+try { env.APPLE_KEY = pem(env.APPLE_KEY) ?? ''; jwt = token(); } catch { console.log(`::error::APPLE_KEY is not the text of the key file. Saved: ${shape(process.env.APPLE_KEY)}`); process.exit(1); }
 async function api(path, body) {
   const r = await fetch(`https://api.appstoreconnect.apple.com/v1/${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));

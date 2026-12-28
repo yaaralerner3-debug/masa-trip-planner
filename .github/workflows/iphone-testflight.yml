@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, all six secrets saved.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, all six secrets saved, key read leniently.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -53,7 +53,7 @@ jobs:
           EXPO_PUBLIC_TRIP_KEY: ${{ secrets.TRIP_KEY }}
       - name: Sign and send
         run: |
-          umask 077; K="$RUNNER_TEMP/key.p8"; trap 'rm -f "$K"' EXIT; printf '%s\n' "$KEY" > "$K"
+          umask 077; K="$RUNNER_TEMP/key.p8"; trap 'rm -f "$K"' EXIT; APPLE_KEY="$KEY" node scripts/apple/key.mjs write > "$K"
           cat > export.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
