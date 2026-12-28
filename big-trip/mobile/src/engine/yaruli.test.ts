@@ -18,6 +18,9 @@ describe('Yaruli without internet', () => {
     expect(ask('איפה אוכלים בצ׳יאנג מאי').links.some((l) => l.to === '/place/chiang-mai')).toBe(true);
   });
   it('uses where we are when no place was named', () => expect(ask('מה עושים היום').text).toContain('בנגקוק'));
+  it('answers from the guides about money, areas, booking and safety', () => {
+    for (const [q, w] of [['באיזה אזור לישון בצ׳יאנג מאי', 'אזור'], ['יש כספומט בצ׳יאנג מאי', 'כסף'], ['מה להזמין מראש בהאנוי', 'מראש'], ['ממה להיזהר בבנגקוק', 'להיזהר']]) { const a = ask(q); expect(a.known, q).toBe(true); expect(a.text, q).toContain(w); expect(a.text.length, q).toBeGreaterThan(40); }
+  });
   it('goes to the country for entry rules', () => expect(ask('צריך ויזה לוייטנאם?').links[0].to).toBe('/country/vietnam'));
   it('opens the right tools', () => {
     expect(ask('תזכירי לי יום הולדת').links[0].to).toBe('/reminders');

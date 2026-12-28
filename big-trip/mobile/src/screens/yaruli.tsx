@@ -6,6 +6,7 @@ import { Screen } from '@/components/screen';
 import { Button, Card, Chip, Field, Note, T, Wrap } from '@/components/ui';
 import { today } from '@/engine/dates';
 import { answer } from '@/engine/yaruli';
+import { consult } from '@/utils/consult';
 import { useMe, useStore } from '@/state/store';
 import { space } from '@/theme';
 
@@ -15,6 +16,7 @@ const POSES = { hi: require('../../assets/yaruli/hi.webp'), think: require('../.
 export function Yaruli() {
   const s = useStore(), me = useMe(), [text, setText] = useState(''), [asked, setAsked] = useState('');
   const a = asked ? answer(asked, s, today()) : null;
+  const toClaude = (q: string) => { if (q.trim()) { setAsked(q.trim()); setText(''); void consult(q); } };
   const send = (q: string) => { if (q.trim()) { setAsked(q.trim()); setText(''); } };
   return (
     <Screen paint="x-home" title="יערולי" back>
@@ -24,11 +26,12 @@ export function Yaruli() {
           {asked ? <T kind="small" color="soft">{asked}</T> : null}
           <View accessibilityLiveRegion="polite"><T>{a ? a.text : `היי${me.name ? ` ${me.name}` : ''}! אני עונה מתוך כל מה ששמור בטלפון, גם בלי אינטרנט.`}</T></View>
           {a?.links.map((l) => <Button key={l.to} small soft title={l.title} onPress={() => router.push(l.to as Href)} />)}
+          {a ? <Button small title={a.known ? 'להתייעץ על זה עם קלוד' : 'לשאול את קלוד'} onPress={() => toClaude(asked)} /> : null}
         </Card>
       </View>
-      <Card><Field label="מה לשאול?" value={text} onChangeText={setText} onSubmitEditing={() => send(text)} returnKeyType="send" placeholder="למשל: איפה אוכלים בהאנוי" /><Button title="לשאול" disabled={!text.trim()} onPress={() => send(text)} /></Card>
+      <Card><Field label="מה לשאול?" value={text} onChangeText={setText} onSubmitEditing={() => send(text)} returnKeyType="send" placeholder="למשל: איפה אוכלים בהאנוי" /><Button title="תשובה מיד, גם בלי אינטרנט" disabled={!text.trim()} onPress={() => send(text)} /><Button soft title="להתייעץ עם קלוד" disabled={!text.trim()} onPress={() => toClaude(text)} /></Card>
       <Wrap style={{ paddingHorizontal: space.l, paddingBottom: space.l }}>{ASK.map((q) => <Chip key={q} title={q} onPress={() => send(q)} />)}</Wrap>
-      <Note>שיחה חופשית עם יערולי, שצריכה אינטרנט, תתווסף בהמשך.</Note>
+      <Note>קלוד נפתח באפליקציה שלו, בחשבון של מי שמחזיק את הטלפון, עם השאלה ופרטי המסלול. אם השאלה לא מופיעה שם לבד, לוחצים לחיצה ארוכה בשורת הכתיבה ומדביקים. שמות, מסמכים, דרכונים והזמנות לא נשלחים.</Note>
     </Screen>
   );
 }

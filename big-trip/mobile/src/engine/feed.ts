@@ -18,7 +18,7 @@ function itemsOf(p: Place, kind: FeedKind): FeedItem[] {
       key: `${p.id}/${s.id}`, place: p, title: s.name, text: s.text, photo: s.photo, tags: s.tags, must: s.must, line: s.days ? (s.days < 1 ? 'חצי יום' : countDays(s.days)) : undefined,
     }));
     case 'food': return p.food.map((f) => ({ key: `${p.id}/${f.name}`, place: p, title: f.name, text: f.text, photo: f.photo, url: f.url, tags: [], line: f.score ? `${f.score} מתוך 5` : undefined }));
-    case 'stays': return p.stays.map((s) => ({ key: `${p.id}/${s.name}`, place: p, title: s.name, text: s.extras.join(', ') || undefined, url: s.url, tags: [stayTag(s.type)], line: [`כ־${s.price} ₪ ללילה לשניים`, s.score ? `${s.score} מתוך 10` : ''].filter(Boolean).join(' · ') }));
+    case 'stays': return p.stays.map((s) => ({ key: `${p.id}/${s.name}`, place: p, title: s.name, text: s.text ?? (s.extras.join(', ') || undefined), url: s.url, tags: [stayTag(s.type)], line: [s.price ? `כ־${s.price} ₪ ללילה לשניים` : 'לפי מדריך, בלי מחיר', s.score ? `${s.score} מתוך 10` : ''].filter(Boolean).join(' · ') }));
     case 'clips': return p.clips.map((v) => ({ key: `${p.id}/${v.url}`, place: p, title: v.text, url: v.url, tags: [], line: v.user }));
   }
 }

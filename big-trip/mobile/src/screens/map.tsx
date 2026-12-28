@@ -25,7 +25,7 @@ const ALL = places.map(placePin);
 const SIGHTS: Pin[] = places.flatMap((p) => p.sights.filter((x) => x.at).map((x) => ({ id: `${p.id}/${x.id}`, name: x.name, at: x.at!, text: [p.name, x.text].filter(Boolean).join('. '), place: p })));
 /** The rating belongs to whoever gave it, so its source is written on the card. */
 const RATED: Pin[] = places.filter((p) => p.google).map((p) => ({ ...placePin(p), badge: p.google!.score.toFixed(1), text: `${p.google!.of}: ${p.google!.score} מתוך 5 בגוגל, ${p.google!.count.toLocaleString('en')} ביקורות` }));
-const STAYS: Pin[] = places.filter((p) => p.stays.length).map((p) => ({ ...placePin(p), text: `${p.stays.length} מקומות לינה, מ־${Math.min(...p.stays.map((x) => x.price))} ₪ ללילה לשניים. ${p.stays.slice(0, 2).map((x) => x.name).join(', ')}` }));
+const STAYS: Pin[] = places.filter((p) => p.stays.length).map((p) => ({ ...placePin(p), text: `${p.stays.length} מקומות לינה${p.stays.some((x) => x.price) ? `, מ־${Math.min(...p.stays.flatMap((x) => x.price ?? []))} ₪ ללילה לשניים` : ''}. ${p.stays.slice(0, 2).map((x) => x.name).join(', ')}` }));
 const spotOf = (id: string) => { const p = place(id); return p && placePin(p); };
 export function MapScreen({ at }: { at?: string }) {
   const c = useColors(), top = useSafeAreaInsets().top, s = useStore(), me = useMe(), route = useMemo(() => s.route.stops.map((x) => spotOf(x.id)!), [s.route.stops]);

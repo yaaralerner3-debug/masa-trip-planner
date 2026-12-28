@@ -4,7 +4,7 @@ import { newPerson } from '../state/model';
 import { country, place, places } from './catalog';
 import { matches } from './match';
 import { isKnown, TOPICS } from './quiz';
-import { fitPercent, instead, isStar, likedIn, likeKey, special, STAR } from './special';
+import { fitPercent, instead, isFamous, isQuestion, isStar, likedIn, likeKey, ODD, special, STAR, styleOf } from './special';
 
 const none = { stops: [], start: null, way: {} }, blank = newPerson('a', 'a');
 const me = { ...blank, quiz: { ...blank.quiz, yes: Object.fromEntries(TOPICS.map((t, i) => [t.id, i % 2 ? 0 : 1])) as Record<string, 0 | 1> } };
@@ -30,4 +30,24 @@ describe('special', () => {
     for (const p of places) { const l = instead(p, [special(p).sight], q()); if (!l.length) empty++; for (const x of l) expect(country(x.place.country)!.noEntry).toBeFalsy(); }
     expect(empty).toBeLessThan(places.length * 0.35);
   });
+});
+
+describe('famous but not my style', () => {
+  const all = matches(me, null), list = [...all.values()].flatMap((c) => c.places), odd = list.filter((m) => isQuestion(m, all, true));
+  it('asks only about places that many guides name and that are not the style', () => {
+    expect(odd.length).toBeGreaterThan(0); expect(odd.length).toBeLessThan(list.length / 3);
+    for (const m of odd) { expect(isFamous(m.place)).toBe(true); expect(styleOf(m, all)).toBeLessThan(ODD); }
+  });
+  it('does not change with the month of the trip', () => {
+    const july = matches(me, 7);
+    expect([...july.values()].flatMap((c) => c.places).filter((m) => isQuestion(m, july, true)).map((m) => m.place.id).sort()).toEqual(odd.map((m) => m.place.id).sort());
+  });
+  it('says nothing before there are answers', () => expect(list.some((m) => isQuestion(m, all, false))).toBe(false));
+});
+describe('what a travel agent would say', () => {
+  it('has a source for every line, and no empty lines', () => {
+    for (const p of places) for (const x of [...(p.guide ?? []), ...(p.more ?? []), ...p.food, ...p.stays]) { expect(x.url, p.id).toMatch(/^https:\/\//); if ('k' in x) expect(x.text.length).toBeGreaterThan(11); }
+    expect(places.filter((p) => p.guide && p.more).length).toBeGreaterThan(285);
+  });
+  it('never shows a name twice in the same list', () => { for (const p of places) for (const l of [p.stays, p.food, p.more ?? []]) expect(new Set(l.map((x) => x.name)).size, p.id).toBe(l.length); });
 });

@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { country, place, type Place } from '@/engine/catalog';
 import { countDays } from '@/engine/dates';
 import { BEEN, LEVEL_NAMES, matches, monthOfTrip, NO } from '@/engine/match';
-import { fitPercent, isStar } from '@/engine/special';
+import { fitPercent, isQuestion, isStar } from '@/engine/special';
 import { isKnown } from '@/engine/quiz';
 import { formatPrice, formatRange, legKey, modeName, pick, ways } from '@/engine/ways';
 import { updateRoute, useMe, useStore } from '@/state/store';
@@ -39,13 +39,13 @@ const SEASON_NAMES = { good: 'עונה טובה', ok: 'עונת ביניים', b
 export function useMatch(p: Place) {
   const me = useMe(), whole = matches(me, monthOfTrip(me, useStore().route.start)), all = whole.get(p.country)!;
   const found = all.places.find((x) => x.place.id === p.id)!, known = isKnown(me), percent = fitPercent(found, whole, known);
-  return { found, known, mark: me.marks[p.id], percent, star: isStar(percent) };
+  return { found, known, mark: me.marks[p.id], percent, star: isStar(percent), odd: !isStar(percent) && isQuestion(found, whole, known) };
 }
 /** The number, and a star on the places that fit the most. */
 export function Percent({ p, light }: { p: Place; light?: boolean }) {
-  const c = useColors(), { percent, star } = useMatch(p);
+  const c = useColors(), { percent, star, odd } = useMatch(p);
   if (percent === null) return null;
-  return <View accessible accessibilityLabel={`התאמה ${percent} מתוך 100${star ? ', מתאים במיוחד' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.m, paddingVertical: 3, backgroundColor: light ? 'rgba(18,34,26,0.6)' : c.tint }}>{star ? <Icon name="star" size={18} color={light ? '#ffd873' : c.good} fill /> : null}<T kind="small" color={light ? '#fff' : 'good'}>{`התאמה ${percent}`}</T></View>;
+  return <View accessible accessibilityLabel={`התאמה ${percent} מתוך 100${star ? ', מתאים במיוחד' : odd ? ', חובה בעיני הרבה מטיילים אבל לא בדיוק הסגנון שלך' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.m, paddingVertical: 3, backgroundColor: light ? 'rgba(18,34,26,0.6)' : c.tint }}>{star ? <Icon name="star" size={18} color={light ? '#ffd873' : c.good} fill /> : odd ? <T kind="small">❓</T> : null}<T kind="small" color={light ? '#fff' : 'good'}>{`התאמה ${percent}${odd ? ' · חובה אצל רבים' : ''}`}</T></View>;
 }
 function FitLine({ p }: { p: Place }) {
   const { found: m, known, mark } = useMatch(p);

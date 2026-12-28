@@ -7,7 +7,7 @@ import { Weather } from '@/components/weather';
 import { AddButton, coverOf, openCountry, useMatch, Percent } from '@/components/cards';
 import { goBack, Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
-import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
+import { country, GUIDE, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
 import { countDays, MONTHS, span, today } from '@/engine/dates';
 import { stayDates, stayNote, staySearch, stayLink } from '@/engine/stays';
 import { togglePick } from '@/engine/days';
@@ -17,6 +17,7 @@ import { formatMinutes, mapsLink } from '@/engine/ways';
 import { MARKS, type Mark } from '@/state/model';
 import { mark, update, useMe, useStore, toggleLike } from '@/state/store';
 import { BAR, radius, space, useColors } from '@/theme';
+import { consult } from '@/utils/consult';
 import { openUrl } from '@/utils/open';
 
 const site = (u: string) => u.match(/^https?:\/\/(?:www\.)?([^/]+)/)?.[1] ?? 'מקור';
@@ -58,9 +59,10 @@ function SightCard({ p, x }: { p: Place; x: Sight }) {
 }
 
 function Fit({ p }: { p: Place }) {
-  const { found: m, known } = useMatch(p), me = useMe(), r = me.fits[p.id] ? judge(p, me.fits[p.id]) : null, open = () => router.push({ pathname: '/fit/[id]', params: { id: p.id } });
+  const { found: m, known, odd } = useMatch(p), me = useMe(), r = me.fits[p.id] ? judge(p, me.fits[p.id]) : null, open = () => router.push({ pathname: '/fit/[id]', params: { id: p.id } });
   return (
     <Card style={{ marginTop: space.l }}><T kind="h3">זה בשבילך?</T><Percent p={p} />
+      {odd ? <T kind="bodyBold">{`❓ הרבה מטיילים רואים בו חובה: ${p.famous![0]} מתוך ${p.famous![1]} מדריכים שבדקנו. לפי השאלון זה פחות הסגנון שלך, אז ההחלטה אצלך.`}</T> : null}
       {known ? m.why.length ? <T>לפי התשובות שלך יש כאן: {m.why.slice(0, 5).join(', ')}.</T> : <T>לא מצאתי כאן הרבה ממה שסימנת.</T> : null}
       {known && m.warn.length ? <T color="warn">לשים לב: {m.warn.join(', ')}.</T> : null}
       {r ? <T kind="bodyBold" color="good">{VERDICTS[r.value]}{r.value ? `. ${countDays(r.days)}` : ''}</T> : <T color="soft">כמה שאלות על המקום, ובסוף: אם זה בשבילך וכמה ימים לתת לו.</T>}
@@ -71,13 +73,13 @@ function Fit({ p }: { p: Place }) {
   );
 }
 
-const PARTS = [['sights', 'אטרקציות'], ['say', 'מה אומרים'], ['food', 'אוכל'], ['stay', 'לינה'], ['go', 'להגיע']] as const;
+const PARTS = [['sights', 'אטרקציות'], ['guide', 'לדעת לפני'], ['say', 'מה אומרים'], ['food', 'אוכל'], ['stay', 'לינה'], ['go', 'להגיע']] as const;
 
 export function PlaceScreen({ id }: { id: string }) {
-  const c = useColors(), p = place(id), me = useMe(), route = useStore().route, scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false);
+  const c = useColors(), p = place(id), me = useMe(), route = useStore().route, scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false), [allMore, setAllMore] = useState(false);
   if (!p) return <Screen paint="x-karst" title="המקום לא נמצא" back><Note>אפשר לחזור לגילוי ולבחור אחר.</Note></Screen>;
   const land = country(p.country)!, d = p.deep, sights = [...p.sights].sort((a, b) => Number(b.must) - Number(a.must)), mine = me.saved.filter((x) => x.place === id), dates = stayDates(route, id, today());
-  const has = { sights: sights.length, say: p.voices.length + (d?.said.length ?? 0) + (p.google ? 1 : 0) + p.clips.length, food: p.food.length, stay: p.stays.length, go: 1 };
+  const has = { sights: sights.length, guide: p.guide?.length ?? 0, say: p.voices.length + (d?.said.length ?? 0) + (p.google ? 1 : 0) + p.clips.length, food: p.food.length, stay: p.stays.length, go: 1 };
   const spot = (k: string) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => { y.current[k] = e.nativeEvent.layout.y; } });
   const base = useRef(0);
   return (
@@ -96,6 +98,8 @@ export function PlaceScreen({ id }: { id: string }) {
         {mine.length ? <><H2>מה ששמרת כאן</H2><Card>{mine.map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card></> : null}
 
         <View {...spot('sights')}><H2>אטרקציות ב{p.name}</H2><Note>מה שבוחרים כאן מתחלק לבד לימים שלכם במקום.</Note>{(all ? sights : sights.slice(0, 5)).map((x) => <SightCard key={x.id} p={p} x={x} />)}{sights.length > 5 && !all ? <Button soft title={`להראות את כל ה־${sights.length}`} style={{ marginHorizontal: space.l }} onPress={() => setAll(true)} /> : null}</View>
+        {p.more?.length ? <><H2>יש עוד מה לעשות</H2><Card>{(allMore ? p.more : p.more.slice(0, 3)).map((x, i) => <View key={x.en} style={{ gap: 2, paddingVertical: space.m, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: c.line }}><T kind="h3">{x.name}</T><T>{x.text}</T><View style={{ flexDirection: 'row', gap: space.l }}><LinkText title={site(x.url)} url={x.url} /><LinkText title="במפה" url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.en}, ${land.en}`)}`} /></View></View>)}{p.more.length > 3 && !allMore ? <Button small soft title={`עוד ${p.more.length - 3}`} label={`עוד ${p.more.length - 3} דברים לעשות`} onPress={() => setAllMore(true)} /> : null}</Card></> : null}
+        {p.guide?.length ? <View {...spot('guide')}><H2>לדעת לפני שמגיעים</H2><Card>{GUIDE.map(([k, n]) => [n, p.guide!.filter((g) => g.k === k)] as const).filter(([, l]) => l.length).map(([n, l]) => <View key={n} style={{ gap: space.xs, paddingBottom: space.m }}><T kind="h3">{n}</T>{l.map((g) => <View key={g.text}><T>{g.text}</T><LinkText title={site(g.url)} url={g.url} /></View>)}</View>)}<Button small title={`להתייעץ עם קלוד על ${p.name}`} onPress={() => void consult(`מה הכי כדאי לנו לעשות ב${p.name}, כמה ימים, ואיפה לישון?`, p)} /><T kind="tiny" color="soft">תורגם וקוצר ממדריכים, נאסף בדצמבר 2026. קלוד צריך אינטרנט.</T></Card></View> : null}
         {p.worth.length || p.skip.length ? <><H2>טיפים</H2><Card>{p.worth.length ? <><T kind="h3">שווה</T><Bullets items={p.worth} /></> : null}{p.skip.length ? <><T kind="h3">לוותר</T><Bullets items={p.skip} color="soft" /></> : null}</Card></> : null}
 
         {has.say ? (
@@ -115,7 +119,7 @@ export function PlaceScreen({ id }: { id: string }) {
             <View style={{ flex: 1 }}><T kind="h3">{f.name}</T><T kind="small">{f.text}</T>{f.score ? <T kind="tiny" color="soft">{f.score} מתוך 5, {formatNumber(f.count ?? 0)} ביקורות</T> : null}<LinkText title={f.note || site(f.url)} url={f.url} /></View>
           </View>))}<T kind="tiny" color="soft">{p.food.some((f) => f.photo) ? 'התמונות מראות את המנה, לא את המסעדה.' : 'לפי המדריכים שבקישורים. לפני שנוסעים במיוחד, לבדוק שעדיין פתוח.'}</T></Card></View> : null}
 
-        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(stayLink(x.url, dates))} />)}<T kind="tiny" color="soft">{stayNote(p.staysAt)} {dates ? `לחיצה פותחת את המחיר האמיתי עכשיו, ל${span(dates.from, dates.to)}.` : 'לחיצה פותחת את המחיר האמיתי עכשיו.'}</T></Card></View> : null}
+        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : x.price ? 'בלי דירוג עדיין' : '', x.extras.join(', '), x.text].filter(Boolean).join(' · ')} right={x.price ? <T kind="bodyBold">{formatNumber(x.price)} ₪</T> : undefined} onPress={() => openUrl(stayLink(x.url, dates))} />)}<T kind="tiny" color="soft">{p.stays.some((x) => x.price) ? stayNote(p.staysAt) : ''}{p.stays.some((x) => !x.price) ? ' מה שבלי מחיר הוא המלצה של מדריך, והלחיצה פותחת אותו.' : ''} {!p.stays.some((x) => x.price) ? 'המחירים לתאריכים שלכם בכפתור שלמטה.' : dates ? `לחיצה פותחת את המחיר האמיתי עכשיו, ל${span(dates.from, dates.to)}.` : 'לחיצה פותחת את המחיר האמיתי עכשיו.'}</T></Card></View> : null}
         <Card><Button small soft title={dates ? `מחירי לינה עכשיו, ל${span(dates.from, dates.to)}` : 'מחירי לינה עכשיו'} onPress={() => openUrl(staySearch(p.name, land.en, dates))} /></Card>
 
         <H2>מזג האוויר השבוע</H2><Weather p={p} />

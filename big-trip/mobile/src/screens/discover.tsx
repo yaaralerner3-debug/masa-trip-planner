@@ -23,7 +23,7 @@ export function Discover() {
   return (
     <Screen paint="x-karst" title="גילוי" text="לאן בא לך?">
       <Card><Field label="לחפש מדינה, מקום או אטרקציה" value={q} onChangeText={setQ} placeholder="למשל טוקיו, צלילה, מקדש" returnKeyType="search" clearButtonMode="while-editing" autoCorrect={false} />
-        {q.trim() ? hits.length ? hits.map((h, i) => <Row key={`${h.country?.id}${h.place?.id}${h.sight?.id}`} first={!i} title={h.sight?.name ?? h.place?.name ?? h.country!.name} text={h.sight ? `אטרקציה ב${h.place!.name}` : h.place ? country(h.place.country)?.name : 'מדינה'} onPress={() => (h.place ? openPlace(h.place.id) : openCountry(h.country!.id))} />) : <T color="soft">לא נמצא. אפשר לנסות מילה אחרת.</T> : null}
+        {q.trim() ? hits.length ? hits.map((h, i) => <Row key={`${h.country?.id}${h.place?.id}${h.sight?.id}${h.more}`} first={!i} title={h.more ?? h.sight?.name ?? h.place?.name ?? h.country!.name} text={h.sight || h.more ? `אטרקציה ב${h.place!.name}` : h.place ? country(h.place.country)?.name : 'מדינה'} onPress={() => (h.place ? openPlace(h.place.id) : openCountry(h.country!.id))} />) : <T color="soft">לא נמצא. אפשר לנסות מילה אחרת.</T> : null}
       </Card>
       {q.trim() ? null : (
         <>

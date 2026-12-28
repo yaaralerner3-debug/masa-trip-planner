@@ -16,6 +16,8 @@ export type Country = {
   rides: string[];
 };
 export type Sight = { id: string; name: string; days: number; must: boolean; level?: string; tags: string[]; text?: string; at?: LatLon; photo?: string; fee?: { text: string; url?: string } };
+export type GuideKind = 'area' | 'move' | 'cash' | 'book' | 'watch' | 'miss';
+export const GUIDE: [GuideKind, string][] = [['area', 'באיזה אזור לישון'], ['move', 'איך מסתובבים'], ['cash', 'כסף וכספומטים'], ['book', 'מה להזמין מראש'], ['watch', 'ממה להיזהר'], ['miss', 'מה רוב האנשים מפספסים']];
 export type Place = {
   id: string; name: string; country: string; kind: string; about: string; tags: string[]; best: number[]; ok: number[]; at: LatLon;
   /** 1 quiet, 5 very easy to meet people. */
@@ -28,7 +30,13 @@ export type Place = {
   clips: { url: string; user: string; views: number; text: string }[];
   trails: { name: string; km: number; up: number; min: number; score: number; level: string; url: string }[];
   food: { name: string; text: string; photo?: string; url: string; note?: string; score?: number; count?: number }[];
-  stays: { name: string; type: string; price: number; score?: number; count?: number; area?: string; extras: string[]; url: string }[];
+  stays: { name: string; type: string; /** Shekels for two for a night. Missing when only a guide recommends it. */ price?: number; score?: number; count?: number; area?: string; text?: string; extras: string[]; url: string }[];
+  /** What a travel agent would tell you before you go, each with its source. */
+  guide?: { k: GuideKind; text: string; url: string }[];
+  /** More to do, from guides. Lighter than an attraction: no photo and no days. */
+  more?: { name: string; en: string; text: string; url: string }[];
+  /** How many of the guides that were checked for the country name this place, and out of how many. */
+  famous?: [named: number, of: number];
   /** When the sample prices were read, and for which night. Missing means the first batch. */
   staysAt?: { checked: string; night: string };
   rides: { text: string; url: string }[];
@@ -52,7 +60,7 @@ export const country = (id: string) => countryById.get(id);
 export const placesOf = (id: string) => places.filter((p) => p.country === id);
 
 const plain = (s: string) => s.toLowerCase().replace(/[׳'’"״]/g, '').replace(/[־-]/g, ' ').trim();
-export type Hit = { country?: Country; place?: Place; sight?: Sight };
+export type Hit = { country?: Country; place?: Place; sight?: Sight; /** The name of something to do that has no card of its own. */ more?: string };
 
 /** Countries first, then places, then attractions. A name that starts with the words comes before one that contains them. */
 export function search(text: string, limit = 40): Hit[] {
@@ -65,6 +73,7 @@ export function search(text: string, limit = 40): Hit[] {
     const r = rank(p.name, p.id);
     if (r < 9) hits.push([2 + r, { place: p }]);
     for (const s of p.sights) { const k = rank(s.name); if (k < 9) hits.push([4 + k, { place: p, sight: s }]); }
+    for (const x of p.more ?? []) { const k = rank(x.name, x.en); if (k < 9) hits.push([6 + k, { place: p, more: x.name }]); }
   }
   return hits.sort((a, b) => a[0] - b[0]).slice(0, limit).map((h) => h[1]);
 }

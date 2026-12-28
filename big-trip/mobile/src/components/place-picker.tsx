@@ -9,7 +9,7 @@ import { space } from '@/theme';
 
 /** Choosing one place: the ones on the route first, or by name. */
 export function PlacePicker({ title, onPick, onClose }: { title: string; onPick: (id: string) => void; onClose: () => void }) {
-  const [q, setQ] = useState(''), stops = schedule(useStore().route).map((s) => place(s.id)!), found = search(q, 60).filter((h) => h.place && !h.sight).map((h) => h.place!);
+  const [q, setQ] = useState(''), stops = schedule(useStore().route).map((s) => place(s.id)!), found = search(q, 60).filter((h) => h.place && !h.sight && !h.more).map((h) => h.place!);
   const list = q.trim() ? found : stops;
   return (
     <Screen paint="x-karst" title={title}>

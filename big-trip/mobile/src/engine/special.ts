@@ -23,6 +23,20 @@ export function fitPercent(m: Match, all: ReturnType<typeof matches>, known: boo
 }
 export const isStar = (percent: number | null) => percent !== null && percent >= STAR;
 
+/** Under this part of the best matches, a place is not in this person's style. */
+export const ODD = 0.33;
+const bases = new WeakMap<object, number>();
+/** How much a place is this person's style, 0 to 1. The season is left out: a wrong month is not a wrong character. */
+export function styleOf(m: Match, all: ReturnType<typeof matches>): number {
+  let top = bases.get(all);
+  if (top === undefined) { const list = [...all.values()].flatMap((c) => c.places.map((x) => x.base)).sort((a, b) => b - a); bases.set(all, (top = Math.max(0.5, list[Math.floor(list.length * 0.02)] ?? 1))); }
+  return m.base / top;
+}
+/** At least this part of the guides has to name it before we say that many people call it a must. */
+export const isFamous = (p: Place) => !!p.famous && p.famous[0] >= 3 && p.famous[0] / p.famous[1] >= 0.6;
+/** Many call it a must, and the answers say it is not this person's style. A question, not a no. */
+export const isQuestion = (m: Match, all: ReturnType<typeof matches>, known: boolean) => known && isFamous(m.place) && styleOf(m, all) < ODD;
+
 /** Hearts on attractions are kept by "place/attraction". */
 export const likeKey = (p: Place, s: Sight) => `${p.id}/${s.id}`;
 export const likedIn = (p: Place, likes: Record<string, true>) => p.sights.filter((s) => likes[likeKey(p, s)]);

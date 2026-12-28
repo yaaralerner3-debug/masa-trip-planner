@@ -1,5 +1,5 @@
 import type { AppState } from '../state/model';
-import { countries, country, place, places, type Place } from './catalog';
+import { countries, country, GUIDE, place, places, type GuideKind, type Place } from './catalog';
 import { countDays, fullDate, month, MONTHS } from './dates';
 import { formatNumber, toShekels } from './money';
 import { bestLeaving, schedule, seasonOn, seasonsFrom, stopOn } from './route';
@@ -47,6 +47,10 @@ export function answer(question: string, s: AppState, now: string): Answer {
     if (b) return say(whenToFly(b, s), { title: s.route.start ? 'לשנות תאריך במסלול' : 'לבחור תאריך במסלול', to: '/route' }, { title: 'לבנות מסלול לפי העונות', to: '/build' });
   }
 
+  const guide = (k: GuideKind) => p?.guide?.filter((g) => g.k === k) ?? [], tell = (k: GuideKind): Answer | null => { const l = guide(k); return l.length ? say(`${p!.name}, ${GUIDE.find((g) => g[0] === k)![1]}: ${l.map((g) => g.text).join(' ')}`, open(p!)) : null; };
+  const kind: GuideKind | null = has('איזה אזור', 'איזו שכונה', 'באיזה מלון אזור', 'שכונה') ? 'area' : has('כספומט', 'מזומן', 'אשראי') ? 'cash' : has('מראש') ? 'book' : has('להיזהר', 'עוקץ', 'עוקצ', 'מסוכן', 'בטוח', 'רמאו', 'רמאי') ? 'watch' : has('להסתובב', 'מסתובבים', 'תחבורה') ? 'move' : has('מפספס', 'לא מוכר', 'סודי') ? 'miss' : null;
+  const known = kind && tell(kind);
+  if (known) return known;
   if (has('אמת', 'חובה', 'משחק')) return say('יאללה, מי מתחיל?', { title: 'אמת או חובה', to: '/play' });
   if (has('מה הלאה', 'לאן הלאה', 'תחנה הבאה')) return say('אומרים לי מה בא לכם וכמה זמן נשאר, ואני מציעה שלושה מקומות שונים.', { title: 'מה הלאה?', to: '/next' });
   if (has('סביבי', 'קרוב אליי', 'קרוב אלי', 'בסביבה')) return say('אטרקציות לפי מרחק, גם בלי אינטרנט.', { title: 'מה יש סביבי', to: '/around' });
@@ -80,7 +84,7 @@ export function answer(question: string, s: AppState, now: string): Answer {
   if (p && has('אוכל', 'אוכלים', 'לאכול', 'מסעד')) return say(p.food.length ? `ב${p.name}: ${p.food.slice(0, 3).map((f) => `${f.name}, ${f.text}`).join(' ')}` : `על מסעדות ב${p.name} עוד אין לי מידע.`, open(p));
   if (p && has('לישון', 'ישנים', 'מלון', 'הוסטל', 'לינה')) return say(p.stays.length ? `ב${p.name}: ${p.stays.slice(0, 3).map((x) => x.name).join(', ')}.` : `על לינה ב${p.name} עוד אין לי מידע.`, open(p));
   if (p && (named(q, places) || has('עושים', 'לעשות', 'היום', 'לראות', 'אטרקצ')))
-    return say(`ב${p.name} כדאי: ${p.sights.filter((x) => x.must).concat(p.sights.filter((x) => !x.must)).slice(0, 3).map((x) => x.name).join(', ')}. מומלץ ${countDays(p.days[1])}.`, open(p));
+    return say(`ב${p.name} כדאי: ${p.sights.filter((x) => x.must).concat(p.sights.filter((x) => !x.must)).slice(0, 3).map((x) => x.name).join(', ')}.${p.more?.length ? ` ויש עוד: ${p.more.slice(0, 3).map((x) => x.name).join(', ')}.` : ''} מומלץ ${countDays(p.days[1])}.`, open(p));
   if (land && named(q, countries)) return say(land.about, { title: `לפתוח את ${land.name}`, to: `/country/${land.id}` });
   return { known: false, text: stops.length ? 'את זה אני עוד לא יודעת לענות בלי אינטרנט. אפשר לשאול על מקום, אוכל, לינה, מעבר, ויזה או ציוד.' : 'עוד אין מסלול. קודם בוחרים כמה מקומות, ואז אפשר לשאול אותי עליהם.', links: [choose] };
 }
