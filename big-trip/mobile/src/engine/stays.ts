@@ -13,3 +13,8 @@ const params = (d: StayDates | null) => (d ? `checkin=${d.from}&checkout=${d.to}
 /** The price is asked on Booking itself, for these dates, so it is always the current one. */
 export const stayLink = (url: string, d: StayDates | null) => (url.startsWith('https://www.booking.com/') ? `${url}${url.includes('?') ? '&' : '?'}${params(d)}` : url);
 export const staySearch = (name: string, country: string, d: StayDates | null) => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${name}, ${country}`)}&${params(d)}`;
+/** What the sample prices are: the night they were asked for, and when they were read. */
+export function stayNote(at?: { checked: string; night: string }): string {
+  const say = (d: string) => `${+d.slice(8)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`;
+  return `מחיר לשניים ללילה לדוגמה, מ־Booking, ללילה של ${say(at?.night ?? '2027-03-10')}, נבדק ${say(at?.checked ?? '2026-12-22')}.`;
+}

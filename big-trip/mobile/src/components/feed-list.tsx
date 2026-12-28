@@ -37,7 +37,7 @@ export function FeedList({ places, showCountry, first = 'places' }: { places: Pl
       {tags.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>{tags.map(([t, n]) => <Chip key={t} title={`${TAGS[t] ?? t} ${n}`} on={t === on} onPress={() => { setTag(t === on ? null : t); setMore(STEP); }} />)}</ScrollView> : null}
       {kind === 'places' ? <View style={{ paddingHorizontal: space.l }}>{list.slice(0, more).map((x) => <PlaceCard key={x.key} p={x.place} showCountry={showCountry} />)}</View> : list.slice(0, more).map((x) => <Item key={x.key} x={x} kind={kind} />)}
       {list.length > more ? <Button soft title={`עוד ${Math.min(STEP, list.length - more)} מתוך ${list.length - more}`} style={{ marginHorizontal: space.l, marginBottom: space.m }} onPress={() => setMore(more + STEP)} /> : null}
-      {kind === 'food' ? <Note>התמונות מראות את המנה, לא את המסעדה.</Note> : kind === 'stays' ? <Note>מחיר לדוגמה מ־Booking, נבדק 22.12.2026. בתאריך אחר המחיר שונה. לא בכל מקום יש מידע על לינה.</Note> : kind === 'clips' ? <Note>הסרטונים צריכים אינטרנט.</Note> : null}
+      {kind === 'food' ? <Note>התמונות מראות את המנה, לא את המסעדה.</Note> : kind === 'stays' ? <Note>מחיר לדוגמה מ־Booking, נבדק בדצמבר 2026. בתאריך אחר המחיר שונה. לא בכל מקום יש מידע על לינה.</Note> : kind === 'clips' ? <Note>הסרטונים צריכים אינטרנט.</Note> : null}
     </>
   );
 }

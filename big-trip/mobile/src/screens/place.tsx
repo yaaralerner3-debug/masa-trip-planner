@@ -9,7 +9,7 @@ import { goBack, Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
 import { countDays, MONTHS, span, today } from '@/engine/dates';
-import { stayDates, staySearch, stayLink } from '@/engine/stays';
+import { stayDates, stayNote, staySearch, stayLink } from '@/engine/stays';
 import { togglePick } from '@/engine/days';
 import { formatNumber } from '@/engine/money';
 import { judge, VERDICTS } from '@/engine/place-fit';
@@ -113,9 +113,9 @@ export function PlaceScreen({ id }: { id: string }) {
           <View key={f.name} style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.m, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: c.line }}>
             {f.photo ? <Photo name={f.photo} style={{ width: 76, height: 76, borderRadius: radius.m }} /> : null}
             <View style={{ flex: 1 }}><T kind="h3">{f.name}</T><T kind="small">{f.text}</T>{f.score ? <T kind="tiny" color="soft">{f.score} מתוך 5, {formatNumber(f.count ?? 0)} ביקורות</T> : null}<LinkText title={f.note || site(f.url)} url={f.url} /></View>
-          </View>))}<T kind="tiny" color="soft">התמונות מראות את המנה, לא את המסעדה.</T></Card></View> : null}
+          </View>))}<T kind="tiny" color="soft">{p.food.some((f) => f.photo) ? 'התמונות מראות את המנה, לא את המסעדה.' : 'לפי המדריכים שבקישורים. לפני שנוסעים במיוחד, לבדוק שעדיין פתוח.'}</T></Card></View> : null}
 
-        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(stayLink(x.url, dates))} />)}<T kind="tiny" color="soft">מחיר לשניים ללילה לדוגמה, מ־Booking, נבדק 22.12.2026. {dates ? `לחיצה פותחת את המחיר האמיתי עכשיו, ל${span(dates.from, dates.to)}.` : 'לחיצה פותחת את המחיר האמיתי עכשיו.'}</T></Card></View> : null}
+        {p.stays.length ? <View {...spot('stay')}><H2>איפה ישנים</H2><Card>{p.stays.map((x, i) => <Row key={x.name} first={!i} title={x.name} text={[x.type, x.area, x.score ? `${x.score} מתוך 10` : 'בלי דירוג עדיין', x.extras.join(', ')].filter(Boolean).join(' · ')} right={<T kind="bodyBold">{formatNumber(x.price)} ₪</T>} onPress={() => openUrl(stayLink(x.url, dates))} />)}<T kind="tiny" color="soft">{stayNote(p.staysAt)} {dates ? `לחיצה פותחת את המחיר האמיתי עכשיו, ל${span(dates.from, dates.to)}.` : 'לחיצה פותחת את המחיר האמיתי עכשיו.'}</T></Card></View> : null}
         <Card><Button small soft title={dates ? `מחירי לינה עכשיו, ל${span(dates.from, dates.to)}` : 'מחירי לינה עכשיו'} onPress={() => openUrl(staySearch(p.name, land.en, dates))} /></Card>
 
         <H2>מזג האוויר השבוע</H2><Weather p={p} />

@@ -29,6 +29,8 @@ export type Place = {
   trails: { name: string; km: number; up: number; min: number; score: number; level: string; url: string }[];
   food: { name: string; text: string; photo?: string; url: string; note?: string; score?: number; count?: number }[];
   stays: { name: string; type: string; price: number; score?: number; count?: number; area?: string; extras: string[]; url: string }[];
+  /** When the sample prices were read, and for which night. Missing means the first batch. */
+  staysAt?: { checked: string; night: string };
   rides: { text: string; url: string }[];
 };
 
