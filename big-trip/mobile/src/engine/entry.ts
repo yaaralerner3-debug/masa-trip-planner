@@ -56,7 +56,7 @@ export function planEntry(r: Route, people: Pick<Person, 'passports' | 'entry'>[
   for (const me of people) for (const s of allSteps(r, me)) {
     if (s.done || !s.open || !s.last) continue;
     const name = s.country ? `${country(s.country)!.name}: ${s.name}` : s.name;
-    for (const [d, body] of [[s.open, `הזמן לסדר. עד ${shortDate(s.last)}.`], [s.last, 'זה היום האחרון שכדאי. אם כבר סידרת, אפשר לסמן במזרחה.']] as const) {
+    for (const [d, body] of [[s.open, `הזמן לסדר. עד ${shortDate(s.last)}.`], [s.last, 'זה היום האחרון שכדאי. אם כבר סידרת, אפשר לסמן במזרחולי.']] as const) {
       if (d < day) continue;
       const [y, m, q] = d.split('-').map(Number), at = new Date(y, m - 1, q, 10).getTime();
       if (at > now.getTime()) out.set(`${s.key}|${name}|${d}`, { reminder: s.key, title: name, body, at });
