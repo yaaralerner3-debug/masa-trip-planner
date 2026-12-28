@@ -55,6 +55,9 @@ const kept = (key: string, count: () => number) => { let v = far.get(key); if (v
 const km = (a: string, b: string) => kept(a < b ? `${a}~${b}` : `${b}~${a}`, () => distance(place(a)!.at, place(b)!.at));
 const kmLand = (a: string, b: string) => (a === b ? 0 : kept(a < b ? `@${a}~${b}` : `@${b}~${a}`, () => distance(country(a)!.info!.at, country(b)!.info!.at)));
 
+/** How much guides and travellers push for a place, 0 to 1.8: the share of guides that name it, and what people wrote about it. */
+const recommended = (x: Place) => (x.famous ? (1.5 * x.famous[0]) / x.famous[1] : 0) + Math.min(0.3, x.voices.length * 0.1);
+
 /** Entry is a problem with an Israeli passport: such a country is never added on its own, only when asked for, and then it is said out loud. */
 export const entryProblem = (c: Country) => !!c.noEntry || /אין יחסים דיפלומטיים|לאסור כניסה/.test(c.info?.visa ?? '');
 /** Our own safety note says 2 out of 5 or less: same rule. */
@@ -122,11 +125,11 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
   for (const x of places) {
     if ((p.marks[x.id] === NO || p.marks[x.id] === BEEN) && !fixedIds.has(x.id)) continue;
     const m = match(x, p, tripMonth), saved = p.saved?.filter((s) => s.place === x.id).length ?? 0;
-    let v = m.base * style.fit + Math.min(2, x.sights.filter((s) => s.must).length * 0.3) + Math.min(1.6, Math.sqrt(saved) * 0.5) + (p.marks[x.id] === 0 ? 6 : p.marks[x.id] === 1 ? 2 : 0);
+    let v = m.base * style.fit + Math.min(2, x.sights.filter((s) => s.must).length * 0.3) + Math.min(1.6, Math.sqrt(saved) * 0.5) + (p.marks[x.id] === 0 ? 6 : p.marks[x.id] === 1 ? 2 : 0) + recommended(x);
     if (style.tags) v += 1.3 * Math.min(3, x.tags.filter((t) => style.tags!.includes(t)).length);
     if (style.social) v += (x.social - 3) * 1.2;
     value.set(x.id, v);
-    why.set(x.id, [...m.why.slice(0, 2), ...(saved ? [`${saved} שמורים`] : [])]);
+    why.set(x.id, [...m.why.slice(0, 2), ...(saved ? [`${saved} שמורים`] : []), ...(x.famous && recommended(x) >= 0.9 ? [`מוזכר ב־${x.famous[0]} מתוך ${x.famous[1]} מדריכים`] : [])]);
   }
   const placesIn = new Map<string, Place[]>();
   for (const x of places) if (value.has(x.id)) placesIn.set(x.country, [...(placesIn.get(x.country) ?? []), x]);

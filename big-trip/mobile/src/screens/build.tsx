@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 import { coverOf, openCountry, openPlace } from '@/components/cards';
@@ -16,7 +16,7 @@ import { update, updateRoute, useMe, useStore } from '@/state/store';
 import { radius, space, useColors } from '@/theme';
 import { ask } from '@/utils/ask';
 
-const LENGTHS: [string, number][] = [['שבועיים', 14], ['חודש', 30], ['חודשיים', 60], ['3 חודשים', 90], ['חצי שנה', 180]];
+const LENGTHS: [string, number][] = [['שבוע', 7], ['שבועיים', 14], ['חודש', 30], ['חודשיים', 60], ['3 חודשים', 90], ['חצי שנה', 180]];
 /** What was built last, so opening one alternative and coming back does not build again. */
 let made: { key: string; plans: Plan[] } = { key: '', plans: [] };
 let wish: { days: number; must: string[]; more: boolean; open: boolean } | null = null;
@@ -27,7 +27,8 @@ const facts = (x: Plan) => [countDays(x.days), countPlaces(x.stops.length), `${s
 export function Build() {
   const c = useColors(), s = useStore(), me = useMe(), width = Math.min(useWindowDimensions().width, 700) - space.l * 2, now = today();
   const lands = [...new Set(s.route.stops.map((x) => place(x.id)!.country))];
-  const [w, setWish] = useState(() => wish ?? { days: totalDays(s.route) || [30, 75, 135, 200][one(me, 'length') ?? -1] || 60, must: [...new Set([...lands, ...countries.filter((x) => me.marks[x.id] === 0 && canPlan(x.id)).map((x) => x.id)])], more: !lands.length, open: false });
+  const { land } = useLocalSearchParams<{ land?: string }>();
+  const [w, setWish] = useState(() => land && canPlan(land) ? { days: 14, must: [land], more: false, open: false } : wish ?? { days: totalDays(s.route) || [30, 75, 135, 200][one(me, 'length') ?? -1] || 60, must: [...new Set([...lands, ...countries.filter((x) => me.marks[x.id] === 0 && canPlan(x.id)).map((x) => x.id)])], more: !lands.length, open: false });
   const set = (x: Partial<typeof w>) => { wish = { ...w, ...x }; setWish(wish); };
   const fixed = useMemo(() => fixedStops(s.route, now), [s.route, now]), first = firstDay(s.route.start, me, now), key = JSON.stringify([w, first, fixed, me.id, me.quiz, me.marks, me.taste, s.level]);
   const [plans, setPlans] = useState<Plan[] | null>(made.key === key ? made.plans : null), [busy, setBusy] = useState(false), run = useRef(0), [regions, setRegions] = useState(false);

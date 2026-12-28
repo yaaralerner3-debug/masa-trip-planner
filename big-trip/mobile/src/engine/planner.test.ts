@@ -69,3 +69,9 @@ describe('route builder', () => {
     expect(valid).toBeGreaterThan(35);
   });
 });
+
+it('builds a route in one country, and tells when guides recommend a place', () => {
+  const x = buildPlan({ days: 14, must: ['thailand'], more: false, person: newPerson('z', 'z'), first: Date.UTC(2027, 1, 1), fixed: [], level: 1 }, 'balance');
+  expect(x.ok).toBe(true); expect(x.countries).toEqual(['thailand']); expect(x.days).toBe(14);
+  expect(x.stops.some((s) => s.why.some((w) => w.includes('מדריכים')))).toBe(true);
+});
