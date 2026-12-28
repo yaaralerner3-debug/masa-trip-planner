@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, first build, on the other kind of Mac because no Intel one was free.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, first build, second try on Intel: neither kind of Mac was free at first.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -29,7 +29,7 @@ jobs:
   build:
     needs: keys
     if: needs.keys.outputs.ready == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 100
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
