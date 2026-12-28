@@ -1,0 +1,67 @@
+name: iPhone TestFlight
+# Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, check of the keys.
+on:
+  push:
+    branches: [claude/stoic-brown-41yoyy]
+    paths: [.github/workflows/iphone-testflight.yml]
+permissions:
+  contents: read
+concurrency: { group: testflight }
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { ready: '${{ steps.check.outputs.ready }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: check
+        run: node big-trip/mobile/scripts/apple/check.mjs
+        env:
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TRIP_URL: ${{ secrets.TRIP_URL }}
+          TRIP_KEY: ${{ secrets.TRIP_KEY }}
+  build:
+    needs: keys
+    if: needs.keys.outputs.ready == 'true'
+    runs-on: macos-26-intel
+    timeout-minutes: 100
+    defaults: { run: { working-directory: big-trip/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Project
+        run: |
+          node -e 'const f="app.json",fs=require("fs"),a=JSON.parse(fs.readFileSync(f));a.expo.ios.buildNumber=process.env.N;fs.writeFileSync(f,JSON.stringify(a,null,2))'
+          npx expo prebuild -p ios --no-install && cd ios && pod install 2>&1 | tail -8
+        env: { N: '${{ github.run_number }}' }
+      # Signed only on this machine, to keep what the app and the widget share. Apple's own signature is added in the next step.
+      - name: Archive
+        run: |
+          xcodebuild archive -workspace ios/app.xcworkspace -scheme app -configuration Release -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/dd CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM="$TEAM" COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; exit 1; }
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_PUBLIC_TRIP_URL: ${{ secrets.TRIP_URL }}
+          EXPO_PUBLIC_TRIP_KEY: ${{ secrets.TRIP_KEY }}
+      - name: Sign and send
+        run: |
+          umask 077; K="$RUNNER_TEMP/key.p8"; trap 'rm -f "$K"' EXIT; printf '%s\n' "$KEY" > "$K"
+          cat > export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 || { grep -nE "error|Error" export.log | head -30; exit 1; }
+          echo "Sent to TestFlight, build ${{ github.run_number }}"
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.APPLE_KEY }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
