@@ -63,7 +63,7 @@ export function answer(question: string, s: AppState, now: string): Answer {
   if (has('לארוז', 'ציוד', 'תיק')) return say('יש רשימה לפי המקומות שבמסלול, ובדיקה מהירה לפני כל מעבר.', { title: 'לרשימת הציוד', to: '/packing' }, { title: 'בדיקה לפני שזזים', to: '/check' });
   if (has('מזג', 'תחזית', 'גשם')) {
     const m = here?.from ? month(now) : null, season = p && m ? { good: 'חודש טוב', ok: 'חודש בסדר', bad: 'לא העונה' }[seasonOn(p.id, m) ?? 'ok'] : '';
-    return say(`תחזית אמיתית צריכה אינטרנט, והיא תתווסף בהמשך. ${p ? `מה שידוע על ${p.name}: ${season ? `${MONTHS[m! - 1]} הוא ${season}. ` : ''}${p.season ?? ''}` : ''}`, ...(p ? [open(p)] : []));
+    return say(`התחזית לשבוע הקרוב במסך מזג האוויר, וצריך בשבילה אינטרנט. ${p ? `מה שידוע על ${p.name}: ${season ? `${MONTHS[m! - 1]} הוא ${season}. ` : ''}${p.season ?? ''}` : ''}`, { title: 'למזג האוויר', to: '/weather' }, ...(p ? [open(p)] : []));
   }
   if (has('ויזה', 'כניסה', 'להיכנס') && land) return say(land.noEntry ? `ל${land.name} אין כניסה עם דרכון ישראלי.` : land.info?.visa ?? `כללי הכניסה ל${land.name} עוד לא ידועים לי.`, { title: `לפתוח את ${land.name}`, to: `/country/${land.id}` });
   if (has('דרכון', 'מסמך', 'מסמכים', 'ביטוח', 'ויזה')) return say('כל המסמכים שמורים רק בטלפון הזה.', { title: 'למסמכים', to: '/documents' });
