@@ -33,13 +33,17 @@ export function spread(days: number, list: Sight[], pace: 0 | 1 | 2 = 1): DayLoa
 export const loadName = (h: number) => (h === 0 ? 'יום פנוי' : h <= 0.5 ? 'יום קליל' : h <= 1 ? 'יום מלא' : 'יום עמוס');
 
 /** The attractions of a stop: what was picked, and before anything is picked, a suggestion by the answers. */
+/** A thing to do with no card of its own, as something that can be planned. Its length is not known. */
+export const extraId = (x: { en: string }) => `more:${x.en}`;
+export const extrasOf = (p: Place): Sight[] => (p.more ?? []).map((x) => ({ id: extraId(x), name: x.name, text: x.text, days: 0, must: false, tags: [] }));
 export function sightsOfStop(p: Place, days: number, s: Pick<AppState, 'picks'>, me: Person): { sights: Sight[]; suggested: boolean } {
   const picked = s.picks[p.id];
-  if (picked?.length) return { sights: p.sights.filter((x) => picked.includes(x.id)), suggested: false };
+  const extras = extrasOf(p).filter((x) => picked?.includes(x.id)), own = p.sights.filter((x) => picked?.includes(x.id));
+  if (own.length) return { sights: [...own, ...extras], suggested: false };
   const room = Math.max(0.5, days * [0.5, 0.8, 1.1][one(me, 'pace') ?? 1]), out: Sight[] = [];
   let used = 0;
   for (const x of sightsFor(p, me)) { const h = x.days || 0.5; if (h <= days && (used + h <= room + 0.01 || !out.length)) { out.push(x); used += h; } }
-  return { sights: out, suggested: true };
+  return { sights: [...out, ...extras], suggested: !extras.length };
 }
 export function togglePick(picks: Record<string, string[]>, placeId: string, id: string): Record<string, string[]> {
   const now = picks[placeId] ?? [], next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id], out = { ...picks };

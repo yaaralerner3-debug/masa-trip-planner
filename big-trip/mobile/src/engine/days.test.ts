@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { emptyState, type AppState } from '../state/model';
+import { emptyState, newPerson, type AppState } from '../state/model';
 import { around, needsNear } from './around';
 import { place, places } from './catalog';
-import { calendar, dayView, festivalsOnRoute, spread, sun, togglePick } from './days';
+import { calendar, dayView, festivalsOnRoute, spread, sun, togglePick, extraId, sightsOfStop } from './days';
 import { checkList, dueMove, movesOf, planMoves } from './moves';
 import { readBackup, writeBackup } from './backup';
 import phrases from '../data/phrases.json';
@@ -68,5 +68,20 @@ describe('around, phrases and backup', () => {
     expect(r.ok && [r.state.picks, r.state.bookings, r.state.people[0].next, r.state.people[0].checks]).toEqual([s.picks, s.bookings, s.people[0].next, s.people[0].checks]);
     const bad = readBackup(writeBackup({ ...s, picks: { bangkok: ['nope'], zzz: ['a'] }, bookings: [{ id: '../x' }, 7] } as unknown as AppState, {}));
     expect(bad.ok && [bad.state.picks, bad.state.bookings]).toEqual([{}, []]);
+  });
+});
+
+describe('things to do without a card of their own', () => {
+  const p = places.find((x) => x.more?.length && x.sights.length)!, me = newPerson('a', ''), id = extraId(p.more![0]);
+  it('can be planned next to the suggestions', () => {
+    const x = sightsOfStop(p, 3, { picks: { [p.id]: [id] } }, me);
+    expect(x.sights.length).toBeGreaterThan(1);
+    expect(x.sights.map((s) => s.id)).toContain(id);
+  });
+  it('can be planned next to a chosen attraction, and survive a backup', () => {
+    const picks = { [p.id]: [p.sights[0].id, id] };
+    expect(sightsOfStop(p, 3, { picks }, me).sights.map((s) => s.id)).toEqual(picks[p.id]);
+    const r = readBackup(writeBackup({ ...trip(), picks }, {}));
+    expect(r.ok && r.state.picks).toEqual(picks);
   });
 });

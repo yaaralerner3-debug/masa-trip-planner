@@ -22,7 +22,7 @@ export const dueMove = (all: Move[], me: Person, now: string) => { const open = 
 export const checkNow = (now: string): Move => ({ key: `now~${now}`, date: now, text: 'עוברים על הרשימה ומסמנים מה שביד' });
 
 const NEVER_WITHOUT = ['passport', 'phone', 'cards', 'cash-usd', 'charger', 'powerbank', 'adapter', 'meds', 'headphones'];
-const FORGOTTEN = [['s1', 'מתחת למיטה ובין הסדינים'], ['s2', 'במקלחת ועל הווים בדלת'], ['s3', 'בשקעים'], ['s4', 'בלוקר, בכספת ובמקרר'], ['s5', 'על חבל הכביסה']];
+const FORGOTTEN = [['s1', 'מתחת למיטה ובין הסדינים'], ['s2', 'במקלחת ועל הווים בדלת'], ['s3', 'בשקעים'], ['s4', 'בלוקר, בכספת ובמקרר'], ['s5', 'על חבל הכביסה'], ['s6', 'מזכרות ומתנות מכאן, לפני שעוזבים']];
 export type CheckGroup = { title: string; items: { id: string; name: string }[] };
 /** What to tick: never without, where things are forgotten, then what was packed. From home it is the whole list. */
 export function checkList(me: Person, r: Route, m: Move): CheckGroup[] {

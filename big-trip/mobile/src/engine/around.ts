@@ -11,6 +11,6 @@ export function around(at: LatLon): { sights: Near[]; places: Near[] } {
   };
 }
 export const formatKm = (km: number) => (km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} מטר` : `${km < 10 ? Math.round(km * 10) / 10 : Math.round(km)} ק״מ`);
-const NEEDS: [name: string, words: string][] = [['אוכל', 'restaurants'], ['קפה', 'cafe'], ['סופר', 'supermarket'], ['כספומט', 'atm'], ['בית מרקחת', 'pharmacy'], ['בית חולים', 'hospital'], ['תחבורה', 'bus station'], ['כביסה', 'laundry'], ['שירותים', 'public toilet']];
+const NEEDS: [name: string, words: string][] = [['אוכל', 'restaurants'], ['קפה', 'cafe'], ['סופר', 'supermarket'], ['כספומט', 'atm'], ['בית מרקחת', 'pharmacy'], ['בית חולים', 'hospital'], ['תחבורה', 'bus station'], ['כביסה', 'laundry'], ['שירותים', 'public toilet'], ['בית חב"ד', 'Chabad house'], ['שגרירות ישראל', 'Israel embassy']];
 /** Google Maps gets the point only when one of these is pressed. */
 export const needsNear = ([la, lo]: LatLon) => NEEDS.map(([name, words]) => ({ name, url: `https://www.google.com/maps/search/${encodeURIComponent(words)}/@${la.toFixed(5)},${lo.toFixed(5)},15z` }));

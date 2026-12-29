@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changes, idOf, dueNow, nextTime, planNotifications, relativeDay, type Reminder } from './reminders';
+import { changes, idOf, dueNow, nextTime, israelNoon, planNotifications, relativeDay, type Reminder } from './reminders';
 
 const r = (x: Partial<Reminder>): Reminder => ({ id: 'a', name: 'יום הולדת', date: '2027-02-10', repeat: '', lead: 0, flowers: false, ...x });
 
@@ -24,6 +24,10 @@ describe('reminders', () => {
     expect(dueNow([x], '2027-02-06')).toEqual([]);
     expect(dueNow([x], '2027-02-07')).toEqual([x]);
     expect(dueNow([{ ...x, done: '2027-02-10' }], '2027-02-10')).toEqual([]);
+  });
+  it('rings a greeting at noon in Israel, summer and winter', () => {
+    expect([israelNoon('2027-01-15'), israelNoon('2027-03-26'), israelNoon('2027-10-29'), israelNoon('2027-10-31')].map((t) => new Date(t).getUTCHours())).toEqual([10, 9, 9, 10]);
+    expect(planNotifications([r({ date: '2027-02-05', repeat: 'w', israel: true })], new Date(Date.UTC(2027, 1, 1)))[0].at).toBe(Date.UTC(2027, 1, 5, 10));
   });
   it('plans nothing in the past', () => expect(planNotifications([r({})], new Date(2027, 1, 10, 10))).toEqual([]));
   it('plans repeating ones ahead for a time without opening the app', () => {

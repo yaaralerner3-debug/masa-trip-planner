@@ -1,10 +1,16 @@
 import { addDays, DAY, daysBetween, fromUtc, shortDate, toUtc, today } from './dates';
 
 export type Repeat = '' | 'w' | 'w2' | 'm' | 'y';
-export type Reminder = { id: string; name: string; date: string; repeat: Repeat; lead: number; flowers: boolean; done?: string };
+export type Reminder = { id: string; name: string; date: string; repeat: Repeat; lead: number; flowers: boolean; done?: string; /** Rings at noon in Israel, wherever the phone is. */ israel?: boolean };
 export const REPEATS: [Repeat, string][] = [['', 'פעם אחת'], ['w', 'כל שבוע'], ['w2', 'כל שבועיים'], ['m', 'כל חודש'], ['y', 'כל שנה']];
 export const LEADS: [number, string][] = [[0, 'ביום עצמו'], [1, 'יום לפני'], [3, '3 ימים לפני'], [7, 'שבוע לפני']];
 const HOUR = 9;
+/** Noon in Israel as a moment in time. Summer time there: from the Friday before the last Sunday of March to the last Sunday of October. */
+export function israelNoon(day: string): number {
+  const y = +day.slice(0, 4), lastSunday = (m: number) => { const d = new Date(Date.UTC(y, m + 1, 0)); return addDays(fromUtc(d.getTime()), -d.getUTCDay()); };
+  const summer = day >= addDays(lastSunday(2), -2) && day < lastSunday(9);
+  return toUtc(day) + (summer ? 9 : 10) * 3600000;
+}
 /** iPhone keeps at most 64 waiting notifications for an app. */
 const MOST = 60;
 
@@ -48,7 +54,7 @@ export function planNotifications(list: Reminder[], now: Date): Planned[] {
     while (d && planned < (r.repeat ? 16 : 1) && k < 6000) {
       for (const lead of r.lead ? [r.lead, 0] : [0]) {
         const [y, m, q] = addDays(d, -lead).split('-').map(Number);
-        const at = new Date(y, m - 1, q, HOUR).getTime();
+        const at = r.israel ? israelNoon(addDays(d, -lead)) : new Date(y, m - 1, q, HOUR).getTime();
         if (at > now.getTime()) mine.push({ reminder: r.id, at, title: `${lead === 0 ? 'היום' : lead === 1 ? 'מחר' : lead === 7 ? 'בעוד שבוע' : `בעוד ${lead} ימים`}: ${r.name}`, body: r.flowers ? 'אפשר להזמין פרחים מתוך האפליקציה.' : 'תזכורת ממזרחולי' });
       }
       planned++;

@@ -59,7 +59,7 @@ function readPerson(p: Obj, files: Files): Person | null {
     have: flags(p.have), packed: flags(p.packed), entry: flags(p.entry),
     ...readChoices(p),
     reminders: list(p.reminders).filter((r) => safeId(r.id) && text(r.name) && isDate(r.date)).map((r) => ({
-      id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(isDate(r.done) ? { done: r.done } : {}),
+      id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(r.israel === true ? { israel: true } : {}), ...(isDate(r.done) ? { done: r.done } : {}),
     })),
     extraPacking: list(p.extraPacking).filter((x) => safeId(x.id) && text(x.name)).map((x) => ({ id: safeId(x.id), name: text(x.name, 80) })),
     saved: list(p.saved).filter((s) => text(s.name)).map((s) => ({
@@ -111,7 +111,7 @@ export function clean(s: Obj, files: Files): ReadResult {
     expenses: list(s.expenses).filter((e) => safeId(e.id) && typeof e.amount === 'number' && e.amount > 0 && RATES[e.currency as string] && isDate(e.date))
       .map((e) => ({ id: safeId(e.id), what: text(e.what, 80), amount: e.amount as number, currency: e.currency as string, date: e.date as string, by: text(e.by, 40) })),
     budget: typeof s.budget === 'number' && s.budget > 0 ? s.budget : null, level: oneOf(s.level, [0, 1, 2] as const, 1), farRegions: s.farRegions === true,
-    picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x))] as const).filter(([, v]) => v.length)),
+    picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x) || place(k)?.more?.some((q) => `more:${q.en}` === x))] as const).filter(([, v]) => v.length)),
     names: Object.fromEntries(Object.entries(obj(s.names) || {}).filter(([k, v]) => safeId(k) && text(v, 40)).slice(0, 12).map(([k, v]) => [k, text(v, 40)])),
     choices: Object.fromEntries(Object.entries(obj(s.choices) || {}).filter(([k, v]) => safeId(k) && obj(v)).slice(0, 12).map(([k, v]) => [k, readChoices(obj(v)!)])),
     bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200) })),

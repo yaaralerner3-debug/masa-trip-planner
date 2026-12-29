@@ -3,14 +3,16 @@ import { Linking, View } from 'react-native';
 import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { Button, Card, Check, Chip, Field, H2, LinkText, Note, RoundButton, T, Wrap } from '@/components/ui';
-import { fullDate, today } from '@/engine/dates';
+import { addDays, fullDate, today, toUtc } from '@/engine/dates';
 import { LEADS, nextTime, relativeDay, REPEATS, type Reminder } from '@/engine/reminders';
 import { allowed, planAll } from '@/state/notifications';
 import { newId, updateMe, useMe } from '@/state/store';
 import { space, useColors } from '@/theme';
 import { ask, tell } from '@/utils/ask';
 
+const nextFriday = (d: string) => addDays(d, (5 - new Date(toUtc(d)).getUTCDay() + 7) % 7);
 const IDEAS: [string, Partial<Reminder>][] = [
+  ['שבת שלום', { name: 'לשלוח שבת שלום', date: nextFriday(today()), repeat: 'w', israel: true }],
   ['יום הולדת', { name: 'יום הולדת ל', repeat: 'y', lead: 3, flowers: true }], ['יום השנה', { name: 'יום השנה שלנו', repeat: 'y', lead: 3, flowers: true }], ['פרחים כל שבועיים', { name: 'פרחים', repeat: 'w2', flowers: true }],
   ['להתקשר הביתה', { name: 'להתקשר הביתה', repeat: 'w' }], ['לגבות תמונות', { name: 'לגבות תמונות', repeat: 'w' }],
 ];
@@ -39,7 +41,7 @@ export function Reminders() {
           <Field label="מה להזכיר" value={form.name} onChangeText={(name) => set({ name })} placeholder="יום הולדת לאמא" maxLength={80} />
           <DateField label="תאריך" value={form.date} onChange={(date) => set({ date })} />
           <T kind="small" color="soft">כל כמה זמן</T><Wrap>{REPEATS.map(([k, n]) => <Chip key={k} title={n} on={form.repeat === k} onPress={() => set({ repeat: k })} />)}</Wrap>
-          <T kind="small" color="soft">מתי להזכיר</T><Wrap>{LEADS.map(([k, n]) => <Chip key={k} title={n} on={form.lead === k} onPress={() => set({ lead: k })} />)}</Wrap>
+          {form.israel ? <T kind="small">מצלצל ב־12:00 שעון ישראל, איפה שלא תהיו.</T> : null}<T kind="small" color="soft">מתי להזכיר</T><Wrap>{LEADS.map(([k, n]) => <Chip key={k} title={n} on={form.lead === k} onPress={() => set({ lead: k })} />)}</Wrap>
           <Check title="לצרף קישור להזמנת פרחים" on={form.flowers} onPress={() => set({ flowers: !form.flowers })} />
           <Button title="לשמור" onPress={save} /><Button soft title="לבטל" onPress={() => setForm(null)} />
           {form.id ? <Button soft warn title="למחוק" onPress={() => remove(form)} /> : null}
