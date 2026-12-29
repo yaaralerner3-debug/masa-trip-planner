@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text } from 'react-native-svg';
 import { place } from '@/engine/catalog';
 import { fit, project } from '@/engine/map-view';
 import { ROUTE, useColors } from '@/theme';
 import { shapesIn } from './land';
 
 /** The route as one drawn line over soft land: real positions, one colour for each country. */
-export function RouteSketch({ ids, width, height, label }: { ids: string[]; width: number; height: number; label: string }) {
+export function RouteSketch({ ids, width, height, label, numbered }: { ids: string[]; width: number; height: number; label: string; numbered?: boolean }) {
   const c = useColors();
   const { view, dots, line, shapes } = useMemo(() => {
     const at = ids.map((id) => place(id)!), v = fit(at.map((p) => p.at), { w: width, h: height }, 1.5), pt = at.map((p) => { const [x, y] = project(p.at); return [(x - v.x) * v.k, (y - v.y) * v.k] as const; }), lands = [...new Set(at.map((p) => p.country))];
@@ -20,7 +20,8 @@ export function RouteSketch({ ids, width, height, label }: { ids: string[]; widt
       <Svg width={width} height={height}>
         <G transform={`scale(${view.k}) translate(${-view.x} ${-view.y})`}>{shapes.map((o, i) => <Path key={i} d={o.d} fill={c.land} stroke={c.coast} strokeWidth={0.8 / view.k} strokeLinejoin="round" />)}</G>
         <Path d={line} fill="none" stroke={c.good} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
-        {dots.map((o, i) => <Circle key={i} cx={o.q[0]} cy={o.q[1]} r={4.5} fill={o.color} stroke="#fff" strokeWidth={1.5} />)}
+        {dots.map((o, i) => <Circle key={i} cx={o.q[0]} cy={o.q[1]} r={numbered ? 9 : 4.5} fill={o.color} stroke="#fff" strokeWidth={1.5} />)}
+        {numbered ? dots.map((o, i) => <Text key={`n${i}`} x={o.q[0]} y={o.q[1] + 3.5} fill="#fff" fontSize={10} fontWeight="bold" textAnchor="middle">{i + 1}</Text>) : null}
       </Svg>
     </View>
   );

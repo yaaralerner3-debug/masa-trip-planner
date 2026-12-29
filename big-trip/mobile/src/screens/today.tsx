@@ -32,6 +32,7 @@ export function Today() {
       {move ? <Card><T kind="h3">{move.date === now ? 'היום זזים' : 'מחר זזים'}</T><T>{move.text}. עוברים רגע על הציוד?</T><Button title="לבדוק ציוד" onPress={() => router.push('/check')} /></Card> : null}
       {soon.length ? <Card><T kind="h3" color="warn">ויזות וכניסה</T>{soon.slice(0, 3).map((x, i) => <Row key={x.key} first={!i} title={x.country ? `${country(x.country)!.name}: ${x.name}` : x.name} text={whenText(x, now)} />)}<Button small title="לסדר עכשיו" onPress={() => router.push('/entry')} /></Card> : null}
       {!stops.length ? <Card><T kind="h2">מתחילים לבנות</T><T>בוחרים מדינה, רואים מה יש בכל מקום, ומוסיפים למסלול מה שאוהבים.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /><Button soft title="לבחור מקומות לבד" onPress={() => router.navigate('/discover')} /><Button soft title="להכניס קובץ גיבוי" onPress={() => router.push('/backup')} /></Card> : null}
+      {stops.length ? <View style={{ paddingHorizontal: space.l, paddingBottom: space.m }}><Button title="לוח הטיול" onPress={() => router.push('/board')} /></View> : null}
       {stops.length && (left === null || left > 0) ? <Card><DateField label="מתי יוצאים?" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />{s.route.start ? <T kind="small" color="soft">{fullDate(s.route.start)}. אפשר לשנות מתי שרוצים.</T> : null}</Card> : null}
       {p && show ? (
         <>
