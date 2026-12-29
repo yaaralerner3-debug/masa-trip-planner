@@ -44,6 +44,9 @@ async function prepare(dir) {
     const ok = file.toString('latin1').includes(`<string>${GROUP}</string>`);
     console.log(`${a.id}: profile made, shared group ${ok ? 'included' : 'MISSING'}`);
     if (!ok) missing.push(a.id);
+    // Only the group names, which are public in app.json: enough to tell an empty list from another group.
+    const inside = file.toString('latin1').match(/<key>com\.apple\.security\.application-groups<\/key>\s*(<array\/>|<array>[\s\S]*?<\/array>)/);
+    console.log(`${a.id}: groups in the profile: ${inside ? inside[1].replace(/\s+/g, '') : 'no entry at all'}`);
   }
   return missing;
 }
