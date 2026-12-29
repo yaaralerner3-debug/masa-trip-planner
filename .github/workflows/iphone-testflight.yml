@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, now with the trip board.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, trip board, and Yaruli with green eyes.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -37,7 +37,7 @@ jobs:
   build:
     needs: keys
     if: needs.keys.outputs.ready == 'true'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 100
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
