@@ -57,8 +57,6 @@ export const ARRIVE: Record<string, string[]> = {
 };
 /** A ride longer than this is only worth it for a stay of a few days. */
 const LONG_RIDE = 6, WORTH_IT = 4;
-/** With no known time, this distance already means a long ride. Only for choosing, never shown. */
-const FAR_KM = 450;
 /** A short trip has room for only a few places. */
 const SHORT_TRIP = 21, DAYS_EACH = 4.5;
 /** The ride the app recommends, in hours. Null when nobody knows. */
@@ -75,6 +73,12 @@ const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147
 
 const far = new Map<string, number>();
 const kept = (key: string, count: () => number) => { let v = far.get(key); if (v === undefined) far.set(key, (v = count())); return v; };
+/** For choosing only, never shown: the hours of a ride, guessed from the distance when nobody wrote them down.
+    Roads wind, and a bus does about 45 km an hour. Very far is a flight, a day all the same. */
+export function likelyHours(a: string, b: string, taste: Taste = {}): number {
+  const known = legHours(a, b, taste), far = km(a, b);
+  return known ?? (far > 600 ? 7 : (far * 1.35) / 45);
+}
 const km = (a: string, b: string) => kept(a < b ? `${a}~${b}` : `${b}~${a}`, () => distance(place(a)!.at, place(b)!.at));
 const kmLand = (a: string, b: string) => (a === b ? 0 : kept(a < b ? `@${a}~${b}` : `@${b}~${a}`, () => distance(country(a)!.info!.at, country(b)!.info!.at)));
 
@@ -313,8 +317,8 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
     if (left > 0 && !l.length) { const x = best(more().filter((q) => q.kind !== 'trek')); if (x) { l.push({ id: x.id, days: left }); taken.add(x.id); left = 0; } }
     // A long ride for a short stay is not worth it: stay longer there, or do not go.
     let order = chain(l, from, to);
-    for (let round = 0; round < 12; round++) {
-      const bad = order.find((q, i) => { const prev = i ? order[i - 1].id : from; if (!prev || q.days >= WORTH_IT) return false; const h = legHours(prev, q.id, p.taste); return h === null ? km(prev, q.id) > FAR_KM : h > LONG_RIDE; });
+    for (let round = 0; round < 24; round++) {
+      const bad = order.find((q, i) => { const prev = i ? order[i - 1].id : from; if (!prev || q.days >= WORTH_IT) return false; return likelyHours(prev, q.id, p.taste) >= LONG_RIDE; });
       if (!bad) break;
       const need = WORTH_IT - bad.days, spare = (q: Stop) => (q === bad ? 0 : Math.max(0, q.days - Math.max(WORTH_IT, daysOf(q.id)[0])));
       if (daysOf(bad.id)[2] >= WORTH_IT && order.reduce((n, q) => n + spare(q), 0) >= need) {
