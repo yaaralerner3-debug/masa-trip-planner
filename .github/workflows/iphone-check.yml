@@ -21,6 +21,10 @@ jobs:
           ask names "v4/mapbox.mapbox-streets-v8/1/1/0.vector.pbf"
           ask raster-names "v4/mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2,mapbox.mapbox-bathymetry-v2/1/1/0.vector.pbf"
           ask letters "fonts/v1/mapbox/DIN%20Pro%20Medium,Arial%20Unicode%20MS%20Regular/0-255.pbf"
+          # Again, with the limits Mapbox states, to tell a passing limit from a closed door.
+          for u in v4/mapbox.satellite/1/1/0.jpg90 v4/mapbox.satellite/5/24/13.jpg90 v4/mapbox.satellite/12/3189/1889@2x.jpg90 styles/v1/mapbox/satellite-v9/tiles/1/1/0 styles/v1/mapbox/satellite-v9/static/100,20,2/300x300 v4/mapbox.mapbox-streets-v8/5/24/13.vector.pbf; do
+            sleep 20; echo "== $u"; curl -s -D head -o body "https://api.mapbox.com/$u?access_token=$T"; grep -aiE "^HTTP|rate-limit|retry-after" head | tr -d '\r'; grep -ao '"message":"[^"]*"' body | head -1 || true
+          done
   simulator:
     runs-on: macos-26
     timeout-minutes: 150
