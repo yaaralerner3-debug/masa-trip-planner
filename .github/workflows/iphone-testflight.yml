@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 30.12.2026, with the Mapbox map, the bookings checklist and the Vietnam guide, and the new icon.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 30.12.2026 again, with the guides for thirteen countries, colours, the tour, country maps, and the money, booking, packing and emergency additions.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -38,7 +38,7 @@ jobs:
     needs: keys
     if: needs.keys.outputs.ready == 'true'
     runs-on: macos-26-intel
-    timeout-minutes: 100
+    timeout-minutes: 150
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
       - uses: actions/checkout@v4
