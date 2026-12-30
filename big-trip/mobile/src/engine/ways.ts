@@ -18,7 +18,7 @@ export type Way = {
 export type Taste = { money?: 0 | 1 | 2; leg?: 0 | 1 | 2 | 3; smallPlanes?: boolean };
 
 type Row = { mode: Mode; min: number; max: number; lo: number; hi: number; cur: string; url: string; note?: string; wholeCar?: boolean; checked?: string };
-type Flight = { usd: number; min: number; airline: string; stops: number; date: string };
+type Flight = { usd: number; min: number; airline: string; stops: number; date: string; checked?: string };
 const LEGS = data.legs as unknown as Record<string, Row[]>;
 const FLIGHTS = data.flights as unknown as Record<string, Flight>;
 const AIRPORTS = data.airports as unknown as Record<string, { at: LatLon; small?: boolean }>;
@@ -92,7 +92,7 @@ function flight(a: Place, b: Place, row: Row | undefined, abroad: boolean): Way 
   const far = (!boatA && d1.km > 150) || (!boatB && d2.km > 150);
   const air = row?.min || known?.min;
   const base: Way = {
-    mode: 'fly', airports: [pa, pb], steps: null, time: null, ride: 0, checked: CHECKED, url: row?.url,
+    mode: 'fly', airports: [pa, pb], steps: null, time: null, ride: 0, checked: row?.checked ?? known?.checked ?? CHECKED, url: row?.url,
     price: row?.hi ? forTwo(row.lo * 2, row.hi * 2, row.cur) : known ? forTwo(known.usd * 2, known.usd * 2, 'USD') : null,
     flight: known && !row ? { airline: known.airline, stops: known.stops, date: known.date } : undefined,
     note: row?.note || (boat ? 'צריך גם סירה בין השדה למקום, והזמן שלה עוד לא ידוע' : far ? 'השדה רחוק, וזמן הדרך אליו עוד לא ידוע' : undefined),
@@ -109,14 +109,14 @@ function flight(a: Place, b: Place, row: Row | undefined, abroad: boolean): Way 
 function drive(a: Place, b: Place, row: Row | undefined): Way | null {
   if (!row && !(joined(a, b) && distance(a.at, b.at) < 700)) return null;
   const r = roadEstimate(a.at, b.at);
-  const fare = row ? null : FARES[a.country]?.(r.km, r.min);
+  const fare = row?.hi ? null : FARES[a.country]?.(r.km, r.min);
   // Our road estimate is good enough for a rough fare, not for a promised time.
   const min: Range | null = row?.min ? [row.min, row.max] : null;
   return {
-    mode: 'car', km: r.km, estimate: true, ride: min ? min[1] : r.min, checked: CHECKED, guess: !!fare,
+    mode: 'car', km: r.km, estimate: true, ride: min ? min[1] : r.min, checked: row?.checked ?? CHECKED, guess: !!fare,
     steps: min && [{ name: 'ברכב', min: middle(min), main: true }], time: min && [min[0] + 10, min[1] + 10],
-    price: row ? (row.hi ? forTwo(row.lo, row.hi, row.cur) : null) : fare ? forTwo(fare.lo, fare.hi, fare.cur) : null,
-    url: row?.url || fare?.url, note: row?.note || fare?.note,
+    price: row?.hi ? forTwo(row.lo, row.hi, row.cur) : fare ? forTwo(fare.lo, fare.hi, fare.cur) : null,
+    url: row?.url || fare?.url, note: [row?.note, fare?.note].filter(Boolean).join('. ') || undefined,
   };
 }
 
@@ -144,7 +144,9 @@ function rank(list: Way[], taste: Taste): Way[] {
 }
 
 /** What to show in a list: the traveller's choice, else the recommendation. */
-export const pick = (list: Way[], chosen?: string) => list.find((w) => w.mode === chosen) || list.find((w) => w.best || w.only);
+/** What to take. When no way has both a time and a price, the quickest one whose time is known. */
+export const pick = (list: Way[], chosen?: string) => list.find((w) => w.mode === chosen) || list.find((w) => w.best || w.only)
+  || list.filter((w) => w.time).sort((a, b) => middle(a.time!) - middle(b.time!))[0];
 
 export function formatMinutes(min: number): string {
   const r = min < 90 ? Math.max(5, Math.round(min / 5) * 5) : Math.round(min / 30) * 30;

@@ -1,6 +1,6 @@
 import type { AppState, Person } from '../state/model';
 import { country, place, type Place } from './catalog';
-import { MONTHS } from './dates';
+import { countDays, MONTHS } from './dates';
 import { monthOfTrip } from './match';
 import { ABOUT, describe, isKnown, TOPICS } from './quiz';
 import { schedule, stopOn } from './route';
@@ -12,7 +12,7 @@ const names = (l: string[]) => l.join(', ');
 /** The question with what a travel agent has to know. No names of people, no documents, no passports, no bookings, no diary. */
 export function brief(question: string, s: AppState, me: Person, now: string, about?: Place): string {
   const stops = schedule(s.route), here = stopOn(s.route, now), m = monthOfTrip(me, s.route.start), at = about ?? (here ? place(here.id) : undefined);
-  const lands = [...new Set(stops.map((x) => place(x.id)!.country))].map((id) => { const l = stops.filter((x) => place(x.id)!.country === id); return `${country(id)!.name} ${l.reduce((n, x) => n + x.days, 0)} ימים`; });
+  const lands = [...new Set(stops.map((x) => place(x.id)!.country))].map((id) => { const l = stops.filter((x) => place(x.id)!.country === id); return `${country(id)!.name} ${countDays(l.reduce((n, x) => n + x.days, 0))}`; });
   const i = at ? stops.findIndex((x) => x.id === at.id) : -1, near = i < 0 ? [] : stops.slice(Math.max(0, i - 1), i + 3).map((x) => `${place(x.id)!.name} (${x.days}${x.from ? `, מ־${x.from}` : ''})`);
   const yes = TOPICS.filter((t) => me.quiz.yes[t.id] === 1).map((t) => t.ask.replace('?', '')), no = TOPICS.filter((t) => me.quiz.yes[t.id] === 0).map((t) => t.ask.replace('?', ''));
   const about2 = isKnown(me) ? ABOUT.filter((a) => ['fit', 'pace', 'sleep', 'money', 'leg', 'fear'].includes(a.id)).map((a) => [a.ask.replace('?', ''), describe(me, a)]).filter(([, v]) => v !== 'עוד לא ענית').map(([k, v]) => `${k}: ${v}`) : [];

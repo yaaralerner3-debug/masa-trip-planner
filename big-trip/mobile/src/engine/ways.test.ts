@@ -61,3 +61,12 @@ describe('ways between places', () => {
     expect(formatPrice([1234, 1290])).toBe('1,230 עד 1,290\u00a0₪');
   });
 });
+
+describe('a way with a time and no price', () => {
+  it('is still the one shown', () => {
+    const w = pick(ways(place('auckland')!, place('rotorua')!));
+    expect(w?.time).not.toBeNull();
+    expect(w?.price).toBeNull();
+    expect(w?.checked).toBe('2026-12-30');
+  });
+});

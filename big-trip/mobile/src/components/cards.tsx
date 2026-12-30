@@ -98,7 +98,7 @@ export function WayLine({ a, b }: { a: Place; b: Place }) {
       <Icon mode={(w ?? list[0])?.mode ?? 'car'} color={c.good} size={28} />
       <View style={{ flex: 1 }}>
         <T kind="bodyBold">{w ? `${modeName(w, a.country)}${w.time ? `, ${formatRange(w.time)}` : ''}` : list[0] ? `${modeName(list[0], a.country)}, הזמן לא ידוע` : 'עוד אין מידע על המעבר הזה'}</T>
-        <T kind="small" color="soft">{w ? [w.mode === chosen ? 'בחרנו' : w.best ? 'הכי כדאי' : 'היחיד עם מחיר וזמן', w.price ? `${formatPrice(w.price)} לשניים` : 'מחיר לא ידוע'].join(' · ') : 'מחיר לא ידוע'}</T>
+        <T kind="small" color="soft">{w ? [w.mode === chosen ? 'בחרנו' : w.best ? 'הכי כדאי' : w.only ? 'היחיד עם מחיר וזמן' : 'הזמן ידוע', w.price ? `${w.guess ? 'הערכה: ' : ''}${formatPrice(w.price)} לשניים` : 'מחיר לא ידוע'].join(' · ') : 'מחיר לא ידוע'}</T>
         {night ? <T kind="tiny" color="soft">יש גם {modeName(night)}{night.price ? `, ${formatPrice(night.price)} לשניים` : ''}</T> : null}
       </View>
       <Icon name="forward" color={c.soft} size={18} />

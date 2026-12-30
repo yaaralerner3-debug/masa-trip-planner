@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Screen } from '@/components/screen';
 import { Button, Card, Note, T } from '@/components/ui';
+import { countPlaces } from '@/engine/dates';
 import { totalDays } from '@/engine/route';
 import { chooseBackup, restore, shareBackup } from '@/state/backup-file';
 import { filesOf } from '@/state/model';
@@ -22,7 +23,7 @@ export function Backup() {
     if ((had || isLinked()) && !(await ask('להחליף את מה ששמור כאן?', `בקובץ יש ${n} מקומות, ${totalDays(r.state.route)} ימים. מה ששמור עכשיו בטלפון יוחלף${docs ? `, כולל ${docs} מסמכים` : ''}.${isLinked() ? ' הטלפון הזה יתנתק מהמסלול המשותף, כדי שהקובץ לא ימחק דברים בטלפון השני.' : ''}`, 'להחליף', true))) return;
     if (isLinked()) await leave(true);
     await restore(r);
-    tell('הכול נכנס', `${n} מקומות במסלול.${r.missing ? ' המסמכים והתמונות לא היו בקובץ.' : ''}`);
+    tell('הכול נכנס', `${countPlaces(n)} במסלול.${r.missing ? ' המסמכים והתמונות לא היו בקובץ.' : ''}`);
     router.replace('/route');
   });
   return (

@@ -41,7 +41,7 @@ export function Packing() {
       <Card><T kind="h3">{done === all.length ? 'הכול בתיק!' : `${done} מתוך ${all.length} בתיק`}</T><View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.tint }}><View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.deep, width: `${(done / all.length) * 100}%` }} /></View><Button small title="בדיקה מהירה לפני שזזים" onPress={() => router.push('/check')} />{done ? <Button small soft title="להתחיל את הרשימה מחדש" onPress={reset} /> : null}</Card>
       <Card>
         <T kind="h3">{weight ? `בתיק ${(weight / 1000).toFixed(1)} ק״ג` : 'משקל התיק'}</T>
-        <T kind="small" color="soft">{weight ? (unweighed ? `בלי ${unweighed} דברים שלא נשקלו.` : 'כל הדברים נשקלו.') : 'ב"פרטים" ליד כל דבר כותבים משקל, והסכום מופיע כאן.'}</T>
+        <T kind="small" color="soft">{weight ? (unweighed ? unweighed === 1 ? 'בלי דבר אחד שלא נשקל.' : `בלי ${unweighed} דברים שלא נשקלו.` : 'כל הדברים נשקלו.') : 'ב"פרטים" ליד כל דבר כותבים משקל, והסכום מופיע כאן.'}</T>
       </Card>
       {buy.length ? <><H2>עוד צריך לקנות</H2><Card>{buy.map((x) => <T key={x.id}>{x.name}</T>)}</Card></> : null}
       {Object.entries(GROUPS).map(([g, title]) => { const l = gear.filter((x) => x.group === g); return l.length ? <View key={g}><H2>{title}</H2><Card style={{ gap: 0 }}>{l.map((x) => item(x))}</Card></View> : null; })}

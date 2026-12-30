@@ -89,7 +89,7 @@ export function RouteScreen() {
               <Card>
                 <Button title="לוח הטיול" onPress={() => router.push('/board')} />
                 <DateField label="יוצאים" value={s.route.start} onChange={(start) => updateRoute((r) => ({ ...r, start }))} />
-                {stops.length > 1 ? <T kind="small" color="soft">{cost.hi ? `כל המעברים יחד: ${formatPrice([cost.lo, cost.hi])} לשניים${cost.unknown ? `, לא כולל ${cost.unknown} מעברים שהמחיר שלהם לא ידוע` : ''}.` : 'מחירי המעברים עוד לא ידועים.'}</T> : null}
+                {stops.length > 1 ? <T kind="small" color="soft">{cost.hi ? `כל המעברים יחד: ${formatPrice([cost.lo, cost.hi])} לשניים${cost.unknown ? cost.unknown === 1 ? ', לא כולל מעבר אחד שהמחיר שלו לא ידוע' : `, לא כולל ${cost.unknown} מעברים שהמחיר שלהם לא ידוע` : ''}.` : 'מחירי המעברים עוד לא ידועים.'}</T> : null}
                 <View style={{ flexDirection: 'row', gap: space.s }}><Button small soft style={{ flex: 1 }} title="להוסיף מקום" icon="plus" onPress={() => router.navigate('/discover')} />{stops.length > 2 ? <Button small soft style={{ flex: 1 }} title="לסדר לפי קרבה" onPress={sort} /> : null}</View>
                 <View style={{ flexDirection: 'row', gap: space.s }}><Button small soft style={{ flex: 1 }} title="יום אחרי יום" onPress={() => router.push('/calendar')} /><Button small soft style={{ flex: 1 }} title="הזמנות" onPress={() => router.push('/bookings')} /></View>
                 <Button small soft title="מה הלאה?" onPress={() => router.push('/next')} />

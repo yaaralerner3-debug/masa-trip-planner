@@ -55,7 +55,7 @@ export function answer(question: string, s: AppState, now: string): Answer {
   if (has('מה הלאה', 'לאן הלאה', 'תחנה הבאה')) return say('אומרים לי מה בא לכם וכמה זמן נשאר, ואני מציעה שלושה מקומות שונים.', { title: 'מה הלאה?', to: '/next' });
   if (has('סביבי', 'קרוב אליי', 'קרוב אלי', 'בסביבה')) return say('אטרקציות לפי מרחק, גם בלי אינטרנט.', { title: 'מה יש סביבי', to: '/around' });
   if (has('לוח שנה', 'יום אחרי יום', 'לפי ימים')) return say('כל יום עם מה שעושים בו, ההזמנות והחגים בדרך.', { title: 'יום אחרי יום', to: '/calendar' });
-  if (has('הזמנה', 'הזמנות', 'הזמנתי')) return say(s.bookings.length ? `רשומות ${s.bookings.length} הזמנות.` : 'עוד לא נרשמו הזמנות.', { title: 'להזמנות', to: '/bookings' });
+  if (has('הזמנה', 'הזמנות', 'הזמנתי')) return say(s.bookings.length ? s.bookings.length === 1 ? 'רשומה הזמנה אחת.' : `רשומות ${s.bookings.length} הזמנות.` : 'עוד לא נרשמו הזמנות.', { title: 'להזמנות', to: '/bookings' });
   if (has('איך אומרים', 'לתרגם', 'תרגום', 'תרגמ', 'שפה')) return say('יש משפטים בסיסיים עם השמעה, וקישור לתרגום חופשי.', { title: 'לדבר', to: '/talk' });
   if (has('גראב', 'grab', 'בולט', 'bolt', 'מונית')) return say('לכל מדינה יש אפליקציית נסיעות אחרת.', { title: 'נסיעות בעיר', to: '/rides' });
   if (has('esim', 'כרטיס סים', 'חבילת גלישה', 'חיסון')) return say('הכול במקום אחד, כדי לסדר עוד בבית.', { title: 'לפני הטיסה', to: '/before' });

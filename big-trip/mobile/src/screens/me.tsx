@@ -6,6 +6,7 @@ import { Screen } from '@/components/screen';
 import { Button, Card, Chip, Field, H2, LinkText, Note, Row, T, Wrap } from '@/components/ui';
 import credits from '@/data/credits.json';
 import { countries, country, place } from '@/engine/catalog';
+import { countPlaces } from '@/engine/dates';
 import { formatNumber, toShekels } from '@/engine/money';
 import { gearFor } from '@/engine/packing';
 import { countDone, STEPS } from '@/engine/quiz';
@@ -24,12 +25,12 @@ export function Me() {
   const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
   type Line = [string, string, Href];
   const parts: [string, Line[]][] = [['התכנון', [
-    ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['כן או לא?', 'להחליק בין מקומות ולבחור', '/swipe'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['מה הלאה?', 'התחנה הבאה, לפי מה שבא לי', '/next'], ['יום אחרי יום', 'לוח שנה, מה עושים וחגים', '/calendar'], ['הזמנות', s.bookings.length ? `${s.bookings.length} רשומות` : 'טיסות, לינה ונסיעות', '/bookings'],
+    ['היכרות', answered ? `${answered} מתוך ${STEPS.length} תשובות, ומה מתאים לי` : 'כמה שאלות, ואז רק מה שמתאים לי', '/quiz'], ['כן או לא?', 'להחליק בין מקומות ולבחור', '/swipe'], ['לבנות לי מסלול', 'כמה חלופות לפי הזמן והעונות', '/build'], ['מה הלאה?', 'התחנה הבאה, לפי מה שבא לי', '/next'], ['יום אחרי יום', 'לוח שנה, מה עושים וחגים', '/calendar'], ['הזמנות', s.bookings.length ? s.bookings.length === 1 ? 'הזמנה אחת רשומה' : `${s.bookings.length} הזמנות רשומות` : 'טיסות, לינה ונסיעות', '/bookings'],
     ]], ['בדרך', [['מה יש סביבי', 'אטרקציות לפי מרחק', '/around'], ['מזג אוויר', 'השבוע הקרוב בכל מקום במסלול', '/weather'], ['לדבר', 'משפטים בסיסיים, עם השמעה', '/talk'], ['נסיעות בעיר', 'איזו אפליקציה יש בכל מדינה', '/rides'], ['חירום', 'משטרה ואמבולנס לפי מדינה', '/emergency'], ['לפני הטיסה', 'גלישה, חיסונים ואפליקציות', '/before']]], ['שלי', [
     ['היומן שלי', me.diary.length ? `${me.diary.length} דפים` : 'מילים ותמונות מהדרך', '/diary'],
     ['ויזות וכניסה', allSteps(s.route, me).length ? `${allSteps(s.route, me).filter((x) => x.done).length} מתוך ${allSteps(s.route, me).length} סודרו` : 'מה צריך בכל מדינה, ומתי', '/entry'], ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
-    ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
+    ...(me.saved.length ? [['מה ששמרתי', countPlaces(me.saved.length), '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
     ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['סיור באפליקציה', 'מה יש כאן ואיפה', '/tour'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
   ]]];
   return (
@@ -72,7 +73,7 @@ export function Saved() {
   const me = useMe(), [land, setLand] = useState<string | null>(null), lands = [...new Set(me.saved.map((x) => x.country))], [more, setMore] = useState(40);
   const list = me.saved.filter((x) => !land || x.country === land);
   return (
-    <Screen paint="x-home" title="מה ששמרתי" text={`${me.saved.length} מקומות`} back>
+    <Screen paint="x-home" title="מה ששמרתי" text={countPlaces(me.saved.length)} back>
       <Wrap style={{ paddingHorizontal: space.l, paddingBottom: space.l }}><Chip title="הכול" on={!land} onPress={() => setLand(null)} />{lands.map((id) => <Chip key={id} title={country(id)?.name ?? id} on={land === id} onPress={() => { setLand(id); setMore(40); }} />)}</Wrap>
       {list.length ? <Card style={{ gap: 0 }}>{list.slice(0, more).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={[x.area, x.text].filter(Boolean).join('. ')} onPress={() => openUrl(x.type === 'video' && x.query ? x.query : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card> : <Note>עוד אין מקומות שמורים.</Note>}
       {list.length > more ? <View style={{ alignItems: 'center' }}><Chip title="עוד" onPress={() => setMore(more + 40)} /></View> : null}

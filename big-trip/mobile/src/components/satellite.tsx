@@ -68,7 +68,7 @@ export function Satellite({ list, line, focus, small }: { list: Pin[]; line: Pin
     else openPlace(items[0].place.id);
   };
   return (
-    <MapView style={{ flex: 1 }} styleJSON={STYLE} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: small ? space.s : BAR, left: space.l }} attributionPosition={{ bottom: small ? space.s : BAR, right: space.l }} scrollEnabled={small !== 'still'} zoomEnabled={small !== 'still'} rotateEnabled={!small} pitchEnabled={!small}
+    <MapView style={{ flex: 1 }} styleJSON={STYLE} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: small ? space.s : BAR, left: space.l }} attributionPosition={{ bottom: small ? space.s : BAR, left: space.l + 92 }} scrollEnabled={small !== 'still'} zoomEnabled={small !== 'still'} rotateEnabled={!small} pitchEnabled={!small}
       onMapIdle={(e) => setSeen({ zoom: e.properties.zoom, ne: e.properties.bounds.ne, sw: e.properties.bounds.sw })}>
       <Camera ref={camera} defaultSettings={around(shown)} />
       {line.length > 1 ? <ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(point) } }}><LineLayer id="route-line" style={{ lineColor: '#ffffff', lineWidth: 2, lineDasharray: [2, 1.5] }} /></ShapeSource> : null}
