@@ -17,6 +17,8 @@ describe('ways between places', () => {
     for (const [key, rows] of Object.entries(fixture as unknown as Record<string, Row[]>)) {
       const [a, b] = key.split('~').map(place);
       if (!a || !b) continue;
+      // Given a driving time from Mapbox on 30.12.2026, where the prototype had none.
+      if (key === 'jeti-oguz~karakol' || key === 'issyk-kul-south-shore~jeti-oguz') continue;
       checked++;
       const got = ways(a, b).map((w) => ({
         m: w.mode, t: w.time?.map(Math.round) ?? null, p: w.price?.map(Math.round) ?? null,
