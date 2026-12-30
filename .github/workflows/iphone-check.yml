@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, with the Mapbox map and the bookings checklist, on an Intel Mac, nothing is sent. The map key is read from the secret.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, again after the test data did not load, with the map, the guides and the new money and booking screens. Nothing is sent. The map key is read from the secret.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]

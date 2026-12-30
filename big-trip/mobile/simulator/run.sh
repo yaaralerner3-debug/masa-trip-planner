@@ -13,13 +13,14 @@ cold() { for k in $(seq 1 "$3"); do xcrun simctl terminate booted "$2" 2>/dev/nu
 cold settings-before com.apple.Preferences 2 180000
 xcrun simctl launch booted $APP; sleep 12; shot start; echo "start size $(stat -f %z "$OUT/start.png")"
 DIR=$(xcrun simctl get_app_container booted $APP data)
-DB=$(find "$DIR" -name ExpoSQLiteStorage -type f | head -1); echo "db: ${DB:+found}"
+# A slow machine can need a minute to open the app the first time, and the database appears only then.
+DB=; for k in $(seq 1 60); do DB=$(find "$DIR" -name ExpoSQLiteStorage -type f | head -1); [ -n "$DB" ] && sqlite3 "$DB" "select 1 from storage limit 1" >/dev/null 2>&1 && break; sleep 5; done; echo "db: ${DB:+found} after $k tries"
 xcrun simctl terminate booted $APP
 TODAY=$(date +%F) TOMORROW=$(date -v+1d +%F) node -e '
 const p={id:"p1",name:"דוגמה",documents:[],have:{},reminders:[],packed:{},extraPacking:[],saved:[],taste:{},address:"f",passports:["il"]};
 const s={v:1,started:true,current:"p1",people:[p],route:{stops:[["bangkok",3],["chiang-mai",4],["pai",3],["hanoi",3]].map(([id,days])=>({id,days})),start:process.env.TODAY,way:{}},favorites:[],expenses:[],budget:null,level:1,farRegions:false};
 process.stdout.write(`INSERT INTO storage(key,value) VALUES("state",${"\x27"+JSON.stringify(s)+"\x27"}) ON CONFLICT(key) DO UPDATE SET value=excluded.value;`.replace("\"state\"","\x27state\x27"))' > "$OUT/seed.sql"
-sqlite3 "$DB" < "$OUT/seed.sql" && echo seeded
+sqlite3 "$DB" < "$OUT/seed.sql" && echo seeded || { echo "the example trip did not load, so nothing below would mean anything"; shot no-database; exit 1; }
 cold app-before $APP 5 700000
 # One session for every flow: starting the driver is the slow part. Each flow opens the app again, so one failure does not spoil the rest.
 FLOWS=$OUT/flows; mkdir -p "$FLOWS"; ORDER=""
