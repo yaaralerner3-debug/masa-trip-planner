@@ -9,6 +9,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { openPlace } from '@/components/cards';
 import { shapesIn } from '@/components/land';
 import { placePin, type Pin } from '@/components/pin';
+import { FACE, PinFace } from '@/components/pin-face';
 import { hasSatellite, Satellite } from '@/components/satellite';
 import { TopIcons } from '@/components/top-icons';
 import { Chip, RoundButton, T, touch } from '@/components/ui';
@@ -22,7 +23,7 @@ const LAYERS = ['המסלול', 'אהובים', 'כל המקומות', 'אטרק
 const EMPTY: Partial<Record<(typeof LAYERS)[number], string>> = { המסלול: 'עוד אין מקומות במסלול.', אהובים: 'עוד לא סימנת מקומות בלב.', שמורים: 'עוד אין מקומות שמורים.' };
 const ALL = places.map(placePin);
 /** Only attractions whose exact position is known. */
-const SIGHTS: Pin[] = places.flatMap((p) => p.sights.filter((x) => x.at).map((x) => ({ id: `${p.id}/${x.id}`, name: x.name, at: x.at!, text: [p.name, x.text].filter(Boolean).join('. '), place: p })));
+const SIGHTS: Pin[] = places.flatMap((p) => p.sights.filter((x) => x.at).map((x) => ({ id: `${p.id}/${x.id}`, name: x.name, at: x.at!, photo: x.photo ?? p.photos[0], text: [p.name, x.text].filter(Boolean).join('. '), place: p })));
 /** The rating belongs to whoever gave it, so its source is written on the card. */
 const RATED: Pin[] = places.filter((p) => p.google).map((p) => ({ ...placePin(p), badge: p.google!.score.toFixed(1), text: `${p.google!.of}: ${p.google!.score} מתוך 5 בגוגל, ${p.google!.count.toLocaleString('en')} ביקורות` }));
 const STAYS: Pin[] = places.filter((p) => p.stays.length).map((p) => ({ ...placePin(p), text: `${p.stays.length} מקומות לינה${p.stays.some((x) => x.price) ? `, מ־${Math.min(...p.stays.flatMap((x) => x.price ?? []))} ₪ ללילה לשניים` : ''}. ${p.stays.slice(0, 2).map((x) => x.name).join(', ')}` }));
@@ -67,16 +68,15 @@ export function MapScreen({ at }: { at?: string }) {
                   <G>{shapes.map((o, i) => <Path key={i} d={o.d} fill={c.land} stroke={c.coast} strokeWidth={0.9 / v.k} strokeLinejoin="round" />)}</G>
                   {layer === 'המסלול' && line ? <Path d={line} fill="none" stroke={c.good} strokeWidth={2.4 / v.k} strokeDasharray={`${7 / v.k} ${5 / v.k}`} strokeLinejoin="round" /> : null}
                 </Svg>
-                {group(list, v.k, 34).map((g) => {
+                {group(list, v.k, 58).map((g) => {
                   const x = (g.x - v.x) * v.k, y = (g.y - v.y) * v.k, many = g.items.length > 1, first = g.items[0], on = open.some((p) => g.items.some((x) => x.id === p.id));
                   if (x < -30 || y < -30 || x > size.w + 30 || y > size.h + 30) return null;
                   return (
-                    <View key={first.id} style={{ position: 'absolute', left: x - 70, top: y - 20, width: 140, alignItems: 'center' }} pointerEvents="box-none">
-                      <Pressable hitSlop={4} accessibilityRole="button" accessibilityLabel={many ? `${g.items.length} מקומות ליד ${first.name}` : first.badge ? `${first.name}, ${first.badge} מתוך 5` : first.name} onPress={() => { touch(); setOpen(g.items); if (many) setView(zoomAt({ ...v, x: v.x + (x - size.w / 2) / v.k, y: v.y + (y - size.h / 2) / v.k }, 2.4, size.w / 2, size.h / 2)); }}
-                        style={[{ minWidth: many || first.badge ? 38 : 26, height: many || first.badge ? 38 : 26, borderRadius: 19, marginVertical: many || first.badge ? 1 : 7, borderWidth: 2.5, borderColor: '#fff', backgroundColor: on ? '#c9542f' : c.deep, alignItems: 'center', justifyContent: 'center' }, lift]}>
-                        {many ? <T kind="small" color="#fff" center style={{ lineHeight: 18 }}>{g.items.length}</T> : first.badge ? <T kind="small" color="#fff" center style={{ lineHeight: 18 }}>{first.badge}</T> : null}
+                    <View key={first.id} style={{ position: 'absolute', left: x - 70, top: y - (FACE + 6) / 2, width: 140, alignItems: 'center' }} pointerEvents="box-none">
+                      <Pressable hitSlop={4} accessibilityRole="button" accessibilityLabel={many ? `${g.items.length} מקומות ליד ${first.name}` : first.badge ? `${first.name}, ${first.badge} מתוך 5` : first.name} onPress={() => { touch(); setOpen(g.items); if (many) setView(zoomAt({ ...v, x: v.x + (x - size.w / 2) / v.k, y: v.y + (y - size.h / 2) / v.k }, 2.4, size.w / 2, size.h / 2)); }}>
+                        <PinFace items={g.items} on={on} />
                       </Pressable>
-                      {!many && v.k > 14 ? <View pointerEvents="none"><T kind="tiny" center lines={1} style={{ marginTop: many || first.badge ? 0 : -6, textShadowColor: c.land, textShadowRadius: 4 }}>{first.name}</T></View> : null}
+                      {!many && v.k > 14 ? <View pointerEvents="none"><T kind="tiny" center lines={1} style={{ textShadowColor: c.land, textShadowRadius: 4 }}>{first.name}</T></View> : null}
                     </View>
                   );
                 })}
