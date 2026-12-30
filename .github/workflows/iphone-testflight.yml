@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 30.12.2026 again, with the guides for thirteen countries, colours, the tour, country maps, and the money, booking, packing and emergency additions.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 30.12.2026, after every button was pressed: satellite map with photo pins, guides for all the countries, colours, the tour, and the money, booking, packing and emergency additions.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
