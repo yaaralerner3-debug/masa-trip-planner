@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Emergency } from './country';
 import { Screen } from '@/components/screen';
-import { Card, Chip, H2, LinkText, Note, Row, T, Wrap } from '@/components/ui';
+import { Button, Card, Chip, Field, H2, LinkText, Note, Row, T, Wrap } from '@/components/ui';
 import credits from '@/data/credits.json';
 import { countries, country, place } from '@/engine/catalog';
 import { formatNumber, toShekels } from '@/engine/money';
 import { gearFor } from '@/engine/packing';
 import { countDone, STEPS } from '@/engine/quiz';
-import { recovered, update, useMe, useStore } from '@/state/store';
+import { recovered, update, updateMe, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
 import { openUrl } from '@/utils/open';
 import { useSync } from '@/state/sync';
 import { ACCENTS, palettes, space, useColors } from '@/theme';
-import { LOOK_MODES, type Look } from '@/state/model';
+import { CARD, LOOK_MODES, type Look } from '@/state/model';
 import { allSteps } from '@/engine/entry';
 
 export function Me() {
@@ -50,9 +50,22 @@ export function Me() {
   );
 }
 
+/** Shown first in an emergency, and works with no reception. */
+function MyCard() {
+  const me = useMe(), [edit, setEdit] = useState(false), filled = CARD.filter(([k]) => me.card?.[k]);
+  return (
+    <Card>
+      <T kind="h2">הכרטיס שלי</T>
+      {edit ? CARD.map(([k, name]) => <Field key={k} label={name} value={me.card?.[k] ?? ''} onChangeText={(v) => updateMe((p) => ({ ...p, card: { ...p.card, [k]: v } }))} maxLength={200} />)
+        : filled.length ? filled.map(([k, name]) => <View key={k}><T kind="tiny" color="soft">{name}</T><T>{me.card![k]}</T></View>) : <T color="soft">סוג דם, אלרגיות, ביטוח ואת מי להודיע. נשמר רק בטלפון הזה.</T>}
+      <Button small soft title={edit ? 'לשמור' : filled.length ? 'לערוך' : 'למלא'} onPress={() => setEdit(!edit)} />
+    </Card>
+  );
+}
+
 export function EmergencyScreen() {
   const s = useStore(), mine = [...new Set(s.route.stops.map((x) => place(x.id)!.country))], ids = mine.length ? mine : countries.filter((c) => c.sos).map((c) => c.id);
-  return <Screen paint="x-village" title="חירום" text="לחיצה על מספר מחייגת" back>{ids.map((id) => <Emergency key={id} id={id} />)}<Note>המספרים נאספו ממקורות פתוחים. כשמגיעים למדינה כדאי לוודא אותם במלון.</Note></Screen>;
+  return <Screen paint="x-village" title="חירום" text="לחיצה על מספר מחייגת" back><MyCard />{ids.map((id) => <Emergency key={id} id={id} />)}<Note>המספרים נאספו ממקורות פתוחים. כשמגיעים למדינה כדאי לוודא אותם במלון.</Note></Screen>;
 }
 
 export function Saved() {

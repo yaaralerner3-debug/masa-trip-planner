@@ -7,6 +7,7 @@ import { Scene, useStatusCover } from '@/components/screen';
 import { Button, Card, Chip, Photo, RoundButton, Shade, T } from '@/components/ui';
 import { country, place } from '@/engine/catalog';
 import { countDays, countPlaces, MONTHS, span } from '@/engine/dates';
+import { routeAdvice } from '@/engine/advice';
 import { arrange, byCountry, monthsFor, moveStop, removeStop, schedule, setDays, toggleLock, totalDays, type Route as Trip, type Scheduled } from '@/engine/route';
 import { formatPrice, legKey, pick, ways } from '@/engine/ways';
 import { landWarnings } from '@/engine/planner';
@@ -75,7 +76,7 @@ export function RouteScreen() {
     setUndo(s.route);
     updateRoute(arrange);
   };
-  const warnings = [...landWarnings(Object.fromEntries(ids.map((id) => [id, groups.filter((g) => g.country === id).reduce((n, g) => n + g.days, 0)]))).filter((w) => !s.route.warnings?.length || !w.includes('דרכון')), ...(s.route.warnings ?? [])];
+  const warnings = [...landWarnings(Object.fromEntries(ids.map((id) => [id, groups.filter((g) => g.country === id).reduce((n, g) => n + g.days, 0)]))).filter((w) => !s.route.warnings?.length || !w.includes('דרכון')), ...(s.route.warnings ?? []), ...routeAdvice(s.route)];
   const back = async () => { if (await ask('להחזיר את המסלול הקודם?', `יש בו ${countPlaces(s.previous!.stops.length)}. מה שרואים עכשיו יוחלף, ואפשר לחזור גם אליו.`, 'להחזיר')) { setUndo(null); update((x) => (x.previous ? { ...x, route: x.previous, previous: x.route.stops.length ? x.route : null } : x)); } };
   return (
     <View style={{ flex: 1 }}><FlatList onScroll={bar.onScroll} scrollEventThrottle={32} ref={list} data={shown} keyExtractor={(x) => x.id} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never" initialNumToRender={4} windowSize={7}

@@ -1,4 +1,5 @@
-import { BOOKINGS, emptyState, filesOf, newPerson, type AppState, type Choices, type DocumentEntry, type Mark, type Person } from '../state/model';
+import { CATEGORIES } from './spending';
+import { BOOKINGS, CARD, emptyState, filesOf, newPerson, type AppState, type Choices, type DocumentEntry, type Mark, type Person } from '../state/model';
 import { country, place } from './catalog';
 import { isDate } from './dates';
 import { RATES } from './money';
@@ -62,6 +63,8 @@ function readPerson(p: Obj, files: Files): Person | null {
       id: safeId(r.id), name: text(r.name, 80), date: r.date as string, repeat: oneOf(r.repeat, REPEATS.map((x) => x[0]), ''), lead: oneOf(r.lead, [0, 1, 3, 7], 0), flowers: r.flowers === true, ...(r.israel === true ? { israel: true } : {}), ...(isDate(r.done) ? { done: r.done } : {}),
     })),
     extraPacking: list(p.extraPacking).filter((x) => safeId(x.id) && text(x.name)).map((x) => ({ id: safeId(x.id), name: text(x.name, 80) })),
+    ...(obj(p.gear) ? { gear: Object.fromEntries(Object.entries(obj(p.gear)!).filter(([k, v]) => safeId(k) && obj(v)).slice(0, 400).map(([k, v]) => { const o = obj(v)!; return [k, { ...(whole(o.g, 100000) && o.g ? { g: o.g } : {}), ...(whole(o.n, 100) && o.n ? { n: o.n } : {}), ...(o.buy === true ? { buy: true as const } : {}) }]; })) } : {}),
+    ...(obj(p.card) ? { card: Object.fromEntries(CARD.map(([k]) => [k, text(obj(p.card)![k], 200)]).filter(([, v]) => v)) } : {}),
     saved: list(p.saved).filter((s) => text(s.name)).map((s) => ({
       id: text(s.id, 40), name: text(s.name), type: text(s.type, 20), country: text(s.country, 40), ...(typeof s.place === 'string' && place(s.place) ? { place: s.place } : {}),
       ...(s.area ? { area: text(s.area) } : {}), ...(s.text ? { text: text(s.text, 1500) } : {}), ...(s.query ? { query: text(s.query, 300) } : {}),
@@ -109,13 +112,13 @@ export function clean(s: Obj, files: Files): ReadResult {
     route: readRoute(obj(s.route) || {}), previous: obj(s.previous) ? readRoute(s.previous as Obj) : null,
     favorites: Array.isArray(s.favorites) ? s.favorites.filter((x): x is string => typeof x === 'string' && !!(place(x) || country(x))) : [],
     expenses: list(s.expenses).filter((e) => safeId(e.id) && typeof e.amount === 'number' && e.amount > 0 && RATES[e.currency as string] && isDate(e.date))
-      .map((e) => ({ id: safeId(e.id), what: text(e.what, 80), amount: e.amount as number, currency: e.currency as string, date: e.date as string, by: text(e.by, 40) })),
+      .map((e) => ({ id: safeId(e.id), what: text(e.what, 80), amount: e.amount as number, currency: e.currency as string, date: e.date as string, by: text(e.by, 40), ...(CATEGORIES.some((c) => c[0] === e.cat) ? { cat: e.cat as string } : {}), ...(e.split === true ? { split: true as const } : {}) })),
     budget: typeof s.budget === 'number' && s.budget > 0 ? s.budget : null, level: oneOf(s.level, [0, 1, 2] as const, 1), farRegions: s.farRegions === true,
     ...(obj(s.look) ? { look: { color: oneOf(obj(s.look)!.color, ['green', 'sea', 'pink', 'purple', 'sunset'] as const, 'green'), mode: oneOf(obj(s.look)!.mode, ['auto', 'light', 'dark'] as const, 'auto') } } : {}),
     picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x) || place(k)?.more?.some((q) => `more:${q.en}` === x))] as const).filter(([, v]) => v.length)),
     names: Object.fromEntries(Object.entries(obj(s.names) || {}).filter(([k, v]) => safeId(k) && text(v, 40)).slice(0, 12).map(([k, v]) => [k, text(v, 40)])),
     choices: Object.fromEntries(Object.entries(obj(s.choices) || {}).filter(([k, v]) => safeId(k) && obj(v)).slice(0, 12).map(([k, v]) => [k, readChoices(obj(v)!)])),
-    bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200), ...(text(b.for, 80) ? { for: text(b.for, 80) } : {}) })),
+    bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200), ...(text(b.for, 80) ? { for: text(b.for, 80) } : {}), ...(isDate(b.until) ? { until: b.until } : {}), ...(isDate(b.cancelBy) ? { cancelBy: b.cancelBy } : {}) })),
   };
   const before = raw.reduce((n, p) => n + list(p.documents).length + list(p.diary).reduce((m, d) => m + list(d.photos).length, 0), 0);
   return { ok: true, state, files, missing: before - people.reduce((n, p) => n + filesOf(p).length, 0) };

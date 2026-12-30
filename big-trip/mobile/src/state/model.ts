@@ -13,9 +13,15 @@ export type Mark = 0 | 1 | 2 | 3 | 4;
 export type SavedSpot = { id: string; name: string; type: string; country: string; place?: string; area?: string; text?: string; query?: string };
 /** Answers about places and hearts on attractions. The other phone sees them too. */
 export type Choices = { marks: Record<string, Mark>; likes: Record<string, true> };
+export const CARD = [['blood', 'סוג דם'], ['allergy', 'אלרגיות'], ['meds', 'תרופות קבועות'], ['insurance', 'ביטוח: חברה, פוליסה וטלפון'], ['contact', 'את מי להודיע, וטלפון']] as const;
+export type CardField = (typeof CARD)[number][0];
 export type Person = {
   id: string; name: string; documents: DocumentEntry[]; have: Record<string, true>; reminders: Reminder[]; packed: Record<string, true>;
-  extraPacking: { id: string; name: string }[]; saved: SavedSpot[]; taste: Taste; address: 'f' | 'm'; passports: string[];
+  extraPacking: { id: string; name: string }[];
+  /** Weight of one in grams, how many, and whether it still has to be bought, by item. */
+  gear?: Record<string, { g?: number; n?: number; buy?: true }>;
+  /** What someone helping needs to know. Never leaves the phone except in a backup. */
+  card?: Partial<Record<CardField, string>>; saved: SavedSpot[]; taste: Taste; address: 'f' | 'm'; passports: string[];
   quiz: Answers; marks: Record<string, Mark>; fits: Record<string, number[]>; diary: DiaryEntry[];
   /** Hearts on attractions, by "place/attraction". */
   likes: Record<string, true>;
@@ -26,8 +32,8 @@ export type Person = {
   entry: Record<string, true>;
 };
 export const BOOKINGS = [['fly', 'טיסה'], ['stay', 'לינה'], ['land', 'רכבת או אוטובוס'], ['ferry', 'מעבורת'], ['fun', 'אטרקציה'], ['other', 'אחר']] as const;
-export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string; /** What on the trip this closes, as the checklist names it. */ for?: string };
-export type Expense = { id: string; what: string; amount: number; currency: string; date: string; by: string };
+export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string; /** What on the trip this closes, as the checklist names it. */ for?: string; /** Last night of a stay is the night before this. */ until?: string; /** Last day to cancel without losing the money. */ cancelBy?: string };
+export type Expense = { id: string; what: string; amount: number; currency: string; date: string; by: string; cat?: string; /** Paid for both, half each. */ split?: true };
 /** How the app looks on this phone. Never shared with the other one. */
 export const LOOK_MODES = [['auto', 'לפי הטלפון'], ['light', 'בהיר'], ['dark', 'כהה']] as const;
 export type Look = { color: 'green' | 'sea' | 'pink' | 'purple' | 'sunset'; mode: (typeof LOOK_MODES)[number][0] };

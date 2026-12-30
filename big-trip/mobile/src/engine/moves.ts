@@ -40,3 +40,11 @@ export function planMoves(all: Move[], people: Person[], now: Date): Planned[] {
     return { reminder: m.key, title: 'מחר זזים. בדיקת ציוד', body: `${shortDate(m.date)}: ${m.text}`, at: new Date(y, k - 1, d, 19).getTime() };
   }).filter((x) => x.at > now.getTime()).sort((a, b) => a.at - b.at).slice(0, 10);
 }
+
+/** A reminder the evening before the last day to cancel a booking. */
+export function planCancels(bookings: Booking[], now: Date): Planned[] {
+  return bookings.filter((b) => b.cancelBy).map((b) => {
+    const [y, m, d] = addDays(b.cancelBy!, -1).split('-').map(Number);
+    return { reminder: `cancel~${b.id}`, title: 'מחר היום האחרון לביטול', body: `${b.name}, עד ${shortDate(b.cancelBy!)}`, at: new Date(y, m - 1, d, 18).getTime() };
+  }).filter((x) => x.at > now.getTime()).sort((a, b) => a.at - b.at).slice(0, 10);
+}

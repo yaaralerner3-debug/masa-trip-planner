@@ -7,7 +7,8 @@ import { Screen } from '@/components/screen';
 import { Button, Card, Chip, Field, H2, LinkText, Note, Photo, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, place } from '@/engine/catalog';
 import { checklist, type Slot } from '@/engine/checklist';
-import { fullDate, span, today } from '@/engine/dates';
+import { conflicts } from '@/engine/advice';
+import { addDays, fullDate, shortDate, span, today } from '@/engine/dates';
 import { stayDates, staySearch } from '@/engine/stays';
 import { BOOKINGS, type Booking } from '@/state/model';
 import { newId, update, useStore } from '@/state/store';
@@ -21,7 +22,7 @@ const flights = (from: string, to: string, date: string | null) => `https://www.
 
 export function Bookings() {
   const s = useStore(), c = useColors(), [draft, setDraft] = useState<Draft | null>(null);
-  const list = checklist(s.route, s.bookings), percent = list.total ? Math.round((list.done / list.total) * 100) : 0, nameOf = (k: string) => BOOKINGS.find((b) => b[0] === k)![1];
+  const list = checklist(s.route, s.bookings), percent = list.total ? Math.round((list.done / list.total) * 100) : 0, nameOf = (k: string) => BOOKINGS.find((b) => b[0] === k)![1], clash = conflicts(s.bookings);
   const lands = list.stops.map((x) => country(place(x.id)!.country)!.en), stops = s.route.stops;
 
   const edit = (b: Booking, at: string) => setDraft({ ...b, at });
@@ -41,14 +42,16 @@ export function Bookings() {
       <Wrap>{BOOKINGS.map(([k, n]) => <Chip key={k} title={n} on={draft.kind === k} onPress={() => setDraft({ ...draft, kind: k })} />)}</Wrap>
       <Field label="מה הזמנתם?" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} placeholder={HINT[draft.kind]} maxLength={80} />
       {draft.date ? <DateField label="תאריך" value={draft.date} onChange={(date) => setDraft({ ...draft, date })} /> : <Button small soft title="להוסיף תאריך" onPress={() => setDraft({ ...draft, date: s.route.start ?? today() })} />}
-      <Field label="שעה, מחיר או מספר הזמנה" value={draft.note} onChangeText={(note) => setDraft({ ...draft, note })} maxLength={200} />
+      {draft.kind === 'stay' && draft.date ? (draft.until ? <DateField label="עד (יום היציאה)" value={draft.until} onChange={(until) => setDraft({ ...draft, until })} /> : <Button small soft title="להוסיף תאריך יציאה" onPress={() => setDraft({ ...draft, until: addDays(draft.date!, 1) })} />) : null}
+      {draft.cancelBy ? <><DateField label="ביטול בחינם עד" value={draft.cancelBy} onChange={(cancelBy) => setDraft({ ...draft, cancelBy })} /><Button small soft title="בלי תאריך ביטול" onPress={() => setDraft({ ...draft, cancelBy: undefined })} /></> : <Button small soft title="להוסיף תאריך ביטול, עם תזכורת" onPress={() => setDraft({ ...draft, cancelBy: draft.date ?? today() })} />}
+      <Field label="שעה, מחיר, תנאי ביטול או מספר הזמנה" value={draft.note} onChangeText={(note) => setDraft({ ...draft, note })} maxLength={200} />
       <Button title={draft.id ? 'לשמור שינוי' : 'לשמור'} disabled={!draft.name.trim()} onPress={() => save(draft)} />
       {draft.id ? <Button soft warn small title="למחוק" onPress={() => remove(draft)} /> : null}
       <Button soft small title="ביטול" onPress={() => setDraft(null)} />
     </View>
   ) : null;
 
-  const booked = (b: Booking, at: string, first?: boolean) => <Row key={b.id} first={first} title={b.name} text={[nameOf(b.kind), b.date ? fullDate(b.date) : '', b.note].filter(Boolean).join(' · ')} onPress={() => edit(b, at)} />;
+  const booked = (b: Booking, at: string, first?: boolean) => <Row key={b.id} first={first} title={b.name} text={[nameOf(b.kind), b.date ? fullDate(b.date) : '', b.cancelBy ? `ביטול עד ${shortDate(b.cancelBy)}` : '', b.note].filter(Boolean).join(' · ')} onPress={() => edit(b, at)} />;
 
   /** One thing to book: what is there, or that it is missing, with where to look. */
   const line = (x: Slot, first: boolean, search?: { title: string; go: () => void }) => (
@@ -81,6 +84,8 @@ export function Bookings() {
           <T kind="small" color="soft">{list.done} מתוך {list.total} סגורים. פעילויות לא נספרות.</T>
         </Card>
       ) : <Card><T>אין עדיין מסלול, אז אין מה לסמן כחסר לכל מקום.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /></Card>}
+
+      {clash.length ? <Card style={{ backgroundColor: c.tint }}><T kind="h3">משהו מתנגש</T>{clash.map((x) => <T key={x} kind="small">{x}</T>)}</Card> : null}
 
       <H2>לפני שיוצאים</H2>
       <Card style={{ gap: 0 }}>{list.before.map((x, i) => line(x, !i, x.kind === 'fly' ? flight(x) : undefined))}</Card>
