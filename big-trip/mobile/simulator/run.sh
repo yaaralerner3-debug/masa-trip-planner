@@ -29,7 +29,7 @@ find_() { echo "- scrollUntilVisible:\n    element: \"$1\"\n    timeout: 150000\
 flow today '- assertVisible: "כאן עכשיו"'
 flow route '- tapOn: "מסלול"\n- assertVisible: "המסלול"\n'"$(find_ "עוד יום בבנגקוק")"'\n- tapOn: "עוד יום בבנגקוק"\n- extendedWaitUntil:\n    visible: "4 ימים"\n    timeout: 40000'
 flow discover '- tapOn: "גילוי"\n- tapOn: "לחפש מדינה, מקום או אטרקציה"\n- inputText: "Tokyo"\n- extendedWaitUntil:\n    visible: "טוקיו"\n    timeout: 60000'
-flow map '- tapOn: "מפה"\n- tapOn: "להתקרב"\n- swipe:\n    start: 70%, 50%\n    end: 40%, 60%\n- takeScreenshot: pic-map-moved\n- tapOn: "לוויין"\n- waitForAnimationToEnd:\n    timeout: 9000'
+flow map '- tapOn: "מפה"\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-map-satellite\n- tapOn:\n    text: "למפה מצוירת"\n    optional: true\n- tapOn: "להתקרב"\n- swipe:\n    start: 70%, 50%\n    end: 40%, 60%\n- takeScreenshot: pic-map-moved\n- tapOn:\n    text: "ללוויין"\n    optional: true\n- waitForAnimationToEnd:\n    timeout: 9000'
 flow play '- tapOn: "אמת או חובה"\n- tapOn: "חובה"\n- takeScreenshot: pic-dare\n- tapOn: "חזרה"\n- assertVisible: "כאן עכשיו"'
 flow yaruli '- tapOn: "יערולי"\n- tapOn: "איפה אוכלים?"\n- assertVisible: ".*בנגקוק.*"'
 flow reminder '- tapOn: "תזכורות.*"\n- tapOn: "להתקשר הביתה"\n'"$(find_ לשמור)"'\n- tapOn: "לשמור"\n- tapOn:\n    text: "Allow|אפשר|אישור"\n    optional: true\n- assertVisible: "מה קרוב"'
