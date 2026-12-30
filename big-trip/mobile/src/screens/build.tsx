@@ -22,7 +22,8 @@ let made: { key: string; plans: Plan[] } = { key: '', plans: [] };
 let wish: { days: number; must: string[]; more: boolean; open: boolean } | null = null;
 
 const shekels = (usd: number) => `כ־${formatNumber(Math.round(convert(usd, 'USD', 'ILS') / 100) * 100)} ₪`;
-const facts = (x: Plan) => [countDays(x.days), countPlaces(x.stops.length), `${shekels(x.usd)} לאדם`, ...(x.good === null ? [] : [`${Math.round(x.good * 100)}% בעונה הכי טובה`])].join(' · ');
+const onRoad = (x: Plan) => (x.stops.length < 2 || x.road.unknown >= x.stops.length - 1 ? [] : [`${x.road.unknown ? 'לפחות ' : ''}כ־${Math.max(1, Math.round(x.road.hours))} שעות בדרכים`]);
+const facts = (x: Plan) => [countDays(x.days), countPlaces(x.stops.length), ...onRoad(x), `${shekels(x.usd)} לאדם`, ...(x.good === null ? [] : [`${Math.round(x.good * 100)}% בעונה הכי טובה`])].join(' · ');
 
 export function Build() {
   const c = useColors(), s = useStore(), me = useMe(), width = Math.min(useWindowDimensions().width, 700) - space.l * 2, now = today();
