@@ -17,7 +17,7 @@ export type Way = {
 /** 0 cheap, 1 middle, 2 comfortable. leg: longest ride, 0 = 4h, 1 = 8h, 2 = 12h, 3 = any. */
 export type Taste = { money?: 0 | 1 | 2; leg?: 0 | 1 | 2 | 3; smallPlanes?: boolean };
 
-type Row = { mode: Mode; min: number; max: number; lo: number; hi: number; cur: string; url: string; note?: string; wholeCar?: boolean };
+type Row = { mode: Mode; min: number; max: number; lo: number; hi: number; cur: string; url: string; note?: string; wholeCar?: boolean; checked?: string };
 type Flight = { usd: number; min: number; airline: string; stops: number; date: string };
 const LEGS = data.legs as unknown as Record<string, Row[]>;
 const FLIGHTS = data.flights as unknown as Record<string, Flight>;
@@ -65,7 +65,7 @@ export function ways(a: Place, b: Place, taste: Taste = {}): Way[] {
     const night = r.mode === 'night' || r.mode === 'ntrain';
     const known = r.min > 0;
     out.push({
-      mode: r.mode, night, ride: r.max, sleeps: night && (r.min + r.max) / 2 >= 420, url: r.url, note: r.note, checked: CHECKED,
+      mode: r.mode, night, ride: r.max, sleeps: night && (r.min + r.max) / 2 >= 420, url: r.url, note: r.note || undefined, checked: r.checked ?? CHECKED,
       steps: known ? [{ name: 'להגיע ולחכות', min: before, ours: true }, { name: MODE_NAMES[r.mode], min: (r.min + r.max) / 2, main: true }, { name: 'למלון', min: after, ours: true }] : null,
       time: known ? [r.min + before + after, r.max + before + after] : null,
       price: r.hi ? forTwo(r.lo * 2, r.hi * 2, r.cur) : null,

@@ -1,3 +1,4 @@
+import { place } from './catalog';
 /** Routes written by hand, the way a guide would lay them out. The choice and the order are our judgement; facts about places come from the places data. */
 export type Energy = 'high' | 'mid' | 'low';
 export type Itinerary = {
@@ -64,3 +65,36 @@ export const ITINERARIES: Itinerary[] = [
     ],
   },
 ];
+
+/* Shorter entries: what the places themselves are like comes from the places data, so only the order and its reasons are written here. */
+const add = (id: string, country: string, title: string, who: string, why: string[], but: string[], stops: [string, number][]) =>
+  ITINERARIES.push({ id, country, title, who, why, but, stops: stops.map(([s, days]) => ({ id: s, days, why: '' })) });
+
+add('th-best', 'thailand', 'ההמלצה שלי: צפון ואז אי לצלילה, שבועיים', 'לזוג שרוצה גם תרבות והרים וגם ים.', ['מתחילים בעיר ועולים צפונה בנסיעות קצרות', 'מסיימים באי, לנוח ולצלול', 'ארבע תחנות, בלי לרוץ'], ['המעבר מפאי לקו טאו ארוך: ואן, טיסה וסירה. להקדיש לו יום', 'במרץ ואפריל יש עשן כבד בצפון'], [['bangkok', 3], ['chiang-mai', 4], ['pai', 3], ['koh-tao', 4]]);
+add('th-islands', 'thailand', 'הדרום: ג׳ונגל ואיים, שבועיים', 'למי שבא בשביל ים וטבע.', ['אחרי בנגקוק כל המעברים קצרים', 'לילה על האגם בקאו סוק לפני החופים'], ['בלי הצפון', 'צד אנדמן גשום ממאי עד אוקטובר'], [['bangkok', 2], ['khao-sok', 4], ['railay', 4], ['koh-lanta', 4]]);
+add('th-north', 'thailand', 'הצפון לאט, שבועיים', 'למי שאוהב הרים, אוכל וקצב רגוע.', ['נסיעות קצרות, חוץ מאחת', 'יש זמן להישאר בפאי'], ['בלי ים', 'לא בעונת השריפות'], [['bangkok', 3], ['chiang-mai', 4], ['chiang-rai', 2], ['pai', 5]]);
+add('la-best', 'laos', 'ההמלצה שלי: נהר, הרים ועיירה, שבועיים', 'לזוג שרוצה לאט וירוק.', ['נונג קיאו ליד לואנג פרבאנג, שלוש שעות', 'הרכבת המהירה מקצרת את הדרך לוויינטיאן'], ['הדרך מנונג קיאו לוואנג ויאנג ארוכה. אפשר לחזור דרך לואנג פרבאנג ולקחת רכבת', 'בלי הדרום'], [['luang-prabang', 5], ['nong-khiaw', 4], ['vang-vieng', 4], ['vientiane', 1]]);
+add('kh-best', 'cambodia', 'ההמלצה שלי: מקדשים, בירה וים, שבועיים', 'לטיול ראשון בקמבודיה.', ['המקדשים בהתחלה, כשיש כוח', 'היסטוריה בפנום פן, ואז נהר וים', 'כל המעברים ביום אחד או פחות'], ['בלי ההרים של המזרח', 'באיים גשום מיוני עד אוקטובר'], [['siem-reap', 4], ['phnom-penh', 4], ['kampot', 3], ['koh-rong-samloem', 3]]);
+add('jp-best', 'japan', 'ההמלצה שלי: טוקיו עד הירושימה, שבועיים', 'לטיול ראשון ביפן.', ['קו אחד ישר ברכבות, בלי לחזור', 'הרבה ימים בטוקיו ובקיוטו, שם יש הכי הרבה'], ['יקר יותר משאר אסיה', 'בלי הטבע של הוקאידו והאיים'], [['tokyo', 5], ['kyoto', 4], ['nara', 1], ['osaka', 2], ['hiroshima', 2]]);
+add('ph-best', 'philippines', 'ההמלצה שלי: פלוואן ואז ויסאיאס, שבועיים', 'למי שבא בשביל ים.', ['אל נידו וקורון מחוברים בסירה', 'בוהול לסיום עם יבשה: גבעות וטרסיירים'], ['טיסות פנים ומעבורות תלויות במזג האוויר', 'להשאיר יום ספייר לפני הטיסה הביתה'], [['el-nido', 5], ['coron', 4], ['bohol', 5]]);
+add('id-best', 'indonesia', 'ההמלצה שלי: באלי וגילי, שבועיים', 'לזוג שרוצה גלים, תרבות ואי בלי מכוניות.', ['שלושה בסיסים בלבד', 'גילי בסוף, לנוח'], ['בלי ג׳אווה, הר ברומו וקומודו. לזה צריך עוד שבוע', 'באלי עמוסה ביולי ואוגוסט'], [['uluwatu', 4], ['ubud', 5], ['gili-islands', 5]]);
+add('np-best', 'nepal', 'ההמלצה שלי: עמק, ספארי וטרק קצר, שבועיים', 'למי שרוצה הימלאיה בלי שבועיים של הליכה.', ['פון היל הוא טרק של כמה ימים בלי גובה קיצוני', 'צ׳יטוואן באמצע לפני ההליכה'], ['בלי אוורסט ואנאפורנה, שדורשים יותר זמן', 'במונסון, מיוני עד ספטמבר, לא ללכת'], [['kathmandu', 2], ['chitwan', 4], ['pokhara', 4], ['poon-hill-trek', 4]]);
+add('lk-best', 'sri-lanka', 'ההמלצה שלי: תרבות, תה וים, שבועיים', 'לטיול ראשון בסרי לנקה.', ['לולאה טובה: פנים הארץ ואז חוף', 'הרכבת מקנדי לאלה היא חלק מהטיול'], ['החוף הדרומי טוב בחורף, והמזרחי בקיץ'], [['negombo-colombo', 1], ['sigiriya', 3], ['kandy', 2], ['ella', 3], ['mirissa', 5]]);
+add('kr-best', 'south-korea', 'ההמלצה שלי: סיאול עד ג׳ג׳ו, שבועיים', 'לערים, היסטוריה וטבע.', ['רכבות קצרות ונוחות', 'ג׳ג׳ו בסוף, לנוח'], ['בחורף קר מאוד', 'לג׳ג׳ו טסים'], [['seoul', 5], ['gyeongju', 2], ['busan', 3], ['jeju', 4]]);
+add('tw-best', 'taiwan', 'ההמלצה שלי: טאיפיי, אגם ודרום', 'לאוכל, הרים ועיר ישנה.', ['אגם סאן מון ואלישאן קרובים', 'טאינאן לסיום, לאכול'], ['בלי חוף המזרח', 'בקיץ יש טייפונים'], [['taipei', 5], ['sun-moon-lake', 3], ['alishan', 2], ['tainan', 4]]);
+add('my-best', 'malaysia', 'ההמלצה שלי: עיר, הרי תה ופנאנג, שבועיים', 'לאוכל ולטבע, בלי לטוס.', ['אוטובוסים קצרים בין שלוש תחנות', 'איים בסוף'], ['איי המזרח סגורים בחלקם בחורף, בעונת המונסון'], [['kuala-lumpur', 3], ['cameron-highlands', 3], ['penang', 4], ['perhentian-islands', 4]]);
+add('cn-best', 'china', 'ההמלצה שלי: בייג׳ינג, שיאן וצ׳נגדו', 'לטיול ראשון בסין.', ['רכבות מהירות ביניהן', 'היסטוריה, חומה, אוכל ופנדות'], ['צריך להתכונן: תשלום בטלפון ואינטרנט חסום', 'בלי יונאן וז׳אנגג׳יאג׳יה'], [['beijing', 5], ['great-wall-mutianyu', 1], ['xian', 4], ['chengdu', 4]]);
+
+/** One line for each day: written by hand where we have it, else the place's own attractions, the unmissable first. */
+export function dayPlan(id: string, days: number): [Energy | null, string][] {
+  const own = DAYS[id];
+  if (own) return own.slice(0, days);
+  const out: [null, string][] = [];
+  let names: string[] = [], used = 0;
+  for (const s of [...(place(id)?.sights ?? [])].sort((a, b) => Number(b.must) - Number(a.must))) {
+    if (names.length && used + s.days > 1) { out.push([null, names.join(', ')]); names = []; used = 0; }
+    names.push(s.name); used += s.days;
+  }
+  if (names.length) out.push([null, names.join(', ')]);
+  return Array.from({ length: days }, (_, i) => out[i] ?? [null, 'יום פתוח: לנוח או להוסיף מהרשימה']);
+}

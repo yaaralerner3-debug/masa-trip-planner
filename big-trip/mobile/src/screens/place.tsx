@@ -1,3 +1,4 @@
+import { KindOf } from '@/components/kinds';
 import { schedule } from '@/engine/route';
 import { Seasons } from '@/components/seasons';
 import { router } from 'expo-router';
@@ -49,6 +50,7 @@ function SightCard({ p, x }: { p: Place; x: Sight }) {
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
       {x.photo ? <Photo name={x.photo} style={{ height: 180 }} label={x.name} /> : null}
       <View style={{ padding: space.l, gap: space.s }}>
+        <KindOf tags={x.tags} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h3" style={{ flex: 1 }}>{x.name}</T><RoundButton icon="heart" on={loved} label={`${loved ? 'להוריד לב' : 'לב'}: ${x.name}`} onPress={() => toggleLike(likeKey(p, x))} /></View>
         <T kind="small" color="good">{[one.sight.id === x.id ? one.only ? 'יש רק כאן' : 'הכי מיוחד כאן' : '', x.must ? 'לא לפספס' : '', x.days ? (x.days < 1 ? 'חצי יום' : countDays(x.days)) : '', x.level ? LEVELS[x.level] : ''].filter(Boolean).join(' · ')}</T>
         {x.text ? <T>{x.text}</T> : null}
