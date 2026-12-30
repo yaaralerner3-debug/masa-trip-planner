@@ -7,8 +7,22 @@ on:
 permissions:
   contents: read
 jobs:
+  # What Mapbox answers to our key, as numbers only. The key itself is never printed.
+  map-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: { T: '${{ secrets.MAPBOX_TOKEN }}' }
+        run: |
+          ask() { curl -s -o body -w "$1: %{http_code} %{size_download} bytes %{content_type}\n" "https://api.mapbox.com/$2?access_token=$T"; grep -ao '"message":"[^"]*"' body | head -1; true; }
+          ask style "styles/v1/mapbox/satellite-streets-v12"
+          ask satellite-picture "v4/mapbox.satellite/1/1/0.jpg90"
+          ask satellite-sharp "v4/mapbox.satellite/1/1/0@2x.jpg90"
+          ask names "v4/mapbox.mapbox-streets-v8/1/1/0.vector.pbf"
+          ask raster-names "v4/mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2,mapbox.mapbox-bathymetry-v2/1/1/0.vector.pbf"
+          ask letters "fonts/v1/mapbox/DIN%20Pro%20Medium,Arial%20Unicode%20MS%20Regular/0-255.pbf"
   simulator:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 150
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
@@ -26,7 +40,7 @@ jobs:
         env: { EXPO_PUBLIC_MAPBOX_TOKEN: '${{ secrets.MAPBOX_TOKEN }}' }
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
+          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
           du -sh build/Build/Products/Release-iphonesimulator/app.app
       - name: Tools
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
