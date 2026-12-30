@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, again after the test data did not load, with the map, the guides and the new money and booking screens. Nothing is sent. The map key is read from the secret.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, after the satellite map came up black on the phone. Nothing is sent. The map key is read from the secret.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -17,14 +17,10 @@ jobs:
           ask() { curl -s -o body -w "$1: %{http_code} %{size_download} bytes %{content_type}\n" "https://api.mapbox.com/$2?access_token=$T"; grep -ao '"message":"[^"]*"' body | head -1; true; }
           ask style "styles/v1/mapbox/satellite-streets-v12"
           ask satellite-picture "v4/mapbox.satellite/1/1/0.jpg90"
-          ask satellite-sharp "v4/mapbox.satellite/1/1/0@2x.jpg90"
+          ask the-way-the-app-asks "styles/v1/mapbox/satellite-v9/tiles/1/1/0"
           ask names "v4/mapbox.mapbox-streets-v8/1/1/0.vector.pbf"
           ask raster-names "v4/mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2,mapbox.mapbox-bathymetry-v2/1/1/0.vector.pbf"
           ask letters "fonts/v1/mapbox/DIN%20Pro%20Medium,Arial%20Unicode%20MS%20Regular/0-255.pbf"
-          # Again, with the limits Mapbox states, to tell a passing limit from a closed door.
-          for u in v4/mapbox.satellite/1/1/0.jpg90 v4/mapbox.satellite/5/24/13.jpg90 v4/mapbox.satellite/12/3189/1889@2x.jpg90 styles/v1/mapbox/satellite-v9/tiles/1/1/0 styles/v1/mapbox/satellite-v9/static/100,20,2/300x300 v4/mapbox.mapbox-streets-v8/5/24/13.vector.pbf; do
-            sleep 20; echo "== $u"; curl -s -D head -o body "https://api.mapbox.com/$u?access_token=$T"; grep -aiE "^HTTP|rate-limit|retry-after" head | tr -d '\r'; grep -ao '"message":"[^"]*"' body | head -1 || true
-          done
   simulator:
     runs-on: macos-26
     timeout-minutes: 150

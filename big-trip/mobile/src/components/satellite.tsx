@@ -9,6 +9,36 @@ const TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 export const hasSatellite = TOKEN.startsWith('pk.');
 if (hasSatellite) { void Mapbox.setAccessToken(TOKEN); Mapbox.setTelemetryEnabled(false); }
 
+/**
+ * The pictures come through the Static Tiles API, as Mapbox answers our account "Too Many Requests" on the raw satellite tiles
+ * that its own satellite styles ask for. Names come from the streets data, and the sky is what shows around the globe.
+ */
+const name = ['coalesce', ['get', 'name_en'], ['get', 'name']];
+const words = (id: string, layer: string, minzoom: number, size: number, filter?: unknown[]) => ({
+  id, type: 'symbol', source: 'names', 'source-layer': layer, minzoom, ...(filter ? { filter } : {}),
+  layout: { 'text-field': name, 'text-size': size, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'], 'text-max-width': 7 },
+  paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.2 },
+});
+const STYLE = JSON.stringify({
+  version: 8,
+  glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+  sources: {
+    pictures: { type: 'raster', tiles: [`https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/{z}/{x}/{y}?access_token=${TOKEN}`], tileSize: 512, maxzoom: 19, attribution: '© Mapbox © Maxar' },
+    names: { type: 'vector', url: 'mapbox://mapbox.mapbox-streets-v8' },
+  },
+  fog: { color: '#cfe2ff', 'high-color': '#3d78d8', 'horizon-blend': 0.06, 'space-color': '#0b1026', 'star-intensity': 0.7 },
+  layers: [
+    { id: 'sea', type: 'background', paint: { 'background-color': '#12263f' } },
+    { id: 'pictures', type: 'raster', source: 'pictures' },
+    { id: 'roads', type: 'line', source: 'names', 'source-layer': 'road', minzoom: 8, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false], paint: { 'line-color': '#ffffff', 'line-opacity': 0.55, 'line-width': 1.2 } },
+    words('countries', 'place_label', 1, 13, ['==', ['get', 'class'], 'country']),
+    words('towns', 'place_label', 4, 13, ['==', ['get', 'class'], 'settlement']),
+    words('villages', 'place_label', 10, 12, ['==', ['get', 'class'], 'settlement_subdivision']),
+    words('nature', 'natural_label', 7, 12),
+    words('spots', 'poi_label', 14, 12),
+  ],
+});
+
 const point = (p: Pin) => [p.at[1], p.at[0]];
 /** The part of the earth that holds all the pins, as far out as the whole globe. */
 function around(l: Pin[]) {
@@ -32,7 +62,7 @@ export function Satellite({ list, line, focus, small }: { list: Pin[]; line: Pin
     } else { const p = list.find((x) => x.id === f.properties?.pin); if (p) openPlace(p.place.id); }
   };
   return (
-    <MapView style={{ flex: 1 }} styleURL={Mapbox.StyleURL.SatelliteStreet} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: small ? space.s : BAR, left: space.l }} attributionPosition={{ bottom: small ? space.s : BAR, right: space.l }} scrollEnabled={small !== 'still'} zoomEnabled={small !== 'still'} rotateEnabled={!small} pitchEnabled={!small}>
+    <MapView style={{ flex: 1 }} styleJSON={STYLE} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: small ? space.s : BAR, left: space.l }} attributionPosition={{ bottom: small ? space.s : BAR, right: space.l }} scrollEnabled={small !== 'still'} zoomEnabled={small !== 'still'} rotateEnabled={!small} pitchEnabled={!small}>
       <Camera ref={camera} defaultSettings={around(shown)} />
       {line.length > 1 ? <ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(point) } }}><LineLayer id="route-line" style={{ lineColor: '#ffffff', lineWidth: 2, lineDasharray: [2, 1.5] }} /></ShapeSource> : null}
       <ShapeSource id="pins" ref={source} shape={points} cluster clusterRadius={44} clusterMaxZoomLevel={12} onPress={(e) => { if (e.features[0]) void press(e.features[0]); }}>
