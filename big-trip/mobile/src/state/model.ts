@@ -25,8 +25,8 @@ export type Person = {
   /** Entry steps that were done: visas, arrival cards. */
   entry: Record<string, true>;
 };
-export const BOOKINGS = [['fly', 'טיסה'], ['stay', 'לינה'], ['land', 'רכבת או אוטובוס'], ['ferry', 'מעבורת'], ['fun', 'אטרקציה']] as const;
-export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string };
+export const BOOKINGS = [['fly', 'טיסה'], ['stay', 'לינה'], ['land', 'רכבת או אוטובוס'], ['ferry', 'מעבורת'], ['fun', 'אטרקציה'], ['other', 'אחר']] as const;
+export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string; /** What on the trip this closes, as the checklist names it. */ for?: string };
 export type Expense = { id: string; what: string; amount: number; currency: string; date: string; by: string };
 export type AppState = {
   v: 1; started: boolean; current: string; people: Person[]; route: Route; favorites: string[]; expenses: Expense[]; budget: number | null; level: 0 | 1 | 2; farRegions: boolean;

@@ -114,7 +114,7 @@ export function clean(s: Obj, files: Files): ReadResult {
     picks: Object.fromEntries(Object.entries(obj(s.picks) || {}).map(([k, v]) => [k, strings(v).filter((x) => place(k)?.sights.some((q) => q.id === x) || place(k)?.more?.some((q) => `more:${q.en}` === x))] as const).filter(([, v]) => v.length)),
     names: Object.fromEntries(Object.entries(obj(s.names) || {}).filter(([k, v]) => safeId(k) && text(v, 40)).slice(0, 12).map(([k, v]) => [k, text(v, 40)])),
     choices: Object.fromEntries(Object.entries(obj(s.choices) || {}).filter(([k, v]) => safeId(k) && obj(v)).slice(0, 12).map(([k, v]) => [k, readChoices(obj(v)!)])),
-    bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200) })),
+    bookings: list(s.bookings).filter((b) => safeId(b.id) && text(b.name)).map((b) => ({ id: safeId(b.id), kind: oneOf(b.kind, BOOKINGS.map((x) => x[0]), 'fly'), name: text(b.name, 80), date: isDate(b.date) ? b.date : null, note: text(b.note, 200), ...(text(b.for, 80) ? { for: text(b.for, 80) } : {}) })),
   };
   const before = raw.reduce((n, p) => n + list(p.documents).length + list(p.diary).reduce((m, d) => m + list(d.photos).length, 0), 0);
   return { ok: true, state, files, missing: before - people.reduce((n, p) => n + filesOf(p).length, 0) };
