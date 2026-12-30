@@ -6,8 +6,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { planAll } from '@/state/notifications';
 import { startSync } from '@/state/sync';
 import { refreshWidget } from '@/state/today-widget';
-import { getState, watch } from '@/state/store';
-import { useColors } from '@/theme';
+import { getState, useStore, watch } from '@/state/store';
+import { setLook, useColors } from '@/theme';
 import { useLetters } from '@/theme/letters';
 
 void SplashScreen.preventAutoHideAsync();
@@ -15,7 +15,8 @@ void SplashScreen.preventAutoHideAsync();
 const AFTER = 1200;
 
 export default function RootLayout() {
-  const c = useColors(), ready = useLetters();
+  const c = useColors(), ready = useLetters(), look = useStore().look;
+  useEffect(() => setLook(look), [look]);
   useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
   // The home screen widget follows every change, and the clock of wherever the phone is now.
   useEffect(() => {

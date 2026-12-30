@@ -28,7 +28,11 @@ export type Person = {
 export const BOOKINGS = [['fly', 'טיסה'], ['stay', 'לינה'], ['land', 'רכבת או אוטובוס'], ['ferry', 'מעבורת'], ['fun', 'אטרקציה'], ['other', 'אחר']] as const;
 export type Booking = { id: string; kind: (typeof BOOKINGS)[number][0]; name: string; date: string | null; note: string; /** What on the trip this closes, as the checklist names it. */ for?: string };
 export type Expense = { id: string; what: string; amount: number; currency: string; date: string; by: string };
+/** How the app looks on this phone. Never shared with the other one. */
+export const LOOK_MODES = [['auto', 'לפי הטלפון'], ['light', 'בהיר'], ['dark', 'כהה']] as const;
+export type Look = { color: 'green' | 'sea' | 'pink' | 'purple' | 'sunset'; mode: (typeof LOOK_MODES)[number][0] };
 export type AppState = {
+  look?: Look;
   v: 1; started: boolean; current: string; people: Person[]; route: Route; favorites: string[]; expenses: Expense[]; budget: number | null; level: 0 | 1 | 2; farRegions: boolean;
   /** The route before an automatic one replaced it, so the change can be undone later too. */
   previous: Route | null;

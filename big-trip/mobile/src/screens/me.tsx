@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Emergency } from './country';
 import { Screen } from '@/components/screen';
 import { Card, Chip, H2, LinkText, Note, Row, T, Wrap } from '@/components/ui';
@@ -9,15 +9,17 @@ import { countries, country, place } from '@/engine/catalog';
 import { formatNumber, toShekels } from '@/engine/money';
 import { gearFor } from '@/engine/packing';
 import { countDone, STEPS } from '@/engine/quiz';
-import { recovered, useMe, useStore } from '@/state/store';
+import { recovered, update, useMe, useStore } from '@/state/store';
 import { MUST_HAVE } from './documents';
 import { openUrl } from '@/utils/open';
 import { useSync } from '@/state/sync';
-import { space } from '@/theme';
+import { ACCENTS, palettes, space, useColors } from '@/theme';
+import { LOOK_MODES, type Look } from '@/state/model';
 import { allSteps } from '@/engine/entry';
 
 export function Me() {
-  const s = useStore(), y = useSync(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
+  const c = useColors(), s = useStore(), look: Look = s.look ?? { color: 'green', mode: 'auto' }, dress = (x: Partial<Look>) => update((q) => ({ ...q, look: { ...look, ...x } }));
+  const y = useSync(), me = useMe(), gear = [...gearFor(s.route.stops.map((x) => x.id)), ...me.extraPacking], spent = s.expenses.reduce((n, e) => n + toShekels(e.amount, e.currency), 0);
   const answered = countDone(me);
   const have = MUST_HAVE.filter((d) => me.have[d.id] || me.documents.some((x) => x.kind === d.id)).length;
   type Line = [string, string, Href];
@@ -34,6 +36,15 @@ export function Me() {
     <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">
       {recovered ? <Card><T kind="h3" color="warn">המידע השמור לא נקרא</T><T>התחלנו דף חדש, ומה שהיה נשמר בצד. אפשר להחזיר מגיבוי.</T></Card> : null}
       {parts.map(([name, rows]) => <View key={name}><H2>{name}</H2><Card style={{ gap: 0 }}>{rows.map(([t, x, to], i) => <Row key={t} first={!i} title={t} text={x} onPress={() => router.push(to)} />)}</Card></View>)}
+      <H2>איך זה נראה</H2>
+      <Card>
+        <Wrap>{(Object.keys(ACCENTS) as Look['color'][]).map((k) => <Pressable key={k} accessibilityRole="button" accessibilityLabel={`צבע ${ACCENTS[k].name}`} accessibilityState={{ selected: look.color === k }} onPress={() => dress({ color: k })} style={{ alignItems: 'center', gap: 4, minWidth: 54 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: ACCENTS[k].light.deep ?? palettes.light.deep, borderWidth: 3, borderColor: look.color === k ? c.ink : 'transparent' }} />
+          <T kind="tiny" color={look.color === k ? 'ink' : 'soft'}>{ACCENTS[k].name}</T>
+        </Pressable>)}</Wrap>
+        <Wrap>{LOOK_MODES.map(([k, n]) => <Chip key={k} title={n} on={look.mode === k} onPress={() => dress({ mode: k })} />)}</Wrap>
+        <T kind="small" color="soft">רק בטלפון הזה. כל אחד יכול לבחור לעצמו.</T>
+      </Card>
       <Note>{y.linked ? 'מה שאישי שמור רק בטלפון הזה. מה משותף כתוב ב"הטלפון השני".' : 'הכול שמור רק בטלפון הזה.'}</Note>
     </Screen>
   );

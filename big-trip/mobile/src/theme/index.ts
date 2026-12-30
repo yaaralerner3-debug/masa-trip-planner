@@ -1,4 +1,6 @@
-import { Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { Appearance, Platform, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
+import type { Look } from '../state/model';
 
 /** The only place for colours, sizes and shadows. */
 const light = {
@@ -12,7 +14,33 @@ const dark: typeof light = {
 export type Colors = typeof light;
 /** The widget is drawn outside the app, so it gets its colours handed over. */
 export const palettes = { light, dark };
-export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
+
+type Tints = Partial<Colors>;
+/** What each choice of colour changes, in light and in dark. Green is the base. White words stay readable on every `deep`. */
+export const ACCENTS: Record<Look['color'], { name: string; light: Tints; dark: Tints }> = {
+  green: { name: 'ירוק', light: {}, dark: {} },
+  sea: { name: 'ים', light: { deep: '#1c567a', deepEnd: '#2b7099', good: '#1b5a80', tint: '#dfeaf2' }, dark: { deep: '#2a5f82', deepEnd: '#38769e', good: '#93c8ea', tint: '#263a47' } },
+  pink: { name: 'ורוד', light: { deep: '#9c3562', deepEnd: '#b94d7b', good: '#93305b', tint: '#f6e2ea' }, dark: { deep: '#98456a', deepEnd: '#b15a81', good: '#f2a9c6', tint: '#44303a' } },
+  purple: { name: 'סגול', light: { deep: '#59428a', deepEnd: '#7159a5', good: '#553e86', tint: '#e8e3f4' }, dark: { deep: '#64509a', deepEnd: '#7a66b0', good: '#c1b0f0', tint: '#342f48' } },
+  sunset: { name: 'שקיעה', light: { deep: '#8f4a14', deepEnd: '#ab6023', good: '#85440f', tint: '#f5e6d5' }, dark: { deep: '#94561f', deepEnd: '#ab6c31', good: '#f0bc85', tint: '#453423' } },
+};
+let color: Look['color'] = 'green';
+const watching = new Set<() => void>();
+const made = new Map<string, Colors>();
+const read = () => color;
+const watch = (f: () => void) => { watching.add(f); return () => { watching.delete(f); }; };
+/** The choice made on this phone. Light or dark is handed to the system, so maps and date pickers follow too. */
+export function setLook(look: Look | undefined) {
+  Appearance.setColorScheme?.(!look || look.mode === 'auto' ? 'unspecified' : look.mode);
+  color = look && ACCENTS[look.color] ? look.color : 'green';
+  watching.forEach((f) => f());
+}
+export function useColors(): Colors {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light', chosen = useSyncExternalStore(watch, read, read), key = `${chosen}-${scheme}`;
+  let c = made.get(key);
+  if (!c) made.set(key, (c = { ...palettes[scheme], ...ACCENTS[chosen][scheme] }));
+  return c;
+}
 
 /** One colour for each country along a drawn route. White words are readable on all of them. */
 export const ROUTE = ['#1d5a43', '#a8442a', '#2f5d8a', '#8a5a12', '#6b4a86', '#2b6f74', '#93405f'] as const;
