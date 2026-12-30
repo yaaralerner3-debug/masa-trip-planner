@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, Share, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -44,9 +44,10 @@ export function MapScreen({ at }: { at?: string }) {
   const dx = useSharedValue(0), dy = useSharedValue(0), scale = useSharedValue(1), fx = useSharedValue(0), fy = useSharedValue(0);
   const moving = useAnimatedStyle(() => ({ transform: [{ translateX: dx.value + (fx.value - size.w / 2) * (1 - scale.value) }, { translateY: dy.value + (fy.value - size.h / 2) * (1 - scale.value) }, { scale: scale.value }] }));
   const settle = (x: number, y: number, by: number, px: number, py: number) => {
-    if (v) { const z = zoomAt(v, by, px, py); setView({ ...z, x: z.x - x / z.k, y: z.y - y / z.k }); }
-    dx.value = 0; dy.value = 0; scale.value = 1;
+    if (v) { const z = zoomAt(v, by, px, py); setView({ ...z, x: z.x - x / z.k, y: z.y - y / z.k }); setOpen([]); }
   };
+  // The moved picture goes back only once the new one is drawn, or it jumps for a moment.
+  useLayoutEffect(() => { dx.value = 0; dy.value = 0; scale.value = 1; }, [view, dx, dy, scale]);
   const pan = Gesture.Pan().averageTouches(true).onUpdate((e) => { dx.value = e.translationX; dy.value = e.translationY; });
   const pinch = Gesture.Pinch().onStart((e) => { fx.value = e.focalX; fy.value = e.focalY; }).onUpdate((e) => { scale.value = e.scale; });
   const both = Gesture.Simultaneous(pan.onEnd(() => { if (scale.value === 1) runOnJS(settle)(dx.value, dy.value, 1, 0, 0); }), pinch.onEnd(() => { runOnJS(settle)(dx.value, dy.value, scale.value, fx.value, fy.value); }));
@@ -84,6 +85,7 @@ export function MapScreen({ at }: { at?: string }) {
           </View>
         </GestureDetector>
       )}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: c.sea }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, gap: space.s }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2">מפה</T><Chip title="לוויין" on={sat} onPress={() => { setSat(!sat); setOpen([]); }} /></View><TopIcons /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}</ScrollView>

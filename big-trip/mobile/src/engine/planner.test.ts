@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPerson, type Person } from '../state/model';
 import { country, places } from './catalog';
 import { toUtc } from './dates';
-import { alternatives, buildPlan, canPlan, entryProblem, riskyNow, firstDay, fixedStops, STYLES, takePlan, type Ask, type Plan, type StyleId } from './planner';
+import { alternatives, ARRIVE, buildPlan, legHours, canPlan, entryProblem, riskyNow, firstDay, fixedStops, STYLES, takePlan, type Ask, type Plan, type StyleId } from './planner';
 import { setAbout, setTopic, TOPICS } from './quiz';
 import { schedule, type Route } from './route';
 
@@ -74,4 +74,27 @@ it('builds a route in one country, and tells when guides recommend a place', () 
   const x = buildPlan({ days: 14, must: ['thailand'], more: false, person: newPerson('z', 'z'), first: Date.UTC(2027, 1, 1), fixed: [], level: 1 }, 'balance');
   expect(x.ok).toBe(true); expect(x.countries).toEqual(['thailand']); expect(x.days).toBe(14);
   expect(x.stops.some((s) => s.why.some((w) => w.includes('מדריכים')))).toBe(true);
+});
+
+describe('travel time counts', () => {
+  const lands = ['thailand', 'vietnam', 'laos', 'cambodia', 'japan', 'nepal'];
+  const plans = (land: string, days: number) => all(ask({ days, must: [land], more: false, person: newPerson('z', 'z'), first: toUtc('2027-01-01') }));
+  it('starts where people land', () => {
+    for (const land of lands) for (const x of plans(land, 14)) expect(ARRIVE[land], `${land} ${x.style}`).toContain(x.stops[0].id);
+  }, 30000);
+  it('a long ride buys at least four days at the other end', () => {
+    for (const land of lands) for (const days of [14, 30]) for (const x of plans(land, days)) x.stops.forEach((s, i) => {
+      const h = i ? legHours(x.stops[i - 1].id, s.id) : null;
+      if (h !== null && h > 6) expect(s.days, `${land} ${days} ${x.style} ${x.stops[i - 1].id}>${s.id} ${h}`).toBeGreaterThanOrEqual(4);
+    });
+  }, 60000);
+  it('two weeks are a few places, and all the days are used', () => {
+    for (const land of lands) for (const x of plans(land, 14)) expect(x.stops.length, `${land} ${x.style} ${x.stops.map((s) => s.id)}`).toBeLessThanOrEqual(4);
+  }, 30000);
+  it('says how many hours go on the road', () => {
+    const x = buildPlan(ask({ days: 14, must: ['thailand'], more: false }), 'balance');
+    const sum = x.stops.slice(1).reduce((n, s, i) => n + (legHours(x.stops[i].id, s.id) ?? 0), 0);
+    expect(x.road.hours).toBeCloseTo(sum, 5);
+    expect(x.days).toBe(14);
+  });
 });

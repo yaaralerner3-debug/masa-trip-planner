@@ -5,6 +5,7 @@ import { distance } from './geo';
 import { BEEN, match, NO, seasonIn, sightsFor, type Traveller } from './match';
 import { isKnown, one } from './quiz';
 import { schedule, type Route, type Season, type Stop } from './route';
+import { middle, pick, ways, type Taste } from './ways';
 
 /**
  * The route builder. Plain rules, no guessing: dates, locks, seasons, distances and days are all counted here.
@@ -42,7 +43,29 @@ export type Plan = {
   good: number | null; badDays: number;
   /** Dollars for one person, without flights: an estimate from the daily average of each country. */
   usd: number; warnings: string[]; first: number | null; leave?: number;
+  /** Hours between the places, door to door, and how many of the rides have no known time. */
+  road: { hours: number; unknown: number };
 };
+
+/** Where a flight from far away really lands, by country. A trip starts in one of these. */
+export const ARRIVE: Record<string, string[]> = {
+  singapore: ['singapore-city'], 'timor-leste': ['dili'], bhutan: ['paro'], maldives: ['maafushi'], fiji: ['nadi'],
+  thailand: ['bangkok'], laos: ['vientiane', 'luang-prabang'], vietnam: ['hanoi', 'ho-chi-minh-city', 'da-nang'], cambodia: ['phnom-penh', 'siem-reap'],
+  indonesia: ['ubud', 'canggu', 'yogyakarta'], malaysia: ['kuala-lumpur'], nepal: ['kathmandu'], 'sri-lanka': ['negombo-colombo'],
+  japan: ['tokyo', 'osaka'], 'south-korea': ['seoul'], taiwan: ['taipei'], china: ['beijing', 'shanghai'], mongolia: ['ulaanbaatar'],
+  kyrgyzstan: ['bishkek'], uzbekistan: ['tashkent'], kazakhstan: ['almaty'], tajikistan: ['dushanbe'], australia: ['sydney', 'melbourne'], 'new-zealand': ['auckland'],
+};
+/** A ride longer than this is only worth it for a stay of a few days. */
+const LONG_RIDE = 6, WORTH_IT = 4;
+/** With no known time, this distance already means a long ride. Only for choosing, never shown. */
+const FAR_KM = 450;
+/** A short trip has room for only a few places. */
+const SHORT_TRIP = 21, DAYS_EACH = 4.5;
+/** The ride the app recommends, in hours. Null when nobody knows. */
+export function legHours(a: string, b: string, taste: Taste = {}): number | null {
+  const w = pick(ways(place(a)!, place(b)!, taste));
+  return w?.time ? middle(w.time) / 60 : null;
+}
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const monthAt = (first: number | null, day: number) => (first === null ? null : new Date(first + Math.floor(day) * DAY).getUTCMonth() + 1);
@@ -89,7 +112,8 @@ function chain(list: Stop[], from: string | null, to: string | null): Stop[] {
   if (jump(from)) from = null;
   if (jump(to)) to = null;
   /** Arriving from far away is easier where there is an international airport. */
-  const door = (id: string) => (/שד(ה|ות) תעופה בינלאומי/.test(place(id)!.access) ? 0 : 220);
+  const door = (id: string) => (ARRIVE[land]?.includes(id) ? 0 : 220);
+  const gates = from ? [] : list.filter((x) => ARRIVE[land]?.includes(x.id));
   const size = (o: Stop[]) => {
     let s = from ? km(from, o[0].id) : door(o[0].id);
     for (let i = 1; i < o.length; i++) s += km(o[i - 1].id, o[i].id);
@@ -97,13 +121,13 @@ function chain(list: Stop[], from: string | null, to: string | null): Stop[] {
     return s + (to ? km(end, to) : door(end));
   };
   let best = list, bestSize = Infinity;
-  for (const first of from ? [list.reduce((a, b) => (km(from!, a.id) <= km(from!, b.id) ? a : b))] : list) {
+  for (const first of from ? [list.reduce((a, b) => (km(from!, a.id) <= km(from!, b.id) ? a : b))] : gates.length ? gates : list) {
     const left = list.filter((x) => x !== first);
     let o = [first];
     while (left.length) { const e = o[o.length - 1].id; left.sort((a, b) => km(e, a.id) - km(e, b.id)); o.push(left.shift()!); }
     for (let again = true; again; ) {
       again = false;
-      for (let i = 0; i < o.length - 1; i++) for (let j = i + 1; j < o.length; j++) {
+      for (let i = from || gates.length ? 1 : 0; i < o.length - 1; i++) for (let j = i + 1; j < o.length; j++) {
         const n = [...o.slice(0, i), ...o.slice(i, j + 1).reverse(), ...o.slice(j + 1)];
         if (size(n) < size(o) - 1) { o = n; again = true; }
       }
@@ -258,23 +282,58 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
       return (value.get(x.id)! / Math.sqrt(wanted(x))) * 1.6 + style.season * 1.1 * seasonValue(x, m) - (near / 420) * (style.close ?? 1) * (p.taste.leg === 0 ? 1.5 : 1) - (x.kind === 'trek' && one(p, 'fit') === 0 ? 3 : 0);
     };
     const best = (list: Place[]) => list.map((x) => [pull(x), x] as const).sort((x, y) => y[0] - x[0])[0]?.[1];
-    while (left > 0) {
-      const x = best(more().filter((q) => q.days[0] <= left));
-      if (!x || (l.length > 1 && left <= 2 && l.some((q) => q.days < daysOf(q.id)[2]))) break;
-      const d = Math.min(wanted(x), left);
-      l.push({ id: x.id, days: d });
-      taken.add(x.id);
-      left -= d;
+    // A trip that lands in this country starts where the plane does.
+    if (!from || kmLand(place(from)!.country, c) > 700) {
+      const gate = best(more().filter((q) => ARRIVE[c]?.includes(q.id) && q.days[0] <= left));
+      if (gate) { const d = Math.min(wanted(gate), left); l.push({ id: gate.id, days: d }); taken.add(gate.id); left -= d; }
     }
+    // A short trip is a few places. When those cannot hold all the days, one more comes in.
+    let most = a.days <= SHORT_TRIP ? Math.max(l.length, 1, Math.round(n / DAYS_EACH)) : Infinity;
     const over = (q: Stop) => (q.days - daysOf(q.id)[1]) / daysOf(q.id)[2];
-    while (left > 0) {
-      const r = l.filter((q) => q.days < daysOf(q.id)[2]).sort((x, y) => over(x) - over(y) || value.get(y.id)! - value.get(x.id)!)[0];
-      if (!r) break;
-      r.days++;
-      left--;
+    for (;;) {
+      while (left > 0 && l.length < most) {
+        const fits = more().filter((q) => q.days[0] <= left), slots = most - l.length;
+        const roomy = slots < Infinity ? fits.filter((q) => q.days[2] >= Math.min(WORTH_IT, left / slots)) : fits;
+        const x = best(roomy.length ? roomy : fits);
+        if (!x || (l.length > 1 && left <= 2 && l.some((q) => q.days < daysOf(q.id)[2]))) break;
+        const d = Math.min(wanted(x), left);
+        l.push({ id: x.id, days: d });
+        taken.add(x.id);
+        left -= d;
+      }
+      while (left > 0) {
+        const r = l.filter((q) => q.days < daysOf(q.id)[2]).sort((x, y) => over(x) - over(y) || value.get(y.id)! - value.get(x.id)!)[0];
+        if (!r) break;
+        r.days++;
+        left--;
+      }
+      if (left > 0 && most < Infinity && more().some((q) => q.days[0] <= left)) { most = l.length + 1; continue; }
+      break;
     }
     if (left > 0 && !l.length) { const x = best(more().filter((q) => q.kind !== 'trek')); if (x) { l.push({ id: x.id, days: left }); taken.add(x.id); left = 0; } }
-    return [chain(l, from, to), left];
+    // A long ride for a short stay is not worth it: stay longer there, or do not go.
+    let order = chain(l, from, to);
+    for (let round = 0; round < 12; round++) {
+      const bad = order.find((q, i) => { const prev = i ? order[i - 1].id : from; if (!prev || q.days >= WORTH_IT) return false; const h = legHours(prev, q.id, p.taste); return h === null ? km(prev, q.id) > FAR_KM : h > LONG_RIDE; });
+      if (!bad) break;
+      const need = WORTH_IT - bad.days, spare = (q: Stop) => (q === bad ? 0 : Math.max(0, q.days - Math.max(WORTH_IT, daysOf(q.id)[0])));
+      if (daysOf(bad.id)[2] >= WORTH_IT && order.reduce((n, q) => n + spare(q), 0) >= need) {
+        for (let k = 0; k < need; k++) { order.reduce((a, b) => (spare(b) > spare(a) ? b : a)).days--; bad.days++; }
+        continue;
+      }
+      if (p.marks[bad.id] === 0 || order.length === 1) break;
+      let free = bad.days;
+      const rest = order.filter((q) => q !== bad);
+      while (free > 0) {
+        const r = rest.filter((q) => q.days < daysOf(q.id)[2]).sort((x, y) => over(x) - over(y))[0];
+        if (!r) break;
+        r.days++;
+        free--;
+      }
+      left += free;
+      order = chain(rest, from, to);
+    }
+    return [order, left];
   };
   gaps.forEach((g, i) => {
     const m = members(g, order[i]), d = g.days > 0 ? share(m, g.days) : [], got: Stop[] = [];
@@ -333,7 +392,9 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
   if (short) warnings.push(`אין מספיק מקומות מוכרים לכל הזמן, אז המסלול קצר ב־${countDays(short)}. אפשר להוסיף מדינה.`);
   const wet = done.filter((s) => s.season === 'bad');
   if (wet.length) warnings.push(`לא בעונה: ${wet.slice(0, 5).map((s) => place(s.id)!.name).join(', ')}${wet.length > 5 ? ` ועוד ${wet.length - 5}` : ''}.`);
-  return { style: id, ok: ok && done.length > 0, stops: done, countries: lands, daysIn, days: n, km: dist, good: n && a.first !== null ? good / n : null, badDays, usd: uniq.reduce((s, c) => s + cost(c) * daysIn[c], 0), warnings, first: a.first };
+  let hours = 0, unsure = 0;
+  done.forEach((s, i) => { if (!i) return; const h = legHours(done[i - 1].id, s.id, p.taste); if (h === null) unsure++; else hours += h; });
+  return { road: { hours, unknown: unsure }, style: id, ok: ok && done.length > 0, stops: done, countries: lands, daysIn, days: n, km: dist, good: n && a.first !== null ? good / n : null, badDays, usd: uniq.reduce((s, c) => s + cost(c) * daysIn[c], 0), warnings, first: a.first };
 }
 
 /** The first day used for seasons: the date that was set, or the month from the questionnaire. */
