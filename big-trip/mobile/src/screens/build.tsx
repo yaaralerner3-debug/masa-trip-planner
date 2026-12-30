@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
-import { coverOf, openCountry, openPlace, WayLine } from '@/components/cards';
+import { coverOf, openCountry, openPlace, Percent, WayLine } from '@/components/cards';
 import { DateField } from '@/components/date-field';
 import { RouteSketch } from '@/components/route-sketch';
 import { Screen } from '@/components/screen';
@@ -125,7 +125,7 @@ export function PlanScreen({ style }: { style: string }) {
           <View style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.m, borderTopWidth: i ? 1 : 0, borderColor: c.line }}>
             <Photo name={coverOf(p)} style={{ width: 84, height: 100, borderRadius: radius.m }} />
             <View style={{ flex: 1, gap: 2 }}>
-              <T kind="h3">{p.name}</T><T kind="small" color="soft">{countDays(q.days)}{start ? `, ${span(addDays(start, q.from), addDays(start, q.from + q.days - 1))}` : ''}{q.fixed ? `, ${q.fixed}` : ''}</T>
+              <T kind="h3">{p.name}</T><Percent p={p} /><T kind="small" color="soft">{countDays(q.days)}{start ? `, ${span(addDays(start, q.from), addDays(start, q.from + q.days - 1))}` : ''}{q.fixed ? `, ${q.fixed}` : ''}</T>
               {q.why.length ? <T kind="small" color="good">{q.why.join(', ')}</T> : null}{q.season === 'bad' ? <T kind="small" color="warn">לא בעונה</T> : null}
               <T kind="small" lines={3}>{q.see.map((k2) => p.sights.find((z) => z.id === k2)!.name).join(', ')}</T>
               <Button small soft title="לפתוח" label={`לפתוח את ${p.name}`} onPress={() => openPlace(p.id)} />

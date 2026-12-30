@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
-import { coverOf, openPlace, WayLine } from '@/components/cards';
+import { coverOf, openPlace, Percent, WayLine } from '@/components/cards';
 import { DateField } from '@/components/date-field';
 import { Scene, useStatusCover } from '@/components/screen';
 import { Button, Card, Chip, Photo, RoundButton, Shade, T } from '@/components/ui';
@@ -30,6 +30,7 @@ function StopCard({ s, last, before }: { s: Scheduled; last: boolean; before?: S
             <View style={{ position: 'absolute', bottom: space.m, start: space.l, end: space.l }}><T kind="h2" color="#fff" lines={2}>{i + 1}. {p.name}</T><T kind="small" color="#fff">{s.from ? span(s.from, s.to!) : s.days === 1 ? `יום ${s.firstDay + 1}` : `ימים ${s.firstDay + 1} עד ${s.firstDay + s.days}`}</T></View>
           </View>
           <View style={{ paddingHorizontal: space.l, gap: 4 }}>
+            <Percent p={p} />
             <T kind="small" lines={2}>{p.deep?.lead ?? p.about}</T>
             <T kind="tiny" color="soft" lines={2}>{p.sights.filter((x) => x.must).slice(0, 3).map((x) => x.name).join(' · ')}</T>
             {s.season ? <T kind="small" color={s.season === 'bad' ? 'warn' : 'good'}>{SEASONS[s.season]}</T> : null}

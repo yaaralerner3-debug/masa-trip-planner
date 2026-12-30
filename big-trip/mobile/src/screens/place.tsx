@@ -1,3 +1,5 @@
+import { schedule } from '@/engine/route';
+import { Seasons } from '@/components/seasons';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
@@ -8,7 +10,7 @@ import { AddButton, coverOf, openCountry, useMatch, Percent } from '@/components
 import { goBack, Screen, useStatusCover } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, GUIDE, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
-import { countDays, MONTHS, span, today } from '@/engine/dates';
+import { countDays, MONTHS, span, today, addDays } from '@/engine/dates';
 import { stayDates, stayNote, staySearch, stayLink } from '@/engine/stays';
 import { extraId, togglePick } from '@/engine/days';
 import { formatNumber } from '@/engine/money';
@@ -93,6 +95,7 @@ export function PlaceScreen({ id }: { id: string }) {
           <AddButton id={id} />
           <Wrap>{PARTS.filter(([k]) => has[k]).map(([k, n]) => <Button key={k} soft small title={n} onPress={() => scroll.current?.scrollTo({ y: base.current + (y.current[k] ?? 0), animated: true })} />)}</Wrap>
         </View>
+        <Seasons name={p.name} best={p.best} ok={p.ok} text={p.season} month={(() => { const x = schedule(route).find((q) => q.id === id); return x?.from ? +addDays(x.from, x.days >> 1).slice(5, 7) : null; })()} />
         <Fit p={p} />
         {d?.yes?.length || d?.no?.length ? <Card>{d.yes?.length ? <><T kind="h3">למי זה מתאים</T><Bullets items={d.yes} /></> : null}{d.no?.length ? <><T kind="h3">למי פחות</T><Bullets items={d.no} color="soft" /></> : null}{d.tip ? <><T kind="h3">טיפ</T><T>{d.tip}</T></> : null}</Card> : null}
         {mine.length ? <><H2>מה ששמרת כאן</H2><Card>{mine.map((x, i) => <Row key={x.id} first={!i} title={x.name} text={x.text} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card></> : null}
