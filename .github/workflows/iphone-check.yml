@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, with the Mapbox map, nothing is sent.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, with the Mapbox map and the bookings checklist, on an Apple chip Mac, nothing is sent.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 150
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
+          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
           du -sh build/Build/Products/Release-iphonesimulator/app.app
       - name: Tools
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
