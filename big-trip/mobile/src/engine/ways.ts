@@ -133,6 +133,9 @@ function rank(list: Way[], taste: Taste): Way[] {
   const least = (l: Way[], f: (w: Way) => number) => l.reduce((x, y) => (f(y) < f(x) ? y : x));
   if (full.length > 1) least(full, (w) => w.score!).best = true;
   else if (full[0]) full[0].only = true;
+  // More than half a day on the road, when there is a plane: the plane. Unless sleeping on the way is what was asked for.
+  const best = list.find((w) => w.best || w.only), plane = list.find((w) => w.mode === 'fly' && w.time);
+  if (best && plane && best !== plane && taste.leg !== 3 && middle(best.time!) > 720) { delete best.best; delete best.only; plane.best = true; }
   const timed = list.filter((w) => w.time), priced = list.filter((w) => w.price);
   if (timed.length > 1) least(timed, (w) => middle(w.time!)).fastest = true;
   if (priced.length > 1) least(priced, (w) => middle(w.price!)).cheapest = true;

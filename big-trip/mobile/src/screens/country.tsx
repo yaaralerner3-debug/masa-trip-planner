@@ -2,10 +2,12 @@ import { canPlan } from '@/engine/planner';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { Guide } from '@/components/guide';
 import { FeedList } from '@/components/feed-list';
 import { Screen } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, T, Wrap } from '@/components/ui';
 import { country, placesOf, REGIONS } from '@/engine/catalog';
+import { ITINERARIES } from '@/engine/itineraries';
 import { MONTHS } from '@/engine/dates';
 import { convert, formatNumber } from '@/engine/money';
 import { LEVEL_NAMES, matches, monthOfTrip } from '@/engine/match';
@@ -13,21 +15,22 @@ import { MARKS, type Mark } from '@/state/model';
 import { mark, useMe, useStore } from '@/state/store';
 import { space } from '@/theme';
 
-const TABS = ['מה יש', 'סקירה', 'מתי וכמה', 'כניסה', 'בטיחות', 'חגים'] as const;
+const TABS = ['המדריך', 'מה יש', 'סקירה', 'מתי וכמה', 'כניסה', 'בטיחות', 'חגים'] as const;
 const names = (m: number[]) => m.map((x) => MONTHS[x - 1]).join(', ');
 
 export function CountryScreen({ id }: { id: string }) {
-  const c = country(id), me = useMe(), [tab, setTab] = useState<(typeof TABS)[number]>('מה יש'), s = useStore();
+  const c = country(id), me = useMe(), [tab, setTab] = useState<(typeof TABS)[number]>('המדריך'), s = useStore();
   const m = matches(me, monthOfTrip(me, s.route.start)).get(id), sorted = useMemo(() => m?.places.map((x) => x.place) ?? [], [m]);
   if (!c || !m) return <Screen paint="x-karst" title="המדינה לא נמצאה" back><Note>אפשר לחזור לגילוי ולבחור אחרת.</Note></Screen>;
   const all = placesOf(id), i = c.info;
   const blocked = c.noEntry && !(me.passports.includes('at') && c.austrian?.ok);
-  const tabs = TABS.filter((t) => (t === 'מה יש' ? all.length : t === 'סקירה' ? true : t === 'חגים' ? c.festivals.length : t === 'בטיחות' ? i || c.sos : i));
+  const tabs = TABS.filter((t) => (t === 'המדריך' ? ITINERARIES.some((r) => r.country === id) : t === 'מה יש' ? all.length : t === 'סקירה' ? true : t === 'חגים' ? c.festivals.length : t === 'בטיחות' ? i || c.sos : i));
   const active = tabs.includes(tab) ? tab : tabs[0];
   return (
     <Screen paint={id.toLowerCase()} title={c.name} text={REGIONS.find(([r]) => r === c.region)?.[1]} back height={280}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>{tabs.map((t) => <Chip key={t} title={t} on={t === active} onPress={() => setTab(t)} />)}</ScrollView>
       {c.noEntry ? <Card><T kind="h3" color="warn">אין כניסה עם דרכון ישראלי</T>{me.passports.includes('at') && c.austrian ? <><T>עם הדרכון האוסטרי: {c.austrian.text}</T><LinkText title="המקור" url={c.austrian.url} /></> : <T color="soft">לבדוק לפני שמתכננים. הכללים משתנים.</T>}{blocked ? null : <T kind="small" color="soft">מי שיש לו רק דרכון ישראלי לא יכול להיכנס.</T>}</Card> : null}
+      {active === 'המדריך' ? <Guide land={id} /> : null}
       {active === 'מה יש' ? (
         <>
           <T style={{ marginHorizontal: space.xl, marginBottom: space.l }}>{c.about}</T>

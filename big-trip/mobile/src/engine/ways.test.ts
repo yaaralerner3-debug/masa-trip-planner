@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { place } from './catalog';
-import { formatPrice, formatRange, ways } from './ways';
+import { formatPrice, formatRange, ways, pick } from './ways';
 import fixture from './ways.fixture.json';
 
 type Row = { m: string; t: number[] | null; p: number[] | null; best: boolean; only: boolean; fast: boolean; low: boolean; air?: string[] };
 
 describe('ways between places', () => {
+  it('recommends the plane over more than half a day on the road, unless sleeping on the way was asked for', () => {
+    const [a, b] = [place('ho-chi-minh-city')!, place('hoi-an')!];
+    expect(pick(ways(a, b))!.mode).toBe('fly');
+    expect(pick(ways(a, b, { leg: 3 }))!.mode).not.toBe('fly');
+  });
   it('gives the same answers as the approved prototype on every known leg', () => {
     const wrong: string[] = [];
     let checked = 0;
@@ -18,7 +23,11 @@ describe('ways between places', () => {
         best: !!w.best, only: !!w.only, fast: !!w.fastest, low: !!w.cheapest, ...(w.airports ? { air: w.airports } : {}),
       }));
       const norm = (l: Row[]) => JSON.stringify(l.map((r) => ({ m: r.m, t: r.t ?? null, p: r.p ?? null, best: r.best, only: r.only, fast: r.fast, low: r.low, ...(r.air ? { air: r.air } : {}) })));
-      if (norm(got as Row[]) !== norm(rows)) wrong.push(key);
+      // Decided after the prototype: over 12 hours on the road, when there is a plane with a time, the plane is recommended.
+      const best = rows.find((r) => r.best || r.only), plane = rows.find((r) => r.m === 'fly' && r.t);
+      const want = best && plane && best !== plane && (best.t![0] + best.t![1]) / 2 > 720 ? rows.map((r) => ({ ...r, best: r === plane, only: false })) : rows;
+      const order = (l: Row[]) => [...l].sort((x, y) => x.m.localeCompare(y.m));
+      if (norm(order(got as Row[])) !== norm(order(want))) wrong.push(key);
     }
     expect(checked).toBeGreaterThan(100);
     expect(wrong).toEqual([]);

@@ -50,7 +50,7 @@ export function Saved() {
   return (
     <Screen paint="x-home" title="מה ששמרתי" text={`${me.saved.length} מקומות`} back>
       <Wrap style={{ paddingHorizontal: space.l, paddingBottom: space.l }}><Chip title="הכול" on={!land} onPress={() => setLand(null)} />{lands.map((id) => <Chip key={id} title={country(id)?.name ?? id} on={land === id} onPress={() => { setLand(id); setMore(40); }} />)}</Wrap>
-      {list.length ? <Card style={{ gap: 0 }}>{list.slice(0, more).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={[x.area, x.text].filter(Boolean).join('. ')} onPress={() => openUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card> : <Note>עוד אין מקומות שמורים.</Note>}
+      {list.length ? <Card style={{ gap: 0 }}>{list.slice(0, more).map((x, i) => <Row key={x.id} first={!i} title={x.name} text={[x.area, x.text].filter(Boolean).join('. ')} onPress={() => openUrl(x.type === 'video' && x.query ? x.query : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.query || x.name)}`)} />)}</Card> : <Note>עוד אין מקומות שמורים.</Note>}
       {list.length > more ? <View style={{ alignItems: 'center' }}><Chip title="עוד" onPress={() => setMore(more + 40)} /></View> : null}
     </Screen>
   );
