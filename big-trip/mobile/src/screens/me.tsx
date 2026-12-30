@@ -30,7 +30,7 @@ export function Me() {
     ['ויזות וכניסה', allSteps(s.route, me).length ? `${allSteps(s.route, me).filter((x) => x.done).length} מתוך ${allSteps(s.route, me).length} סודרו` : 'מה צריך בכל מדינה, ומתי', '/entry'], ['מסמכים', `${have} מתוך ${MUST_HAVE.length} מסמכי חובה`, '/documents'], ['תזכורות', me.reminders.length ? `${me.reminders.length} שמורות` : 'ימי הולדת, פרחים וכל דבר אחר', '/reminders'],
     ['ציוד', `${gear.filter((g) => me.packed[g.id]).length} מתוך ${gear.length} בתיק`, '/packing'], ['כסף', spent ? `${formatNumber(spent)} ₪ עד עכשיו` : 'המרה, הוצאות ותקציב', '/money'],
     ...(me.saved.length ? [['מה ששמרתי', `${me.saved.length} מקומות`, '/saved'] as Line] : []), ['אמת או חובה', 'לערב, לאוטובוס או לתור', '/play'],
-    ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
+    ]], ['האפליקציה', [['הטלפון השני', y.linked ? (y.problem ? 'עוד לא מעודכן' : 'מחובר') : 'מסלול אחד לשניכם', '/share'], ['מי נוסע', s.people.map((p) => p.name || 'בלי שם').join(', '), '/people'], ['גיבוי', 'לשמור, להחזיר או להעביר לטלפון השני', '/backup'], ['סיור באפליקציה', 'מה יש כאן ואיפה', '/tour'], ['קרדיטים', 'מי צילם ומאיפה המידע', '/credits'],
   ]]];
   return (
     <Screen paint="x-village" title={me.name || 'אני'} text="כל מה ששייך לי">

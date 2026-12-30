@@ -1,3 +1,4 @@
+import { CountryMap } from '@/components/country-map';
 import { canPlan } from '@/engine/planner';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -30,6 +31,7 @@ export function CountryScreen({ id }: { id: string }) {
     <Screen paint={id.toLowerCase()} title={c.name} text={REGIONS.find(([r]) => r === c.region)?.[1]} back height={280}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>{tabs.map((t) => <Chip key={t} title={t} on={t === active} onPress={() => setTab(t)} />)}</ScrollView>
       {c.noEntry ? <Card><T kind="h3" color="warn">אין כניסה עם דרכון ישראלי</T>{me.passports.includes('at') && c.austrian ? <><T>עם הדרכון האוסטרי: {c.austrian.text}</T><LinkText title="המקור" url={c.austrian.url} /></> : <T color="soft">לבדוק לפני שמתכננים. הכללים משתנים.</T>}{blocked ? null : <T kind="small" color="soft">מי שיש לו רק דרכון ישראלי לא יכול להיכנס.</T>}</Card> : null}
+      <CountryMap id={id} name={c.name} />
       {active === 'המדריך' ? <Guide land={id} /> : null}
       {active === 'מה יש' ? (
         <>

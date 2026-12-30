@@ -7,7 +7,7 @@ import { fonts, ROUTE, useColors } from '@/theme';
 import { shapesIn } from './land';
 
 /** The route as one drawn line over soft land: real positions, one colour for each country. */
-export function RouteSketch({ ids, width, height, label, numbered, names }: { ids: string[]; width: number; height: number; label: string; numbered?: boolean; /** Name each stop, and draw the way as a dashed line. */ names?: boolean }) {
+export function RouteSketch({ ids, width, height, label, numbered, names, dotsOnly }: { ids: string[]; width: number; height: number; label: string; numbered?: boolean; /** Places that are not a route: no line between them. */ dotsOnly?: boolean; /** Name each stop, and draw the way as a dashed line. */ names?: boolean }) {
   const c = useColors();
   const { view, dots, line, shapes } = useMemo(() => {
     const at = ids.map((id) => place(id)!), v = fit(at.map((p) => p.at), { w: width, h: height }, 1.5), pt = at.map((p) => { const [x, y] = project(p.at); return [(x - v.x) * v.k, (y - v.y) * v.k] as const; }), lands = [...new Set(at.map((p) => p.country))];
@@ -19,7 +19,7 @@ export function RouteSketch({ ids, width, height, label, numbered, names }: { id
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width, height, backgroundColor: c.sea, direction: 'ltr', overflow: 'hidden' }}>
       <Svg width={width} height={height}>
         <G transform={`scale(${view.k}) translate(${-view.x} ${-view.y})`}>{shapes.map((o, i) => <Path key={i} d={o.d} fill={c.land} stroke={c.coast} strokeWidth={0.8 / view.k} strokeLinejoin="round" />)}</G>
-        <Path d={line} fill="none" stroke={c.good} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={names ? '7 6' : undefined} />
+        <Path d={dotsOnly ? '' : line} fill="none" stroke={c.good} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={names ? '7 6' : undefined} />
         {dots.map((o, i) => <Circle key={i} cx={o.q[0]} cy={o.q[1]} r={numbered ? 9 : 4.5} fill={o.color} stroke="#fff" strokeWidth={1.5} />)}
         {names ? dots.map((o, i) => {
           const right = o.q[0] < width / 2, at = { x: o.q[0] + (right ? 13 : -13), y: o.q[1] + 4, fontSize: 13, fontFamily: fonts.bold, textAnchor: right ? ('start' as const) : ('end' as const) }, name = place(ids[i])!.name.replace(/ \(.*/, '');

@@ -19,7 +19,7 @@ function around(l: Pin[]) {
 }
 
 /** Mapbox satellite with names, a globe when far enough. It needs internet, so the drawn map is one tap away. */
-export function Satellite({ list, line, focus }: { list: Pin[]; line: Pin[]; focus?: Pin }) {
+export function Satellite({ list, line, focus, small }: { list: Pin[]; line: Pin[]; focus?: Pin; /** Inside a page: it stays still unless opened, so the page scrolls under the finger. */ small?: 'still' | 'move' }) {
   const c = useColors(), camera = useRef<Camera>(null), source = useRef<ShapeSource>(null), shown = focus ? [focus] : list, ids = shown.map((p) => p.id).join();
   // A new layer moves the same map, instead of drawing a new one.
   useEffect(() => { camera.current?.setCamera({ ...around(shown), animationDuration: 600 }); }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -32,7 +32,7 @@ export function Satellite({ list, line, focus }: { list: Pin[]; line: Pin[]; foc
     } else { const p = list.find((x) => x.id === f.properties?.pin); if (p) openPlace(p.place.id); }
   };
   return (
-    <MapView style={{ flex: 1 }} styleURL={Mapbox.StyleURL.SatelliteStreet} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: BAR, left: space.l }} attributionPosition={{ bottom: BAR, right: space.l }}>
+    <MapView style={{ flex: 1 }} styleURL={Mapbox.StyleURL.SatelliteStreet} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: small ? space.s : BAR, left: space.l }} attributionPosition={{ bottom: small ? space.s : BAR, right: space.l }} scrollEnabled={small !== 'still'} zoomEnabled={small !== 'still'} rotateEnabled={!small} pitchEnabled={!small}>
       <Camera ref={camera} defaultSettings={around(shown)} />
       {line.length > 1 ? <ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(point) } }}><LineLayer id="route-line" style={{ lineColor: '#ffffff', lineWidth: 2, lineDasharray: [2, 1.5] }} /></ShapeSource> : null}
       <ShapeSource id="pins" ref={source} shape={points} cluster clusterRadius={44} clusterMaxZoomLevel={12} onPress={(e) => { if (e.features[0]) void press(e.features[0]); }}>
