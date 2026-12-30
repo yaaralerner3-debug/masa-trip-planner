@@ -1,6 +1,6 @@
 name: iPhone TestFlight
 # Signs the app and sends it to TestFlight. Only the people invited there can install it; nothing goes to the App Store.
-# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 28.12.2026, with the small additions.
+# Runs only when this file changes. Without the keys, or before the app exists at Apple, it stops before the Mac. Last asked for: 30.12.2026, with the Mapbox map, the bookings checklist and the Vietnam guide.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]
@@ -58,11 +58,13 @@ jobs:
       # Signed only on this machine, to keep what the app and the widget share. Apple's own signature is added in the next step.
       - name: Archive
         run: |
+          case "$EXPO_PUBLIC_MAPBOX_TOKEN" in pk.*) echo "map key: found";; *) echo "map key: missing, only the drawn map";; esac
           xcodebuild archive -workspace ios/app.xcworkspace -scheme app -configuration Release -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/dd CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM="$TEAM" COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; exit 1; }
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_PUBLIC_TRIP_URL: ${{ secrets.TRIP_URL }}
           EXPO_PUBLIC_TRIP_KEY: ${{ secrets.TRIP_KEY }}
+          EXPO_PUBLIC_MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
       - name: Sign and send
         run: |
           umask 077
