@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { likeKey, special } from '@/engine/special';
 import { Weather } from '@/components/weather';
 import { AddButton, coverOf, openCountry, useMatch, Percent } from '@/components/cards';
-import { goBack, Screen } from '@/components/screen';
+import { goBack, Screen, useStatusCover } from '@/components/screen';
 import { Bullets, Button, Card, Chip, H2, LinkText, Note, Photo, RoundButton, Row, Shade, T, Wrap } from '@/components/ui';
 import { country, GUIDE, LEVELS, place, type Place, type Sight } from '@/engine/catalog';
 import { countDays, MONTHS, span, today } from '@/engine/dates';
@@ -76,14 +76,14 @@ function Fit({ p }: { p: Place }) {
 const PARTS = [['sights', 'אטרקציות'], ['guide', 'לדעת לפני'], ['say', 'מה אומרים'], ['food', 'אוכל'], ['stay', 'לינה'], ['go', 'להגיע']] as const;
 
 export function PlaceScreen({ id }: { id: string }) {
-  const c = useColors(), p = place(id), me = useMe(), s = useStore(), route = s.route, scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false), [allMore, setAllMore] = useState(false);
+  const c = useColors(), p = place(id), me = useMe(), s = useStore(), route = s.route, scroll = useRef<ScrollViewInstance>(null), y = useRef<Record<string, number>>({}), [all, setAll] = useState(false), [allMore, setAllMore] = useState(false), bar = useStatusCover();
   if (!p) return <Screen paint="x-karst" title="המקום לא נמצא" back><Note>אפשר לחזור לגילוי ולבחור אחר.</Note></Screen>;
   const land = country(p.country)!, d = p.deep, sights = [...p.sights].sort((a, b) => Number(b.must) - Number(a.must)), mine = me.saved.filter((x) => x.place === id), dates = stayDates(route, id, today());
   const has = { sights: sights.length, guide: p.guide?.length ?? 0, say: p.voices.length + (d?.said.length ?? 0) + (p.google ? 1 : 0) + p.clips.length, food: p.food.length, stay: p.stays.length, go: 1 };
   const spot = (k: string) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => { y.current[k] = e.nativeEvent.layout.y; } });
   const base = useRef(0);
   return (
-    <ScrollView ref={scroll} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never">
+    <View style={{ flex: 1 }}><ScrollView onScroll={bar.onScroll} scrollEventThrottle={32} ref={scroll} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never">
       <Gallery p={p} />
       <View onLayout={(e) => { base.current = e.nativeEvent.layout.y; }} style={{ backgroundColor: c.paper, borderTopStartRadius: 28, borderTopEndRadius: 28, marginTop: -28, paddingTop: space.xl }}>
         <View style={{ paddingHorizontal: space.xl, gap: space.m }}>
@@ -129,6 +129,6 @@ export function PlaceScreen({ id }: { id: string }) {
           <Button soft small title="במפה" icon="map" onPress={() => router.navigate({ pathname: '/map', params: { at: id } })} /><Button soft small title="לפתוח בגוגל מפות" onPress={() => openUrl(mapsLink(p))} /><Button soft small title={`הכול על ${land.name}`} onPress={() => openCountry(land.id)} /></Card></View>
         <T kind="tiny" color="soft" style={{ marginHorizontal: space.xl }}>מחירים ושעות משתנים. מה שיש לו קישור נבדק בדצמבר 2026, וההסברים הכלליים עוד לא אומתו מול מקור רשמי.</T>
       </View>
-    </ScrollView>
+    </ScrollView>{bar.cover}</View>
   );
 }

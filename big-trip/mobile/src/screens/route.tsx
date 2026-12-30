@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
 import { coverOf, openPlace, WayLine } from '@/components/cards';
 import { DateField } from '@/components/date-field';
-import { Scene } from '@/components/screen';
+import { Scene, useStatusCover } from '@/components/screen';
 import { Button, Card, Chip, Photo, RoundButton, Shade, T } from '@/components/ui';
 import { country, place } from '@/engine/catalog';
 import { countDays, countPlaces, MONTHS, span } from '@/engine/dates';
@@ -54,7 +54,7 @@ function StopCard({ s, last, before }: { s: Scheduled; last: boolean; before?: S
 }
 
 export function RouteScreen() {
-  const c = useColors(), s = useStore(), me = useMe(), stops = useMemo(() => schedule(s.route), [s.route]), list = useRef<FlatList<Scheduled>>(null);
+  const c = useColors(), s = useStore(), me = useMe(), stops = useMemo(() => schedule(s.route), [s.route]), list = useRef<FlatList<Scheduled>>(null), bar = useStatusCover();
   const [undo, setUndo] = useState<Trip | null>(null);
   const [more, setMore] = useState(false);
   const [only, setOnly] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export function RouteScreen() {
   const warnings = [...landWarnings(Object.fromEntries(ids.map((id) => [id, groups.filter((g) => g.country === id).reduce((n, g) => n + g.days, 0)]))).filter((w) => !s.route.warnings?.length || !w.includes('דרכון')), ...(s.route.warnings ?? [])];
   const back = async () => { if (await ask('להחזיר את המסלול הקודם?', `יש בו ${countPlaces(s.previous!.stops.length)}. מה שרואים עכשיו יוחלף, ואפשר לחזור גם אליו.`, 'להחזיר')) { setUndo(null); update((x) => (x.previous ? { ...x, route: x.previous, previous: x.route.stops.length ? x.route : null } : x)); } };
   return (
-    <FlatList ref={list} data={shown} keyExtractor={(x) => x.id} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never" initialNumToRender={4} windowSize={7}
+    <View style={{ flex: 1 }}><FlatList onScroll={bar.onScroll} scrollEventThrottle={32} ref={list} data={shown} keyExtractor={(x) => x.id} style={{ flex: 1, backgroundColor: c.paper }} contentContainerStyle={{ paddingBottom: BAR }} contentInsetAdjustmentBehavior="never" initialNumToRender={4} windowSize={7}
       renderItem={({ item, index }) => <StopCard s={item} before={index ? stops[item.index - 1] : undefined} last={item.index === stops.length - 1} />}
       ListHeaderComponent={
         <>
@@ -103,6 +103,6 @@ export function RouteScreen() {
           ) : <Card><T kind="h2">עוד לא בחרנו מקומות</T><T>נכנסים למדינה, רואים מה יש בה, ולוחצים על הפלוס.</T><Button title="לבנות לי מסלול" onPress={() => router.push('/build')} /><Button soft title="לבחור מקומות לבד" onPress={() => router.navigate('/discover')} />{s.previous ? <Button soft title="להחזיר את המסלול הקודם" onPress={back} /> : null}</Card>}
         </>
       }
-    />
+    />{bar.cover}</View>
   );
 }
