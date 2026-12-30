@@ -79,8 +79,18 @@
       "expo-sqlite",
       "expo-sharing",
       "@react-native-community/datetimepicker",
-      "react-native-maps",
-      ["expo-secure-store", { "faceIDPermission": "כדי לשמור את החיבור לטלפון השני בצורה מאובטחת." }],
+      [
+        "@rnmapbox/maps",
+        {
+          "RNMapboxMapsVersion": "11.33.0"
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "כדי לשמור את החיבור לטלפון השני בצורה מאובטחת."
+        }
+      ],
       "./plugins/hebrew-widget",
       [
         "expo-widgets",
@@ -92,7 +102,12 @@
               "name": "TodayWidget",
               "displayName": "היום בטיול",
               "description": "איפה אנחנו היום, מה הזמנו ומה עושים.",
-              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "accessoryRectangular"]
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium",
+                "systemLarge",
+                "accessoryRectangular"
+              ]
             }
           ]
         }

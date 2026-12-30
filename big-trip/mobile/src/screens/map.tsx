@@ -9,7 +9,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { openPlace } from '@/components/cards';
 import { shapesIn } from '@/components/land';
 import { placePin, type Pin } from '@/components/pin';
-import { Satellite } from '@/components/satellite';
+import { hasSatellite, Satellite } from '@/components/satellite';
 import { TopIcons } from '@/components/top-icons';
 import { Chip, RoundButton, T, touch } from '@/components/ui';
 import { country, place, places } from '@/engine/catalog';
@@ -31,7 +31,7 @@ export function MapScreen({ at }: { at?: string }) {
   const c = useColors(), top = useSafeAreaInsets().top, s = useStore(), me = useMe(), route = useMemo(() => s.route.stops.map((x) => spotOf(x.id)!), [s.route.stops]);
   const saved = useMemo(() => { const n = new Map<string, string[]>(); for (const x of me.saved) if (x.place && place(x.place)) n.set(x.place, [...(n.get(x.place) ?? []), x.name]); return [...n].map(([id, l]) => ({ ...spotOf(id)!, text: `${l.length === 1 ? 'שמור כאן' : `${l.length} שמורים`}: ${l.slice(0, 5).join(', ')}` })); }, [me.saved]);
   const focus = at ? spotOf(at) : undefined;
-  const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [sat, setSat] = useState(true), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
+  const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [sat, setSat] = useState(hasSatellite), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
   const [seenAt, setSeenAt] = useState(at);
   const list = layer === 'המסלול' ? route : layer === 'אהובים' ? s.favorites.map(spotOf).filter((p): p is Pin => !!p) : { 'כל המקומות': ALL, אטרקציות: SIGHTS, דירוג: RATED, לינה: STAYS, שמורים: saved }[layer];
   // The buttons above cover this much of the map, so the route starts below them.
@@ -87,7 +87,7 @@ export function MapScreen({ at }: { at?: string }) {
       )}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: sat ? c.bar : c.sea }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, gap: space.s }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2" style={sat ? { backgroundColor: c.bar, paddingHorizontal: space.m, borderRadius: 14, overflow: 'hidden' } : undefined}>מפה</T><Chip title={sat ? 'למפה מצוירת' : 'ללוויין'} onPress={() => { setSat(!sat); setOpen([]); }} /></View><TopIcons /></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2" style={sat ? { backgroundColor: c.bar, paddingHorizontal: space.m, borderRadius: 14, overflow: 'hidden' } : undefined}>מפה</T>{hasSatellite ? <Chip title={sat ? 'למפה מצוירת' : 'ללוויין'} onPress={() => { setSat(!sat); setOpen([]); }} /> : null}</View><TopIcons /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}</ScrollView>
         {sat ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>הלוויין צריך אינטרנט. בלי קליטה משתמשים במפה המצוירת.</T> : !list.length ? <T style={{ backgroundColor: c.bar, padding: space.m, borderRadius: 14 }}>{EMPTY[layer]}</T> : null}
       </View>

@@ -1,26 +1,46 @@
+import Mapbox, { Camera, CircleLayer, LineLayer, MapView, ShapeSource, SymbolLayer } from '@rnmapbox/maps';
 import { useEffect, useRef } from 'react';
-import MapView, { Marker, Polyline } from 'react-native-maps';
-import { BAR, useColors } from '@/theme';
+import { BAR, space, useColors } from '@/theme';
 import { openPlace } from './cards';
 import type { Pin } from './pin';
 
-const point = (p: Pin) => ({ latitude: p.at[0], longitude: p.at[1] });
-/** The part of the earth that holds all the pins, with some air around them. */
+/** A public token, made to sit inside an app. It comes from the build, never from the repository. */
+const TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
+export const hasSatellite = TOKEN.startsWith('pk.');
+if (hasSatellite) { void Mapbox.setAccessToken(TOKEN); Mapbox.setTelemetryEnabled(false); }
+
+const point = (p: Pin) => [p.at[1], p.at[0]];
+/** The part of the earth that holds all the pins, as far out as the whole globe. */
 function around(l: Pin[]) {
-  if (!l.length) return { latitude: 20, longitude: 100, latitudeDelta: 70, longitudeDelta: 70 };
-  const lat = l.map((p) => p.at[0]), lon = l.map((p) => p.at[1]), mid = (a: number[]) => (Math.min(...a) + Math.max(...a)) / 2, span = (a: number[]) => Math.min(120, Math.max(1.5, (Math.max(...a) - Math.min(...a)) * 1.4));
-  return { latitude: mid(lat), longitude: mid(lon), latitudeDelta: span(lat), longitudeDelta: span(lon) };
+  if (!l.length) return { centerCoordinate: [100, 20], zoomLevel: 1.4 };
+  if (l.length === 1) return { centerCoordinate: point(l[0]), zoomLevel: 9 };
+  const lat = l.map((p) => p.at[0]), lon = l.map((p) => p.at[1]), span = Math.max(Math.max(...lon) - Math.min(...lon), (Math.max(...lat) - Math.min(...lat)) * 1.6, 0.05);
+  return { centerCoordinate: [(Math.min(...lon) + Math.max(...lon)) / 2, (Math.min(...lat) + Math.max(...lat)) / 2], zoomLevel: Math.max(1.2, Math.min(12, Math.log2(360 / span) - 0.4)) };
 }
 
-/** Apple's satellite map, a globe when far enough. It needs internet, so the drawn map is one tap away. */
+/** Mapbox satellite with names, a globe when far enough. It needs internet, so the drawn map is one tap away. */
 export function Satellite({ list, line, focus }: { list: Pin[]; line: Pin[]; focus?: Pin }) {
-  const c = useColors(), map = useRef<MapView>(null), shown = focus ? [focus] : list, ids = shown.map((p) => p.id).join();
+  const c = useColors(), camera = useRef<Camera>(null), source = useRef<ShapeSource>(null), shown = focus ? [focus] : list, ids = shown.map((p) => p.id).join();
   // A new layer moves the same map, instead of drawing a new one.
-  useEffect(() => { map.current?.animateToRegion(around(shown), 500); }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { camera.current?.setCamera({ ...around(shown), animationDuration: 600 }); }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  const points: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: list.map((p) => ({ type: 'Feature', id: p.id, properties: { pin: p.id, name: p.badge ? `${p.name} · ${p.badge}` : p.name }, geometry: { type: 'Point', coordinates: point(p) } })) };
+  /** A bunch opens up, a single pin opens its page. */
+  const press = async (f: GeoJSON.Feature) => {
+    if (f.properties?.cluster) {
+      const zoom = await source.current?.getClusterExpansionZoom(f as never);
+      camera.current?.setCamera({ centerCoordinate: (f.geometry as GeoJSON.Point).coordinates, zoomLevel: (zoom ?? 8) + 0.3, animationDuration: 500 });
+    } else { const p = list.find((x) => x.id === f.properties?.pin); if (p) openPlace(p.place.id); }
+  };
   return (
-    <MapView ref={map} style={{ flex: 1 }} mapType="hybridFlyover" showsUserLocation={false} initialRegion={around(shown)} mapPadding={{ top: 0, left: 0, right: 0, bottom: BAR }}>
-      {list.map((p) => <Marker key={p.id} coordinate={point(p)} title={p.badge ? `${p.name}, ${p.badge} מתוך 5` : p.name} description="לחיצה כאן פותחת" pinColor={c.deep} onCalloutPress={() => openPlace(p.place.id)} />)}
-      {line.length > 1 ? <Polyline coordinates={line.map(point)} strokeColor="#fff" strokeWidth={2} /> : null}
+    <MapView style={{ flex: 1 }} styleURL={Mapbox.StyleURL.SatelliteStreet} projection="globe" scaleBarEnabled={false} logoPosition={{ bottom: BAR, left: space.l }} attributionPosition={{ bottom: BAR, right: space.l }}>
+      <Camera ref={camera} defaultSettings={around(shown)} />
+      {line.length > 1 ? <ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(point) } }}><LineLayer id="route-line" style={{ lineColor: '#ffffff', lineWidth: 2, lineDasharray: [2, 1.5] }} /></ShapeSource> : null}
+      <ShapeSource id="pins" ref={source} shape={points} cluster clusterRadius={44} clusterMaxZoomLevel={12} onPress={(e) => { if (e.features[0]) void press(e.features[0]); }}>
+        <CircleLayer id="bunch" filter={['has', 'point_count']} style={{ circleColor: c.deep, circleRadius: 19, circleStrokeColor: '#ffffff', circleStrokeWidth: 2.5 }} />
+        <SymbolLayer id="bunch-count" filter={['has', 'point_count']} style={{ textField: ['get', 'point_count_abbreviated'], textColor: '#ffffff', textSize: 14, textAllowOverlap: true }} />
+        <CircleLayer id="one" filter={['!', ['has', 'point_count']]} style={{ circleColor: c.deep, circleRadius: 10, circleStrokeColor: '#ffffff', circleStrokeWidth: 3 }} />
+        <SymbolLayer id="one-name" filter={['!', ['has', 'point_count']]} style={{ textField: ['get', 'name'], textColor: '#ffffff', textHaloColor: '#10201a', textHaloWidth: 1.4, textSize: 13, textOffset: [0, 1.4], textAnchor: 'top' }} />
+      </ShapeSource>
     </MapView>
   );
 }
