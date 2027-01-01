@@ -26,6 +26,8 @@ const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string =>
 /** Document ids become file names, so they may hold nothing but letters and digits. */
 const safeId = (x: unknown) => (typeof x === 'string' && /^[\w-]{1,40}$/.test(x) ? x : '');
 
+const isSpot = (x: unknown): x is [number, number] => Array.isArray(x) && x.length === 2 && x.every((n) => typeof n === 'number' && Number.isFinite(n)) && Math.abs(x[0]) <= 90 && Math.abs(x[1]) <= 180;
+
 const readFiles = (x: unknown, files: Files): DocumentEntry[] =>
   list(x).filter((d) => safeId(d.id) && files[d.id as string]).map((d) => ({ id: safeId(d.id), kind: text(d.kind, 20), name: text(d.name, 80), type: text(d.type, 60), size: Number(d.size) || 0, date: isDate(d.date) ? d.date : '' }));
 const whole = (n: unknown, below: number): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < below;
@@ -67,7 +69,7 @@ function readPerson(p: Obj, files: Files): Person | null {
     ...(obj(p.card) ? { card: Object.fromEntries(CARD.map(([k]) => [k, text(obj(p.card)![k], 200)]).filter(([, v]) => v)) } : {}),
     saved: list(p.saved).filter((s) => text(s.name)).map((s) => ({
       id: text(s.id, 40), name: text(s.name), type: text(s.type, 20), country: text(s.country, 40), ...(typeof s.place === 'string' && place(s.place) ? { place: s.place } : {}),
-      ...(s.area ? { area: text(s.area) } : {}), ...(s.text ? { text: text(s.text, 1500) } : {}), ...(s.query ? { query: text(s.query, 300) } : {}),
+      ...(s.area ? { area: text(s.area) } : {}), ...(s.text ? { text: text(s.text, 1500) } : {}), ...(s.query ? { query: text(s.query, 300) } : {}), ...(isSpot(s.at) ? { at: s.at } : {}),
     })),
     taste: { ...([0, 1, 2].includes(t.money as number) ? { money: t.money as 0 | 1 | 2 } : {}), ...([0, 1, 2, 3].includes(t.leg as number) ? { leg: t.leg as 0 | 1 | 2 | 3 } : {}), ...(typeof t.smallPlanes === 'boolean' ? { smallPlanes: t.smallPlanes } : {}) },
     address: oneOf(p.address, ['f', 'm'] as const, 'f'), passports: passports.length ? passports : ['il'],
@@ -93,6 +95,16 @@ function readRoute(r: Obj): Route {
 }
 
 /** Reads a backup without trusting it: broken parts are dropped, the rest is kept. */
+/** A small file that only says where saved places are. It adds to what is on the phone and replaces nothing. */
+export function readSpots(raw: string): Record<string, [number, number]> | null {
+  try {
+    const j = obj(JSON.parse(raw)), l = j?.app === `${APP}-spots` ? obj(j.at) : null;
+    return l && Object.fromEntries(Object.entries(l).filter((e): e is [string, [number, number]] => isSpot(e[1])));
+  } catch { return null; }
+}
+/** By name, as the same place has another id on the other phone. */
+export const placeSaved = (people: Person[], at: Record<string, [number, number]>) => people.map((p) => ({ ...p, saved: p.saved.map((x) => (Object.hasOwn(at, x.name) ? { ...x, at: at[x.name] } : x)) }));
+
 export function readBackup(raw: string): ReadResult {
   let j: Obj | null;
   try { j = obj(JSON.parse(raw)); } catch { return { ok: false }; }

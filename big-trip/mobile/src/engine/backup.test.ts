@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyState, type AppState } from '../state/model';
-import { readBackup, writeBackup } from './backup';
+import { placeSaved, readBackup, readSpots, writeBackup } from './backup';
 
 const full = (): AppState => {
   const s = emptyState();
@@ -81,5 +81,20 @@ describe('backup', () => {
     const w = readBackup(writeBackup(s, { f1: 'AAAA' })), without = readBackup(writeBackup(s, {}));
     expect(w.ok && w.state).toEqual(s);
     expect(without.ok && [without.missing, without.state.people[0].diary[0].text, without.state.people[0].diary[0].photos]).toEqual([1, 'היה יפה', []]);
+  });
+});
+
+describe('positions of saved places', () => {
+  it('are added by name, and nothing else changes', () => {
+    const s = full();
+    s.people[0].saved = [{ id: 'a', name: 'Cafe One', type: 'cafe', country: 'thailand' }, { id: 'b', name: 'Two', type: 'sight', country: 'laos' }];
+    const at = readSpots(JSON.stringify({ app: 'big-trip-spots', at: { 'Cafe One': [18.8, 98.9], Bad: [200, 1], Worse: 'x' } }))!;
+    expect(at).toEqual({ 'Cafe One': [18.8, 98.9] });
+    const now = placeSaved(s.people, at);
+    expect(now[0].saved).toEqual([{ ...s.people[0].saved[0], at: [18.8, 98.9] }, s.people[0].saved[1]]);
+    const back = readBackup(writeBackup({ ...s, people: now }, {}));
+    expect(back.ok && back.state.people[0].saved[0].at).toEqual([18.8, 98.9]);
+    expect(readSpots(writeBackup(s, {}))).toBeNull();
+    expect(readSpots('no')).toBeNull();
   });
 });

@@ -83,7 +83,7 @@ const km = (a: string, b: string) => kept(a < b ? `${a}~${b}` : `${b}~${a}`, () 
 const kmLand = (a: string, b: string) => (a === b ? 0 : kept(a < b ? `@${a}~${b}` : `@${b}~${a}`, () => distance(country(a)!.info!.at, country(b)!.info!.at)));
 
 /** How much guides and travellers push for a place, 0 to 1.8: the share of guides that name it, and what people wrote about it. */
-const recommended = (x: Place) => (x.famous ? (1.5 * x.famous[0]) / x.famous[1] : 0) + Math.min(0.3, x.voices.length * 0.1);
+export const recommended = (x: Place) => (x.famous ? (1.5 * x.famous[0]) / x.famous[1] : 0) + Math.min(0.3, x.voices.length * 0.1);
 
 /** Entry is a problem with an Israeli passport: such a country is never added on its own, only when asked for, and then it is said out loud. */
 export const entryProblem = (c: Country) => !!c.noEntry || /אין יחסים דיפלומטיים|לאסור כניסה/.test(c.info?.visa ?? '');
@@ -110,7 +110,7 @@ export function fixedStops(r: Route, day: string): Fixed[] {
 }
 
 /** Shortest order through a list, entering from one place and leaving toward another. */
-function chain(list: Stop[], from: string | null, to: string | null): Stop[] {
+export function chain(list: Stop[], from: string | null, to: string | null): Stop[] {
   if (list.length < 2) return list;
   const land = place(list[0].id)!.country, jump = (q: string | null) => !!q && place(q)!.country !== land && kmLand(place(q)!.country, land) > 700;
   if (jump(from)) from = null;
@@ -164,7 +164,7 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
 
   // 2. How much each country is worth, how many days it can hold and how many it needs.
   const all = countries.map((c) => c.id).filter(canPlan), room = new Map<string, number>(), worth = new Map<string, number>(), need = new Map<string, number>();
-  const cost = (c: string) => country(c)!.info!.cost[a.level];
+  const cost = (c: string) => costOf(c, a.level);
   for (const c of all) {
     const l = placesIn.get(c) ?? [], top = l.map((x) => value.get(x.id)!).sort((x, y) => y - x).slice(0, 6);
     room.set(c, l.reduce((n, x) => n + x.days[2], 0));
@@ -363,42 +363,51 @@ export function buildPlan(a: Ask, id: StyleId): Plan {
   });
 
   // 6. Checks and numbers. A plan that moved something fixed, or that visits a country twice, is not valid.
-  let n = 0;
+  const x = measure(stops.map((q) => ({ ...q, why: why.get(q.id) ?? [] })), a, id), done = x.stops, lands = x.countries, daysIn = x.daysIn;
+  for (const f of fixed) { const s = done.find((q) => q.id === f.id); if (!s || s.from !== f.from || s.days !== f.days) ok = false; }
+  if (new Set(done.map((s) => s.id)).size !== done.length) ok = false;
+  /** Returning to a country is allowed only when what is fixed already does so. */
+  const twice = (l: string[]) => l.length - new Set(l).size, fixedOrder = fixed.map((f) => f.country).filter((c, i, l) => c !== l[i - 1]);
+  if (twice(lands) > twice(fixedOrder)) ok = false;
+  const name = (c: string) => country(c)?.name ?? c, warnings: string[] = [];
+  if (unknown.length) warnings.push(`עוד אין מספיק מידע כדי לתכנן את ${unknown.map(name).join(', ')}.`);
+  if (dropped.length) warnings.push(`לא נכנסו בזמן הזה: ${dropped.map(name).join(', ')}.`);
+  const lost = free.filter((c) => !daysIn[c] && !dropped.includes(c));
+  if (lost.length) warnings.push(`לא נמצא מקום ל${lost.map(name).join(', ')}.`);
+  if (short) warnings.push(`אין מספיק מקומות מוכרים לכל הזמן, אז המסלול קצר ב־${countDays(short)}. אפשר להוסיף מדינה.`);
+  const own = landWarnings(daysIn).length;
+  return { ...x, ok: ok && done.length > 0, warnings: [...x.warnings.slice(0, own), ...warnings, ...x.warnings.slice(own)] };
+}
+
+const costOf = (c: string, level: 0 | 1 | 2) => country(c)?.info?.cost[level] ?? 0;
+export type Laid = Pick<PlanStop, 'id' | 'days' | 'fixed' | 'locked' | 'why'>;
+/** Dates, seasons, attractions, roads and money for stops in a given order. The same numbers for a plan that was built and for one that was changed by hand. */
+export function measure(stops: Laid[], a: Pick<Ask, 'person' | 'first' | 'level'>, id: StyleId): Plan {
+  const p = a.person, style: Style = STYLES[id], pace = (one(p, 'pace') ?? 1) as 0 | 1 | 2, when = (d: number) => monthAt(a.first, d);
   const pacing = [0.6, 0.85, 1.2][pace], resting = [3, 7, 9][one(p, 'rest') ?? 1];
+  let n = 0;
   const done: PlanStop[] = stops.map((s) => {
     const x = place(s.id)!, from = n, hours = Math.max(0.5, (s.days - (s.days < 3 ? 0 : Math.floor(s.days / resting))) * pacing - 0.25), see: string[] = [];
     n += s.days;
     let used = 0;
     for (const q of sightsFor(x, p, style.tags)) { const h = q.days || 0.5; if (h <= s.days && (used + h <= hours + 0.01 || !see.length)) { see.push(q.id); used += h; } }
-    return { ...s, country: x.country, from, why: why.get(s.id) ?? [], season: seasonIn(x, when(from + (s.days >> 1))), see };
+    return { id: s.id, days: s.days, why: s.why, ...(s.fixed ? { fixed: s.fixed } : {}), ...(s.locked ? { locked: true } : {}), country: x.country, from, season: seasonIn(x, when(from + (s.days >> 1))), see };
   });
-  for (const f of fixed) { const s = done.find((q) => q.id === f.id); if (!s || s.from !== f.from || s.days !== f.days) ok = false; }
-  const lands: string[] = [];
+  const lands: string[] = [], daysIn: Record<string, number> = {};
   for (const s of done) if (lands[lands.length - 1] !== s.country) lands.push(s.country);
-  if (new Set(done.map((s) => s.id)).size !== done.length) ok = false;
-  /** Returning to a country is allowed only when what is fixed already does so. */
-  const twice = (l: string[]) => l.length - new Set(l).size, fixedOrder = fixed.map((f) => f.country).filter((c, i, l) => c !== l[i - 1]);
-  if (twice(lands) > twice(fixedOrder)) ok = false;
-  const daysIn: Record<string, number> = {};
-  let good = 0, badDays = 0, dist = 0;
+  let good = 0, badDays = 0, dist = 0, hours = 0, unsure = 0;
   done.forEach((s, i) => {
     daysIn[s.country] = (daysIn[s.country] ?? 0) + s.days;
-    if (i) dist += km(done[i - 1].id, s.id);
     for (let k = 0; k < s.days; k++) { const v = seasonIn(place(s.id)!, when(s.from + k)); if (v === 'good') good++; if (v === 'bad') badDays++; }
+    if (!i) return;
+    dist += km(done[i - 1].id, s.id);
+    const h = legHours(done[i - 1].id, s.id, p.taste);
+    if (h === null) unsure++; else hours += h;
   });
-  const name = (c: string) => country(c)?.name ?? c, uniq = [...new Set(lands)], warnings = landWarnings(daysIn);
-  if (unknown.length) warnings.push(`עוד אין מספיק מידע כדי לתכנן את ${unknown.map(name).join(', ')}.`);
-  if (dropped.length) warnings.push(`לא נכנסו בזמן הזה: ${dropped.map(name).join(', ')}.`);
-  const lost = free.filter((c) => !daysIn[c] && !dropped.includes(c));
-  if (lost.length) warnings.push(`לא נמצא מקום ל${lost.map(name).join(', ')}.`);
-  const tight = uniq.filter((c) => daysIn[c] < country(c)!.info!.stay.min);
-  if (tight.length) warnings.push(`קצר יחסית: ${tight.map((c) => `${name(c)} (${countDays(daysIn[c])}, מומלץ לפחות ${country(c)!.info!.stay.min})`).join(', ')}.`);
-  if (short) warnings.push(`אין מספיק מקומות מוכרים לכל הזמן, אז המסלול קצר ב־${countDays(short)}. אפשר להוסיף מדינה.`);
-  const wet = done.filter((s) => s.season === 'bad');
+  const uniq = [...new Set(lands)], warnings = landWarnings(daysIn), tight = uniq.filter((c) => daysIn[c] < (country(c)!.info?.stay.min ?? 0)), wet = done.filter((s) => s.season === 'bad');
+  if (tight.length) warnings.push(`קצר יחסית: ${tight.map((c) => `${country(c)!.name} (${countDays(daysIn[c])}, מומלץ לפחות ${country(c)!.info!.stay.min})`).join(', ')}.`);
   if (wet.length) warnings.push(`לא בעונה: ${wet.slice(0, 5).map((s) => place(s.id)!.name).join(', ')}${wet.length > 5 ? ` ועוד ${wet.length - 5}` : ''}.`);
-  let hours = 0, unsure = 0;
-  done.forEach((s, i) => { if (!i) return; const h = legHours(done[i - 1].id, s.id, p.taste); if (h === null) unsure++; else hours += h; });
-  return { road: { hours, unknown: unsure }, style: id, ok: ok && done.length > 0, stops: done, countries: lands, daysIn, days: n, km: dist, good: n && a.first !== null ? good / n : null, badDays, usd: uniq.reduce((s, c) => s + cost(c) * daysIn[c], 0), warnings, first: a.first };
+  return { road: { hours, unknown: unsure }, style: id, ok: done.length > 0, stops: done, countries: lands, daysIn, days: n, km: dist, good: n && a.first !== null ? good / n : null, badDays, usd: uniq.reduce((s, c) => s + costOf(c, a.level) * daysIn[c], 0), warnings, first: a.first };
 }
 
 /** The first day used for seasons: the date that was set, or the month from the questionnaire. */

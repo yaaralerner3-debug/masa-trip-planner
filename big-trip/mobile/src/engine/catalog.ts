@@ -29,8 +29,8 @@ export type Place = {
   google?: { of: string; score: number; count: number; url: string; quotes: { user: string; stars: number; when: string; text: string }[] };
   clips: { url: string; user: string; views: number; text: string }[];
   trails: { name: string; km: number; up: number; min: number; score: number; level: string; url: string }[];
-  food: { name: string; text: string; photo?: string; url: string; note?: string; score?: number; count?: number }[];
-  stays: { name: string; type: string; /** Shekels for two for a night. Missing when only a guide recommends it. */ price?: number; score?: number; count?: number; area?: string; text?: string; extras: string[]; url: string }[];
+  food: { name: string; text: string; photo?: string; url: string; note?: string; score?: number; count?: number; at?: LatLon }[];
+  stays: { name: string; type: string; /** Shekels for two for a night. Missing when only a guide recommends it. */ price?: number; score?: number; count?: number; area?: string; text?: string; extras: string[]; url: string; /** Where it stands, when a map source knows a place by this name. */ at?: LatLon }[];
   /** What a travel agent would tell you before you go, each with its source. */
   guide?: { k: GuideKind; text: string; url: string }[];
   /** More to do, from guides. Lighter than an attraction: no photo and no days. */

@@ -8,25 +8,28 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 import { openPlace } from '@/components/cards';
 import { shapesIn } from '@/components/land';
+import { Icon } from '@/components/icon';
 import { placePin, type Pin } from '@/components/pin';
 import { FACE, PinFace } from '@/components/pin-face';
 import { hasSatellite, Satellite } from '@/components/satellite';
+import { keepKinds, readKinds, SPOT_KINDS, SpotFace } from '@/components/spot-face';
 import { TopIcons } from '@/components/top-icons';
 import { Chip, RoundButton, T, touch } from '@/components/ui';
 import { country, place, places } from '@/engine/catalog';
-import { fit, group, project, zoomAt, type View as MapWindow } from '@/engine/map-view';
+import { today } from '@/engine/dates';
+import { CLOSE_K, fit, group, project, zoomAt, type View as MapWindow } from '@/engine/map-view';
+import { linkOf, savedSpots, spotLink, SPOTS, type SpotKind } from '@/engine/spots';
+import { stayDates, type StayDates } from '@/engine/stays';
 import { shareRoute } from '@/engine/ways';
 import { useMe, useStore } from '@/state/store';
-import { BAR, lift, space, useColors } from '@/theme';
+import { BAR, lift, radius, space, useColors } from '@/theme';
+import { openUrl } from '@/utils/open';
 
-const LAYERS = ['המסלול', 'אהובים', 'כל המקומות', 'אטרקציות', 'דירוג', 'לינה', 'שמורים'] as const;
+const LAYERS = ['המסלול', 'אהובים', 'כל המקומות', 'דירוג', 'שמורים'] as const;
 const EMPTY: Partial<Record<(typeof LAYERS)[number], string>> = { המסלול: 'עוד אין מקומות במסלול.', אהובים: 'עוד לא סימנת מקומות בלב.', שמורים: 'עוד אין מקומות שמורים.' };
 const ALL = places.map(placePin);
-/** Only attractions whose exact position is known. */
-const SIGHTS: Pin[] = places.flatMap((p) => p.sights.filter((x) => x.at).map((x) => ({ id: `${p.id}/${x.id}`, name: x.name, at: x.at!, photo: x.photo ?? p.photos[0], text: [p.name, x.text].filter(Boolean).join('. '), place: p })));
 /** The rating belongs to whoever gave it, so its source is written on the card. */
 const RATED: Pin[] = places.filter((p) => p.google).map((p) => ({ ...placePin(p), badge: p.google!.score.toFixed(1), text: `${p.google!.of}: ${p.google!.score} מתוך 5 בגוגל, ${p.google!.count.toLocaleString('en')} ביקורות` }));
-const STAYS: Pin[] = places.filter((p) => p.stays.length).map((p) => ({ ...placePin(p), text: `${p.stays.length} מקומות לינה${p.stays.some((x) => x.price) ? `, מ־${Math.min(...p.stays.flatMap((x) => x.price ?? []))} ₪ ללילה לשניים` : ''}. ${p.stays.slice(0, 2).map((x) => x.name).join(', ')}` }));
 const spotOf = (id: string) => { const p = place(id); return p && placePin(p); };
 export function MapScreen({ at }: { at?: string }) {
   const c = useColors(), top = useSafeAreaInsets().top, s = useStore(), me = useMe(), route = useMemo(() => s.route.stops.map((x) => spotOf(x.id)!), [s.route.stops]);
@@ -34,9 +37,13 @@ export function MapScreen({ at }: { at?: string }) {
   const focus = at ? spotOf(at) : undefined;
   const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [sat, setSat] = useState(hasSatellite), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
   const [seenAt, setSeenAt] = useState(at);
-  const list = layer === 'המסלול' ? route : layer === 'אהובים' ? s.favorites.map(spotOf).filter((p): p is Pin => !!p) : { 'כל המקומות': ALL, אטרקציות: SIGHTS, דירוג: RATED, לינה: STAYS, שמורים: saved }[layer];
+  const list = layer === 'המסלול' ? route : layer === 'אהובים' ? s.favorites.map(spotOf).filter((p) => !!p) : { 'כל המקומות': ALL, דירוג: RATED, שמורים: saved }[layer];
+  const mine = useMemo(() => savedSpots(me.saved), [me.saved]), [kinds, setKinds] = useState(readKinds), [near, setNear] = useState(false);
+  /** The saved ones are seen from any distance on their own layer. Everything else waits until a city fills the screen. */
+  const alone = layer === 'שמורים', points = useMemo<Pin[]>(() => (alone ? mine : [...SPOTS.filter((x) => kinds.includes(x.kind)), ...(kinds.includes('saved') ? mine : [])]), [alone, mine, kinds]);
+  const toggle = (id: SpotKind) => { const l = kinds.includes(id) ? kinds.filter((x) => x !== id) : [...kinds, id]; setKinds(l); keepKinds(l); setOpen([]); };
   // The buttons above cover this much of the map, so the route starts below them.
-  const head = top + 112;
+  const head = top + 160;
   const start = (l: Pin[]) => { const w = fit((l.length ? l : ALL).map((p) => p.at), { w: size.w, h: size.h - BAR - head }); return { ...w, y: w.y - head / w.k }; };
   if (at !== seenAt) { setSeenAt(at); if (focus) { setLayer('כל המקומות'); setOpen([focus]); if (size.w) setView(zoomAt(fit([focus.at], size), 0.35, size.w / 2, size.h / 2)); } }
   const v = view ?? (size.w ? (focus ? zoomAt(fit([focus.at], size), 0.35, size.w / 2, size.h / 2) : start(list)) : null);
@@ -54,12 +61,15 @@ export function MapScreen({ at }: { at?: string }) {
   const both = Gesture.Simultaneous(pan.onEnd(() => { if (scale.value === 1) runOnJS(settle)(dx.value, dy.value, 1, 0, 0); }), pinch.onEnd(() => { runOnJS(settle)(dx.value, dy.value, scale.value, fx.value, fy.value); }));
   const zoom = (by: number) => v && setView(zoomAt(v, by, size.w / 2, size.h / 2));
 
-  const share = () => { const one = open.length === 1 ? open[0] : null; void Share.share({ message: one ? `${one.name}, ${country(one.place.country)!.name}\nhttps://www.google.com/maps/search/?api=1&query=${one.at.join(',')}` : shareRoute(route.map((p) => p.place)) }).catch(() => {}); };
+  const share = () => { const one = open.length === 1 ? open[0] : null, at = one?.place && country(one.place.country)?.name; void Share.share({ message: one ? `${one.name}${at ? `, ${at}` : ''}\n${one.kind ? spotLink(one.name, one.at) : `https://www.google.com/maps/search/?api=1&query=${one.at.join(',')}`}` : shareRoute(route.map((p) => p.place)) }).catch(() => {}); };
+  const dots = v && (alone || v.k >= CLOSE_K) ? points.filter((p) => { const [x, y] = project(p.at); return (x - v.x) * v.k > -30 && (y - v.y) * v.k > -30 && (x - v.x) * v.k < size.w + 30 && (y - v.y) * v.k < size.h + 30; }) : [];
+  // Close up, the points of a city take the place of its picture.
+  const covered = new Set(alone ? [] : dots.map((p) => p.place?.id));
   const shapes = v ? shapesIn(v, size.w, size.h, 5) : [];
   const line = route.map((p, i) => `${i ? 'L' : 'M'}${project(p.at).join(' ')}`).join('');
   return (
     <View style={{ flex: 1, backgroundColor: c.sea }}>
-      {sat ? <Satellite key={at ?? ''} list={list} line={layer === 'המסלול' ? route : []} focus={focus} /> : (
+      {sat ? <Satellite key={at ?? ''} list={list} points={{ list: points, always: alone }} line={layer === 'המסלול' ? route : []} focus={focus} open={open} onOpen={setOpen} onClose={setNear} /> : (
         <GestureDetector gesture={both}>
           <View style={{ flex: 1, overflow: 'hidden', direction: 'ltr' }} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} accessibilityLabel="מפה">
             {v ? (
@@ -68,7 +78,7 @@ export function MapScreen({ at }: { at?: string }) {
                   <G>{shapes.map((o, i) => <Path key={i} d={o.d} fill={c.land} stroke={c.coast} strokeWidth={0.9 / v.k} strokeLinejoin="round" />)}</G>
                   {layer === 'המסלול' && line ? <Path d={line} fill="none" stroke={c.good} strokeWidth={2.4 / v.k} strokeDasharray={`${7 / v.k} ${5 / v.k}`} strokeLinejoin="round" /> : null}
                 </Svg>
-                {group(list, v.k, 58).map((g) => {
+                {group(list.filter((p) => !covered.has(p.id)), v.k, 58).map((g) => {
                   const x = (g.x - v.x) * v.k, y = (g.y - v.y) * v.k, many = g.items.length > 1, first = g.items[0], on = open.some((p) => g.items.some((x) => x.id === p.id));
                   if (x < -30 || y < -30 || x > size.w + 30 || y > size.h + 30) return null;
                   return (
@@ -77,6 +87,17 @@ export function MapScreen({ at }: { at?: string }) {
                         <PinFace items={g.items} on={on} />
                       </Pressable>
                       {!many && v.k > 14 ? <View pointerEvents="none"><T kind="tiny" center lines={1} style={{ textShadowColor: c.land, textShadowRadius: 4 }}>{first.name}</T></View> : null}
+                    </View>
+                  );
+                })}
+                {group(dots, v.k, 50).map((g) => {
+                  const x = (g.x - v.x) * v.k, y = (g.y - v.y) * v.k, many = g.items.length > 1, first = g.items[0];
+                  return (
+                    <View key={`p${first.id}`} style={{ position: 'absolute', left: x - 70, top: y - 23, width: 140, alignItems: 'center' }} pointerEvents="box-none">
+                      <Pressable hitSlop={4} accessibilityRole="button" accessibilityLabel={many ? `${g.items.length} נקודות ליד ${first.name}` : first.name} onPress={() => { touch(); setOpen(g.items); if (many) setView(zoomAt({ ...v, x: v.x + (x - size.w / 2) / v.k, y: v.y + (y - size.h / 2) / v.k }, 2.4, size.w / 2, size.h / 2)); }}>
+                        <SpotFace items={g.items} on={open.some((p) => g.items.some((q) => q.id === p.id))} />
+                      </Pressable>
+                      {!many && v.k > CLOSE_K * 8 ? <View pointerEvents="none"><T kind="tiny" center lines={1} style={{ textShadowColor: c.land, textShadowRadius: 4 }}>{first.name}</T></View> : null}
                     </View>
                   );
                 })}
@@ -89,17 +110,32 @@ export function MapScreen({ at }: { at?: string }) {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, gap: space.s }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2" style={sat ? { backgroundColor: c.bar, paddingHorizontal: space.m, borderRadius: 14, overflow: 'hidden' } : undefined}>מפה</T>{hasSatellite ? <Chip title={sat ? 'למפה מצוירת' : 'ללוויין'} onPress={() => { setSat(!sat); setOpen([]); }} /> : null}</View><TopIcons /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}</ScrollView>
-        {sat ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>הלוויין צריך אינטרנט. בלי קליטה משתמשים במפה המצוירת.</T> : !list.length ? <T style={{ backgroundColor: c.bar, padding: space.m, borderRadius: 14 }}>{EMPTY[layer]}</T> : null}
+        {alone ? null : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{SPOT_KINDS.map((k) => { const on = kinds.includes(k.id); return (
+          <Pressable key={k.id} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={`להראות ${k.name}`} onPress={() => { touch(); toggle(k.id); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: on ? k.color : c.bar, borderWidth: 2, borderColor: k.color }}><Icon name={k.icon} color={on ? '#fff' : c.ink} size={18} /><T kind="small" color={on ? '#fff' : 'ink'}>{k.name}</T></Pressable>); })}</ScrollView>}
+        {alone ? me.saved.length > mine.length ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>{mine.length ? `ל־${mine.length} מתוך ${me.saved.length} השמורים יש מיקום מדויק.` : 'לשמורים עוד אין מיקום מדויק, אז הם מופיעים לפי עיר.'}</T> : null : kinds.length && !(sat ? near : v && v.k >= CLOSE_K) ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>מתקרבים לעיר כדי לראות נקודות מדויקות.{sat ? ' הלוויין צריך אינטרנט.' : ''}</T> : null}
+        {sat ? null : !list.length ? <T style={{ backgroundColor: c.bar, padding: space.m, borderRadius: 14 }}>{EMPTY[layer]}</T> : null}
       </View>
-      <View style={{ position: 'absolute', end: space.l, bottom: BAR + (open.length && !sat ? 190 : space.s), gap: space.s }}><RoundButton icon="around" on label="מה יש סביבי" onPress={() => router.push('/around')} /><RoundButton icon="share" on label={open.length === 1 ? `לשתף את ${open[0].name}` : 'לשתף את המסלול'} disabled={open.length !== 1 && !route.length} onPress={share} />{sat ? null : <><RoundButton icon="plus" on label="להתקרב" onPress={() => zoom(1.8)} /><RoundButton icon="minus" on label="להתרחק" onPress={() => zoom(1 / 1.8)} /></>}</View>
-      {open.length && !sat ? (
-        <View style={{ position: 'absolute', bottom: BAR - 14, start: 0, end: 0 }}>
+      <View style={{ position: 'absolute', end: space.l, bottom: BAR + (open.length ? 200 : space.s), gap: space.s }}><RoundButton icon="around" on label="מה יש סביבי" onPress={() => router.push('/around')} /><RoundButton icon="share" on label={open.length === 1 ? `לשתף את ${open[0].name}` : 'לשתף את המסלול'} disabled={open.length !== 1 && !route.length} onPress={share} />{sat ? null : <><RoundButton icon="plus" on label="להתקרב" onPress={() => zoom(1.8)} /><RoundButton icon="minus" on label="להתרחק" onPress={() => zoom(1 / 1.8)} /></>}</View>
+      {open.length ? (
+        <View style={{ position: 'absolute', bottom: BAR + (sat ? 26 : -14), start: 0, end: 0 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.m, paddingHorizontal: space.l, paddingBottom: space.s }}>
-            {open.slice(0, 12).map((p) => (
-              <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`לפתוח את ${p.place.name}${p.name === p.place.name ? '' : `, ${p.name}`}`} onPress={() => { touch(); openPlace(p.place.id); }} style={[{ width: 270, height: 164, padding: space.l, borderRadius: 22, backgroundColor: c.card, gap: 4 }, lift]}><T kind="h3" lines={1}>{p.name}</T><T kind="small" color="soft" lines={4}>{p.text}</T></Pressable>))}
+            {open.slice(0, 12).map((p) => p.kind ? <SpotCard key={p.id} p={p} dates={p.place ? stayDates(s.route, p.place.id, today()) : null} /> : (
+              <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`לפתוח את ${p.name}`} onPress={() => { touch(); openPlace(p.place!.id); }} style={[{ width: 270, height: 164, padding: space.l, borderRadius: 22, backgroundColor: c.card, gap: 4 }, lift]}><T kind="h3" lines={1}>{p.name}</T><T kind="small" color="soft" lines={4}>{p.text}</T></Pressable>))}
           </ScrollView>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** What one point is, and where to go from it. */
+function SpotCard({ p, dates }: { p: Pin; dates: StayDates | null }) {
+  const c = useColors(), k = SPOT_KINDS.find((x) => x.id === p.kind)!, link = linkOf(p, dates);
+  return (
+    <View style={[{ width: 290, height: 172, padding: space.l, borderRadius: 22, backgroundColor: c.card, gap: 4 }, lift]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}><View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: k.color, alignItems: 'center', justifyContent: 'center' }}><Icon name={k.icon} color="#fff" size={17} /></View><View style={{ flex: 1 }}><T kind="h3" lines={1}>{p.name}</T></View></View>
+      <View style={{ flex: 1 }}><T kind="small" color="soft" lines={3}>{p.text}</T></View>
+      <View style={{ flexDirection: 'row', gap: space.s }}>{link ? <Chip title={link.title} label={`${p.name}, ${link.title}`} onPress={() => openUrl(link.url)} /> : null}<Chip title="גוגל מפות" label={`${p.name} בגוגל מפות`} onPress={() => openUrl(spotLink(p.name, p.at))} />{p.place ? <Chip title="לעיר" label={`לפתוח את ${p.place.name}`} onPress={() => openPlace(p.place!.id)} /> : null}</View>
     </View>
   );
 }

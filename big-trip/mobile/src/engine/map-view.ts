@@ -3,7 +3,11 @@ import type { LatLon } from './catalog';
 /** The corner of what is seen, in map units, and pixels per unit. */
 export type View = { x: number; y: number; k: number };
 export type Size = { w: number; h: number };
-const MIN = 2, MAX = 380;
+const MIN = 2, MAX = 9000;
+/** From here in a city fills the screen, and single hotels and restaurants can be told apart. */
+export const CLOSE = 7.5;
+/** The same closeness, in the pixels per unit of the drawn map. */
+export const CLOSE_K = (512 * 2 ** CLOSE) / 360;
 
 /** Mercator, in degrees, so the shapes look the way people expect. */
 export const project = ([lat, lon]: LatLon): [number, number] => {

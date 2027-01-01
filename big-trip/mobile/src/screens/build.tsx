@@ -1,15 +1,17 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 import { coverOf, openCountry, openPlace, Percent, WayLine } from '@/components/cards';
 import { DateField } from '@/components/date-field';
+import { PlanPlay } from '@/components/plan-play';
 import { RouteSketch } from '@/components/route-sketch';
 import { Screen } from '@/components/screen';
 import { Bullets, Button, Card, Check, Chip, H2, Note, Photo, RoundButton, T, Wrap } from '@/components/ui';
 import { country, countries, FAR_REGIONS, place, placesOf, REGIONS } from '@/engine/catalog';
-import { addDays, countDays, countPlaces, fromUtc, MONTHS, span, today } from '@/engine/dates';
+import { addDays, countDays, countPlaces, fromUtc, MONTHS, span, today, toUtc } from '@/engine/dates';
 import { convert, formatNumber } from '@/engine/money';
-import { alternatives, canPlan, firstDay, fixedStops, STYLES, takePlan, type Plan } from '@/engine/planner';
+import { noGate, remake, shifted, type Who } from '@/engine/plan-edit';
+import { alternatives, ARRIVE, canPlan, firstDay, fixedStops, STYLES, takePlan, type Plan } from '@/engine/planner';
 import { isKnown, one } from '@/engine/quiz';
 import { addStop, arrange, totalDays } from '@/engine/route';
 import { update, updateRoute, useMe, useStore } from '@/state/store';
@@ -35,6 +37,8 @@ export function Build() {
   const [plans, setPlans] = useState<Plan[] | null>(made.key === key ? made.plans : null), [busy, setBusy] = useState(false), run = useRef(0), [regions, setRegions] = useState(false);
   useEffect(() => { if (made.key !== key) { run.current++; setBusy(false); setPlans(null); } }, [key]);
   useEffect(() => () => { run.current++; }, []);
+  // A plan that was changed by hand comes back to the list changed.
+  useFocusEffect(useCallback(() => { setPlans((l) => (l && made.key === key ? made.plans : l)); }, [key]));
   const must = w.must.filter(canPlan), blocked = (id: string) => fixed.some((f) => f.country === id);
   /** Builds one alternative at a time, so the screen stays alive while it works. */
   const build = () => {
@@ -104,21 +108,32 @@ function PlanMap({ plan, width, height }: { plan: Plan; width: number; height: n
 
 const byLand = (x: Plan) => x.stops.reduce<{ id: string; stops: Plan['stops'] }[]>((l, q) => { const last = l[l.length - 1]; if (last?.id === q.country) last.stops.push(q); else l.push({ id: q.country, stops: [q] }); return l; }, []);
 
+/** A change lives with the plans that were built, so going back to the list and in again keeps it. */
+function keep(now: Plan) { made = { ...made, plans: made.plans.map((p) => (p.style === now.style ? now : p)) }; }
+
 export function PlanScreen({ style }: { style: string }) {
-  const c = useColors(), s = useStore(), width = Math.min(useWindowDimensions().width, 700), x = made.plans.find((p) => p.style === style);
-  if (!x) return <Screen paint="x-karst" title="המסלול לא פתוח" back><Card><T>כדי לראות אותו צריך לבנות שוב.</T><Button title="לבנות מסלולים" onPress={() => router.replace('/build')} /></Card></Screen>;
-  const start = s.route.start ?? (x.first !== null ? fromUtc(x.first) : null), over = s.budget && convert(x.usd * 2, 'USD', 'ILS') > s.budget;
+  const c = useColors(), s = useStore(), me = useMe(), width = Math.min(useWindowDimensions().width, 700), built = made.plans.find((p) => p.style === style);
+  const [x, setX] = useState(built), [play, setPlay] = useState(false), [back, setBack] = useState<Plan[]>([]), [start, setStart] = useState(s.route.start ?? (built?.first != null ? fromUtc(built.first) : null));
+  if (!x || !built) return <Screen paint="x-karst" title="המסלול לא פתוח" back><Card><T>כדי לראות אותו צריך לבנות שוב.</T><Button title="לבנות מסלולים" onPress={() => router.replace('/build')} /></Card></Screen>;
+  const over = s.budget && convert(x.usd * 2, 'USD', 'ILS') > s.budget, origin = back[0] ?? x, moved = shifted(origin, x), who: Who = { person: me, first: start ? toUtc(start) : null, level: me.taste.money ?? s.level };
+  const set = (n: Plan) => { if (n === x) return; setBack([...back, x]); setX(n); keep(n); };
+  const undo = () => { const was = back[back.length - 1]; setBack(back.slice(0, -1)); setX(was); setStart(was.first !== null ? fromUtc(was.first) : null); keep(was); };
+  const leave = (d: string | null) => { setStart(d); set(remake(x, { ...who, first: d ? toUtc(d) : null })); };
   const take = async () => {
     if (s.route.stops.length && !(await ask('להחליף את המסלול?', `במסלול שלך יש עכשיו ${countPlaces(s.route.stops.length)}. הוא יישמר בצד, ואפשר להחזיר אותו ממסך המסלול.`, 'להחליף'))) return;
-    update((q) => ({ ...q, previous: q.route.stops.length ? q.route : null, route: takePlan(q.route, x) }));
+    update((q) => ({ ...q, previous: q.route.stops.length ? q.route : null, route: { ...takePlan(q.route, x), ...(q.route.start || (back.length && start) ? { start: back.length ? start : q.route.start } : {}) } }));
     router.dismissTo('/route');
   };
   return (
-    <Screen paint="x-karst" title={STYLES[x.style].title} text={STYLES[x.style].text} back>
+    <Screen paint="x-karst" title={STYLES[x.style].title} text={back.length ? 'הגרסה שלך' : STYLES[x.style].text} back>
       <PlanMap plan={x} width={width} height={230} />
-      <Card style={{ marginTop: space.l }}><T kind="h3">{facts(x)}</T>{x.leave === undefined ? null : <T color="good">הכי טוב לצאת ב{MONTHS[x.leave]}. התאריכים כאן לפי זה.</T>}{over ? <T color="warn">ההערכה לשניכם גבוהה מהתקציב שרשום.</T> : null}<Button title="לקחת את המסלול" onPress={take} /></Card>
+      <Card style={{ marginTop: space.l }}><T kind="h3">{facts(x)}</T>{x.leave === undefined ? null : <T color="good">הכי טוב לצאת ב{MONTHS[x.leave]}. התאריכים כאן לפי זה.</T>}{over ? <T color="warn">ההערכה לשניכם גבוהה מהתקציב שרשום.</T> : null}
+        <Button title="לקחת את המסלול" onPress={take} /><Button soft title={play ? 'סיימתי לשנות' : 'לשנות מדינות, סדר וימים'} onPress={() => setPlay(!play)} />
+        {back.length ? <Wrap><Chip title="לבטל שינוי אחרון" onPress={undo} /><Chip title="להחזיר להצעה" onPress={() => { setX(origin); setStart(origin.first !== null ? fromUtc(origin.first) : null); setBack([]); keep(origin); }} /></Wrap> : null}</Card>
+      {moved.length ? <Card style={{ backgroundColor: c.tint }}><T color="warn">התאריך של {moved.map((id) => place(id)!.name).join(', ')} זז, והוא נעול. כדאי לאזן את הימים לפניו.</T></Card> : null}
+      {noGate(x) ? <Card style={{ backgroundColor: c.tint }}><T>המסלול נפתח ב{place(x.stops[0].id)!.name}. טיסה מרחוק נוחתת בדרך כלל ב{ARRIVE[x.stops[0].country].map((id) => place(id)!.name).join(' או ב')}.</T></Card> : null}
       {x.warnings.length ? <Card style={{ backgroundColor: c.tint }}><T kind="h3">חשוב לדעת</T><Bullets items={x.warnings} /></Card> : null}
-      {byLand(x).map(({ id, stops }, k) => (<View key={`${id}${k}`}>
+      {play ? <PlanPlay x={x} who={who} start={start} far={s.farRegions} onChange={set} onStart={leave} /> : byLand(x).map(({ id, stops }, k) => (<View key={`${id}${k}`}>
         <H2>{country(id)!.name}, {countDays(stops.reduce((n, q) => n + q.days, 0))}</H2>
         <Card style={{ gap: 0 }}>{stops.map((q, i) => { const p = place(q.id)!, before = x.stops[x.stops.indexOf(q) - 1]; return (<View key={q.id}>
           {before ? <View style={{ marginHorizontal: -space.l, marginTop: space.s }}><WayLine a={place(before.id)!} b={p} /></View> : null}
@@ -132,7 +147,7 @@ export function PlanScreen({ style }: { style: string }) {
             </View>
           </View></View>); })}</Card></View>))}
       <View style={{ paddingHorizontal: space.l }}><Button title="לקחת את המסלול" label="לקחת את המסלול, למטה" onPress={take} /></View>
-      <Note>{'\n'}מה שמופיע ליד כל מקום הוא הצעה. אחרי שלוקחים את המסלול אפשר לשנות ימים, לנעול, להזיז ולהוציא.</Note>
+      <Note>{'\n'}השינויים כאן נשמרים במסלול רק אחרי שלוקחים אותו. גם אחר כך אפשר לשנות ימים, לנעול, להזיז ולהוציא.</Note>
     </Screen>
   );
 }

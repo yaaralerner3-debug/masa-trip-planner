@@ -18,6 +18,7 @@ export function Backup() {
   const load = run(async () => {
     const r = await chooseBackup();
     if (!r) return;
+    if ('spots' in r) return tell(r.spots ? 'המיקומים נכנסו' : 'אין כאן מקומות שמורים', r.spots ? `${countPlaces(r.spots)} מהשמורים מופיעים עכשיו על המפה. שום דבר אחר לא השתנה.` : 'קודם מכניסים את קובץ המקומות השמורים, ואז את המיקומים.');
     if (!r.ok) return tell('זה לא קובץ גיבוי של האפליקציה', 'מחפשים קובץ שנשמר מכאן.');
     const n = r.state.route.stops.length, had = s.route.stops.length || docs || s.expenses.length || s.people.some((p) => p.diary.length || Object.keys(p.quiz.yes).length);
     if ((had || isLinked()) && !(await ask('להחליף את מה ששמור כאן?', `בקובץ יש ${n} מקומות, ${totalDays(r.state.route)} ימים. מה ששמור עכשיו בטלפון יוחלף${docs ? `, כולל ${docs} מסמכים` : ''}.${isLinked() ? ' הטלפון הזה יתנתק מהמסלול המשותף, כדי שהקובץ לא ימחק דברים בטלפון השני.' : ''}`, 'להחליף', true))) return;

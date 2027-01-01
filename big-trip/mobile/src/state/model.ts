@@ -10,7 +10,7 @@ export type DiaryEntry = { id: string; date: string; text: string; place?: strin
 /** Must, want, maybe, no, been there. The number is the position in MARKS. */
 export const MARKS = ['חובה', 'רוצה', 'אולי', 'לא', 'הייתי'] as const;
 export type Mark = 0 | 1 | 2 | 3 | 4;
-export type SavedSpot = { id: string; name: string; type: string; country: string; place?: string; area?: string; text?: string; query?: string };
+export type SavedSpot = { id: string; name: string; type: string; country: string; place?: string; area?: string; text?: string; query?: string; /** Where it is. Kept only on the phone, like the rest of the list. */ at?: [number, number] };
 /** Answers about places and hearts on attractions. The other phone sees them too. */
 export type Choices = { marks: Record<string, Mark>; likes: Record<string, true> };
 export const CARD = [['blood', 'סוג דם'], ['allergy', 'אלרגיות'], ['meds', 'תרופות קבועות'], ['insurance', 'ביטוח: חברה, פוליסה וטלפון'], ['contact', 'את מי להודיע, וטלפון']] as const;
