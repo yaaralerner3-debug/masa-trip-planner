@@ -19,6 +19,12 @@ describe('ways between places', () => {
       if (!a || !b) continue;
       // Given a driving time from Mapbox on 30.12.2026, where the prototype had none.
       if (key === 'jeti-oguz~karakol' || key === 'issyk-kul-south-shore~jeti-oguz') continue;
+      // Prices found again on 1.1.2027. What is recommended must still be the same, but for Chiang Rai: the bus costs more now, so the plane wins. Bangkok to Siem Reap has its own test: the border is shut.
+      if (key === 'bangkok~siem-reap') continue;
+      if (['bangkok~chiang-rai', 'bangkok~chiang-mai', 'chiang-mai~pai'].includes(key)) {
+        expect(pick(ways(a, b))!.mode).toBe(key === 'bangkok~chiang-rai' ? 'fly' : rows.find((r) => r.best || r.only)!.m);
+        continue;
+      }
       checked++;
       const got = ways(a, b).map((w) => ({
         m: w.mode, t: w.time?.map(Math.round) ?? null, p: w.price?.map(Math.round) ?? null,
@@ -62,6 +68,16 @@ describe('ways between places', () => {
   });
 });
 
+describe('a land border that is shut', () => {
+  it('only flies between Thailand and Cambodia', () => {
+    for (const [a, b] of [['bangkok', 'siem-reap'], ['siem-reap', 'bangkok'], ['koh-chang', 'phnom-penh']]) {
+      const l = ways(place(a)!, place(b)!);
+      expect(l.length).toBeGreaterThan(0);
+      expect(l.every((w) => w.mode === 'fly' && w.note?.includes('סגור'))).toBe(true);
+    }
+  });
+  it('still drives from Cambodia to Vietnam', () => expect(ways(place('koh-rong')!, place('ho-chi-minh-city')!).some((w) => w.mode === 'bus')).toBe(true));
+});
 describe('a way with a time and no price', () => {
   it('is still the one shown', () => {
     const w = pick(ways(place('auckland')!, place('rotorua')!));

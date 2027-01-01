@@ -50,13 +50,16 @@ export const legKey = (a: string, b: string) => `${a}~${b}`;
 const station = (id: string) => (id === 'angkor-wat' ? 'siem-reap' : id);
 /** Can one drive from a to b without a boat or a border. */
 export const joined = (a: Place, b: Place) => a.country === b.country && !BOAT.has(a.id) && !BOAT.has(b.id) && ISLAND[a.id] === ISLAND[b.id];
+/** Land borders that are shut to travellers, so only a plane is offered. Thailand and Cambodia: shut since June 2025, checked 1.1.2027. */
+const SHUT = [['thailand', 'cambodia']];
+const shut = (a: Place, b: Place) => SHUT.some((p) => p.includes(a.country) && p.includes(b.country) && a.country !== b.country);
 const forTwo = (lo: number, hi: number, cur: string): Range => [toShekels(lo, cur), toShekels(hi, cur)];
 export const middle = (r: Range) => (r[0] + r[1]) / 2;
 
 /** Every way we know from a to b, the recommended one first. Whatever is not known stays null. */
 export function ways(a: Place, b: Place, taste: Taste = {}): Way[] {
   if (a.id === b.id) return [];
-  const rows = LEGS[legKey(station(a.id), station(b.id))] || LEGS[legKey(station(b.id), station(a.id))] || [];
+  const rows = (LEGS[legKey(station(a.id), station(b.id))] || LEGS[legKey(station(b.id), station(a.id))] || []).filter((r) => r.mode === 'fly' || !shut(a, b));
   const out: Way[] = [];
   const abroad = a.country !== b.country;
   for (const r of rows) {
@@ -95,7 +98,7 @@ function flight(a: Place, b: Place, row: Row | undefined, abroad: boolean): Way 
     mode: 'fly', airports: [pa, pb], steps: null, time: null, ride: 0, checked: row?.checked ?? known?.checked ?? CHECKED, url: row?.url,
     price: row?.hi ? forTwo(row.lo * 2, row.hi * 2, row.cur) : known ? forTwo(known.usd * 2, known.usd * 2, 'USD') : null,
     flight: known && !row ? { airline: known.airline, stops: known.stops, date: known.date } : undefined,
-    note: row?.note || (boat ? 'צריך גם סירה בין השדה למקום, והזמן שלה עוד לא ידוע' : far ? 'השדה רחוק, וזמן הדרך אליו עוד לא ידוע' : undefined),
+    note: row?.note || (shut(a, b) ? 'הגבול היבשתי סגור, אז רק בטיסה' : boat ? 'צריך גם סירה בין השדה למקום, והזמן שלה עוד לא ידוע' : far ? 'השדה רחוק, וזמן הדרך אליו עוד לא ידוע' : undefined),
   };
   if (boat || far || !air) return base;
   const steps: Step[] = [
