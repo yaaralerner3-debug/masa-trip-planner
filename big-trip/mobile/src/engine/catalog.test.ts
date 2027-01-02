@@ -39,6 +39,7 @@ describe('information inside the app', () => {
     expect(search('CHIANG')[0].place?.country).toBe('thailand');
     expect(search('יפן')[0].country?.id).toBe('japan');
     expect(search('סנסו').some((r) => r.place?.id === 'tokyo')).toBe(true);
+    expect(search('רומנטי').filter((r) => r.sight && r.place?.country === 'cambodia').length).toBeGreaterThan(8);
     expect(search(' ')).toEqual([]);
     expect(search('זזזזז')).toEqual([]);
   });

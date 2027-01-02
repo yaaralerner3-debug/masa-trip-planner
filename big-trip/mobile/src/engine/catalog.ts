@@ -74,6 +74,8 @@ export function search(text: string, limit = 40): Hit[] {
     if (r < 9) hits.push([2 + r, { place: p }]);
     for (const s of p.sights) { const k = rank(s.name); if (k < 9) hits.push([4 + k, { place: p, sight: s }]); }
     for (const x of p.more ?? []) { const k = rank(x.name, x.en); if (k < 9) hits.push([6 + k, { place: p, more: x.name }]); }
+    // "Romantic" or "beaches" finds what is marked that way, after everything that has the word in its name.
+    if (q.length > 3) for (const t of p.sights) if (t.tags.some((g) => plain(TAGS[g]).startsWith(q)) && rank(t.name) === 9) hits.push([8, { place: p, sight: t }]);
   }
   return hits.sort((a, b) => a[0] - b[0]).slice(0, limit).map((h) => h[1]);
 }
