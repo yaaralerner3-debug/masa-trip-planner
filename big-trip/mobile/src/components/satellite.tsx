@@ -55,7 +55,7 @@ function around(l: Pin[]) {
 
 /** Mapbox satellite with names, a globe when far enough. It needs internet, so the drawn map is one tap away. */
 export function Satellite({ list, points, line, focus, small, open, onOpen, onClose }: { list: Pin[]; /** Exact points: hotels, food, shops, attractions. Seen from close up, or from any distance when they stand alone. */ points?: { list: Pin[]; always?: boolean }; line: Pin[]; focus?: Pin; open?: Pin[]; onOpen?: (items: Pin[]) => void; onClose?: (close: boolean) => void; /** Inside a page: it stays still unless opened, so the page scrolls under the finger. */ small?: 'still' | 'move' }) {
-  const camera = useRef<Camera>(null), shown = focus ? [focus] : list, ids = shown.map((p) => p.id).join();
+  const camera = useRef<Camera>(null), shown = focus ? [focus] : line.length ? line : list, ids = shown.map((p) => p.id).join();
   /** What is on screen now: how close, and the corners. */
   const [seen, setSeen] = useState<{ zoom: number; ne?: number[]; sw?: number[] }>(() => ({ zoom: around(shown).zoomLevel }));
   // A new layer moves the same map, instead of drawing a new one.

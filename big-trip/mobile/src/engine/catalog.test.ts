@@ -25,6 +25,7 @@ describe('information inside the app', () => {
   });
   it('has a source for every quoted number', () => {
     for (const p of places) {
+      for (const x of p.sights) if (x.fee?.url) expect(x.fee.url, x.id).toMatch(/^https:/);
       for (const f of p.food) expect(f.url, f.name).toMatch(/^https:/);
       for (const s of p.stays) expect(s.url, s.name).toMatch(/^https:/);
       for (const t of p.trails) expect(t.url, t.name).toMatch(/^https:/);
@@ -39,7 +40,7 @@ describe('information inside the app', () => {
     expect(search('CHIANG')[0].place?.country).toBe('thailand');
     expect(search('יפן')[0].country?.id).toBe('japan');
     expect(search('סנסו').some((r) => r.place?.id === 'tokyo')).toBe(true);
-    expect(search('רומנטי').filter((r) => r.sight && r.place?.country === 'cambodia').length).toBeGreaterThan(8);
+    expect(search('רומנטי').length).toBe(40); expect(search('רומנטי').every((r) => r.sight?.tags.includes('romantic') || r.sight?.name.includes('רומנטי'))).toBe(true);
     expect(search(' ')).toEqual([]);
     expect(search('זזזזז')).toEqual([]);
   });
