@@ -12,6 +12,8 @@ import { Icon } from '@/components/icon';
 import { placePin, type Pin } from '@/components/pin';
 import { FACE, PinFace } from '@/components/pin-face';
 import { hasSatellite, Satellite } from '@/components/satellite';
+import { StreetMap } from '@/components/street-map';
+import { storage } from '@/state/storage';
 import { keepKinds, readKinds, SPOT_KINDS, SpotFace } from '@/components/spot-face';
 import { TopIcons } from '@/components/top-icons';
 import { Chip, RoundButton, T, touch } from '@/components/ui';
@@ -26,6 +28,10 @@ import { BAR, lift, radius, space, useColors } from '@/theme';
 import { openUrl } from '@/utils/open';
 
 const LAYERS = ['המסלול', 'אהובים', 'כל המקומות', 'דירוג', 'שמורים'] as const;
+/** Apple's street map, the satellite, and the drawn one that works without internet. The last one used is kept on the phone. */
+type Look = 'streets' | 'satellite' | 'drawn';
+const LOOKS: Look[] = hasSatellite ? ['streets', 'satellite', 'drawn'] : ['streets', 'drawn'], TO: Record<Look, string> = { streets: 'למפת רחובות', satellite: 'ללוויין', drawn: 'למפה מצוירת' };
+const readLook = (): Look => LOOKS.find((l) => l === storage.get('map-look')) ?? 'streets';
 const EMPTY: Partial<Record<(typeof LAYERS)[number], string>> = { המסלול: 'עוד אין מקומות במסלול.', אהובים: 'עוד לא סימנת מקומות בלב.', שמורים: 'עוד אין מקומות שמורים.' };
 const ALL = places.map(placePin);
 /** The rating belongs to whoever gave it, so its source is written on the card. */
@@ -35,7 +41,8 @@ export function MapScreen({ at }: { at?: string }) {
   const c = useColors(), top = useSafeAreaInsets().top, s = useStore(), me = useMe(), route = useMemo(() => s.route.stops.map((x) => spotOf(x.id)!), [s.route.stops]);
   const saved = useMemo(() => { const n = new Map<string, string[]>(); for (const x of me.saved) if (x.place && place(x.place)) n.set(x.place, [...(n.get(x.place) ?? []), x.name]); return [...n].map(([id, l]) => ({ ...spotOf(id)!, text: `${l.length === 1 ? 'שמור כאן' : `${l.length} שמורים`}: ${l.slice(0, 5).join(', ')}` })); }, [me.saved]);
   const focus = at ? spotOf(at) : undefined;
-  const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [sat, setSat] = useState(hasSatellite), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
+  const [layer, setLayer] = useState<(typeof LAYERS)[number]>(focus ? 'כל המקומות' : route.length ? 'המסלול' : 'כל המקומות'), [look, setLook] = useState(readLook), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<MapWindow | null>(null), [open, setOpen] = useState<Pin[]>(focus ? [focus] : []);
+  const sat = look !== 'drawn', next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length], Real = look === 'satellite' ? Satellite : StreetMap;
   const [seenAt, setSeenAt] = useState(at);
   const list = layer === 'המסלול' ? route : layer === 'אהובים' ? s.favorites.map(spotOf).filter((p) => !!p) : { 'כל המקומות': ALL, דירוג: RATED, שמורים: saved }[layer];
   const mine = useMemo(() => savedSpots(me.saved), [me.saved]), [kinds, setKinds] = useState(readKinds), [near, setNear] = useState(false);
@@ -69,7 +76,7 @@ export function MapScreen({ at }: { at?: string }) {
   const line = route.map((p, i) => `${i ? 'L' : 'M'}${project(p.at).join(' ')}`).join('');
   return (
     <View style={{ flex: 1, backgroundColor: c.sea }}>
-      {sat ? <Satellite key={at ?? ''} list={list} points={{ list: points, always: alone }} line={layer === 'המסלול' ? route : []} focus={focus} open={open} onOpen={setOpen} onClose={setNear} /> : (
+      {sat ? <Real key={`${look}${at ?? ''}`} list={list} points={{ list: points, always: alone }} line={layer === 'המסלול' ? route : []} focus={focus} open={open} onOpen={setOpen} onClose={setNear} /> : (
         <GestureDetector gesture={both}>
           <View style={{ flex: 1, overflow: 'hidden', direction: 'ltr' }} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} accessibilityLabel="מפה">
             {v ? (
@@ -108,11 +115,11 @@ export function MapScreen({ at }: { at?: string }) {
       )}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: sat ? c.bar : c.sea }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + space.s, start: space.l, end: space.l, gap: space.s }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2" style={sat ? { backgroundColor: c.bar, paddingHorizontal: space.m, borderRadius: 14, overflow: 'hidden' } : undefined}>מפה</T>{hasSatellite ? <Chip title={sat ? 'למפה מצוירת' : 'ללוויין'} onPress={() => { setSat(!sat); setOpen([]); }} /> : null}</View><TopIcons /></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><T kind="h2" style={sat ? { backgroundColor: c.bar, paddingHorizontal: space.m, borderRadius: 14, overflow: 'hidden' } : undefined}>מפה</T><Chip title={TO[next]} onPress={() => { setLook(next); storage.set('map-look', next); setNear(false); setOpen([]); }} /></View><TopIcons /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{LAYERS.map((l) => <Chip key={l} title={l} on={l === layer} onPress={() => { setLayer(l); setOpen([]); setView(null); }} />)}</ScrollView>
         {alone ? null : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }}>{SPOT_KINDS.map((k) => { const on = kinds.includes(k.id); return (
           <Pressable key={k.id} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={`להראות ${k.name}`} onPress={() => { touch(); toggle(k.id); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: on ? k.color : c.bar, borderWidth: 2, borderColor: k.color }}><Icon name={k.icon} color={on ? '#fff' : c.ink} size={18} /><T kind="small" color={on ? '#fff' : 'ink'}>{k.name}</T></Pressable>); })}</ScrollView>}
-        {alone ? me.saved.length > mine.length ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>{mine.length ? `ל־${mine.length} מתוך ${me.saved.length} השמורים יש מיקום מדויק.` : 'לשמורים עוד אין מיקום מדויק, אז הם מופיעים לפי עיר.'}</T> : null : kinds.length && !(sat ? near : v && v.k >= CLOSE_K) ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>מתקרבים לעיר כדי לראות נקודות מדויקות.{sat ? ' הלוויין צריך אינטרנט.' : ''}</T> : null}
+        {alone ? me.saved.length > mine.length ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>{mine.length ? `ל־${mine.length} מתוך ${me.saved.length} השמורים יש מיקום מדויק.` : 'לשמורים עוד אין מיקום מדויק, אז הם מופיעים לפי עיר.'}</T> : null : kinds.length && !(sat ? near : v && v.k >= CLOSE_K) ? <T kind="tiny" style={{ backgroundColor: c.bar, padding: 6, borderRadius: 10, alignSelf: 'flex-start' }}>מתקרבים לעיר כדי לראות נקודות מדויקות.{sat ? ' המפה הזאת צריכה אינטרנט.' : ''}</T> : null}
         {sat ? null : !list.length ? <T style={{ backgroundColor: c.bar, padding: space.m, borderRadius: 14 }}>{EMPTY[layer]}</T> : null}
       </View>
       <View style={{ position: 'absolute', end: space.l, bottom: BAR + (open.length ? 200 : space.s), gap: space.s }}><RoundButton icon="around" on label="מה יש סביבי" onPress={() => router.push('/around')} /><RoundButton icon="share" on label={open.length === 1 ? `לשתף את ${open[0].name}` : 'לשתף את המסלול'} disabled={open.length !== 1 && !route.length} onPress={share} />{sat ? null : <><RoundButton icon="plus" on label="להתקרב" onPress={() => zoom(1.8)} /><RoundButton icon="minus" on label="להתרחק" onPress={() => zoom(1 / 1.8)} /></>}</View>

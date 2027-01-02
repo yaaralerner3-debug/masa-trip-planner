@@ -42,3 +42,13 @@ export function SpotFace({ items, on }: { items: Pin[]; on?: boolean }) {
     </View>
   );
 }
+
+const LIGHT: Record<SpotKind, string> = { stay: '#9cc6f5', food: '#ffb08a', shop: '#f0abd6', sight: '#93dcb9', saved: '#cdb0f5' };
+/** The name of a point, in the color of its kind, light enough for a dark map. */
+export const spotInk = (p: Pin, dark: boolean) => (dark ? LIGHT[of(p.kind).id] : of(p.kind).color);
+/** On the street map a point is a round sign, like the ones Apple draws. Ours have a white edge, so they stand out. */
+export function SpotDisc({ items, on }: { items: Pin[]; on?: boolean }) {
+  if (items.length > 1) return <SpotFace items={items} on={on} />;
+  const p = items[0], k = of(p.kind);
+  return <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2.5, borderColor: on ? '#ffd24a' : '#fff', backgroundColor: k.color, alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 5px rgba(0,0,0,0.4)' }}><Icon name={p.kind === 'sight' && p.tags?.length ? kindOf(p.tags)[0] : k.icon} color="#fff" size={18} /></View>;
+}

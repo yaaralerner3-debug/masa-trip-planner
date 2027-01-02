@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs only when this file changes, so it never runs by surprise. Last asked for: 30.12.2026, with round photo pins on the satellite map. Nothing is sent. The map key is read from the secret.
+# Runs only when this file changes, so it never runs by surprise. Last asked for: 2.1.2027, with Apple's street map and our points on it. Nothing is sent. The map key is read from the secret.
 on:
   push:
     branches: [claude/stoic-brown-41yoyy]

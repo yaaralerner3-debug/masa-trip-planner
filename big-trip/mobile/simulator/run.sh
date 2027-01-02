@@ -30,7 +30,8 @@ find_() { echo "- scrollUntilVisible:\n    element: \"$1\"\n    timeout: 150000\
 flow today '- assertVisible: "כאן עכשיו"'
 flow route '- tapOn: "מסלול"\n- assertVisible: "המסלול"\n'"$(find_ "עוד יום בבנגקוק")"'\n- tapOn: "עוד יום בבנגקוק"\n- extendedWaitUntil:\n    visible: "4 ימים"\n    timeout: 40000'
 flow discover '- tapOn: "גילוי"\n- tapOn: "לחפש מדינה, מקום או אטרקציה"\n- inputText: "Tokyo"\n- extendedWaitUntil:\n    visible: "טוקיו"\n    timeout: 60000'
-flow map '- tapOn: "מפה"\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-map-satellite\n- tapOn:\n    text: "למפה מצוירת"\n    optional: true\n- tapOn: "להתקרב"\n- swipe:\n    start: 70%, 50%\n    end: 40%, 60%\n- takeScreenshot: pic-map-moved\n- tapOn:\n    text: "ללוויין"\n    optional: true\n- waitForAnimationToEnd:\n    timeout: 9000'
+flow map '- tapOn: "מפה"\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-map-streets\n- tapOn: "ללוויין"\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-map-satellite\n- tapOn: "למפה מצוירת"\n- tapOn: "להתקרב"\n- swipe:\n    start: 70%, 50%\n    end: 40%, 60%\n- takeScreenshot: pic-map-moved\n- tapOn: "למפת רחובות"\n- waitForAnimationToEnd:\n    timeout: 15000'
+flow city '- openLink: thebigtrip://map?at=bangkok\n- tapOn:\n    text: "Open|פתיחה"\n    optional: true\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-city-streets\n- tapOn:\n    text: ".*נקודות ליד.*"\n    index: 0\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-city-closer\n- doubleTapOn:\n    point: 50%, 50%\n- waitForAnimationToEnd:\n    timeout: 15000\n- takeScreenshot: pic-city-street'
 flow play '- tapOn: "אמת או חובה"\n- tapOn: "חובה"\n- takeScreenshot: pic-dare\n- tapOn: "חזרה"\n- assertVisible: "כאן עכשיו"'
 flow yaruli '- tapOn: "יערולי"\n- tapOn: "איפה אוכלים?"\n- assertVisible: ".*בנגקוק.*"'
 flow reminder '- tapOn: "תזכורות.*"\n- tapOn: "להתקשר הביתה"\n'"$(find_ לשמור)"'\n- tapOn: "לשמור"\n- tapOn:\n    text: "Allow|אפשר|אישור"\n    optional: true\n- assertVisible: "מה קרוב"'
@@ -48,7 +49,7 @@ find "$OUT" "$HOME/.maestro/tests" -name "*.png" -newer "$OUT/before" ! -path "$
 touch "$OUT/done"; pkill -f maestro; sleep 5
 cold settings-after com.apple.Preferences 2 180000
 cold app-after $APP 4 700000; shot after
-xcrun simctl ui booted appearance dark; sleep 6; shot dark; xcrun simctl ui booted appearance light
+xcrun simctl ui booted appearance dark; sleep 6; shot dark; xcrun simctl openurl booted 'thebigtrip://map?at=bangkok'; sleep 15; shot dark-map; xcrun simctl ui booted appearance light
 ls "$(xcrun simctl get_app_container booted $APP)/PlugIns"
 echo "saved in the phone:"; sqlite3 "$DB" "select value from storage where key='state'" | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const s=JSON.parse(t);console.log(JSON.stringify({days:s.route.stops.map(x=>x.days),reminders:s.people[0].reminders,documents:s.people[0].documents.map(d=>[d.type,d.size])}))})'
 find "$DIR/Documents/documents" -type f -exec ls -l {} \; 2>/dev/null | awk '{print "document file",$5}'
