@@ -22,7 +22,9 @@ jobs:
           ask raster-names "v4/mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2,mapbox.mapbox-bathymetry-v2/1/1/0.vector.pbf"
           ask letters "fonts/v1/mapbox/DIN%20Pro%20Medium,Arial%20Unicode%20MS%20Regular/0-255.pbf"
   simulator:
-    runs-on: macos-26
+    # Both kinds of Mac are asked for, because often only one of them is free.
+    strategy: { fail-fast: false, matrix: { include: [{ mac: macos-26, arch: arm64 }, { mac: macos-26-intel, arch: x86_64 }] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 150
     defaults: { run: { working-directory: big-trip/mobile } }
     steps:
@@ -40,7 +42,7 @@ jobs:
         env: { EXPO_PUBLIC_MAPBOX_TOKEN: '${{ secrets.MAPBOX_TOKEN }}' }
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
+          xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=${{ matrix.arch }} ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { grep -nE "error:|fatal|❌" build.log | head -40; tail -40 build.log; exit 1; }
           du -sh build/Build/Products/Release-iphonesimulator/app.app
       - name: Tools
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
